@@ -3339,7 +3339,7 @@
                 </div></div>
             </div>
             <div id="ts-msg"></div>
-            <div id="ts-ver">Cryptograd v3.94</div>
+            <div id="ts-ver">Cryptograd v3.95</div>
             <script>
                 // v3.72: the version label followed the file name ("Cryptograd v3.72(...).html").
                 // v3.89 (Jonah: "it still says the wrong version number"): on GitHub the file is
@@ -3374,6 +3374,11 @@
                 // since then (up to WN_MAX); opening an older file never lowers it.
                 // A first-ever open (no key yet) shows just the current version.
                 var CRYPTOGRAD_UPDATES = [
+                    { v: '3.95', title: 'Sit inside the tank in VR, hands on the glider bar', notes: [
+                        'In VR you now sit inside the tank: a steel crew compartment you can look all around. You see out through the driver\'s vision slit, and the gunner\'s sight below it shows where the gun points, with the gauges under it. Aim the turret with your right hand while you look wherever you like.',
+                        'In VR the hang glider\'s control bar now sits in your hands: the glider hangs from where you hold it, your hands close round the bar, and tipping the bar tips the glider.',
+                        'In VR the revolver tilts a little further forward and sits a little higher in your hand.'
+                    ] },
                     { v: '3.94', title: 'VR telescope, tank periscope and glider, smoother menus', notes: [
                         'In VR the telescope now looks like a telescope: a round zoomed eyepiece view in front of your eyes with black all around it. It aims with your head while you look through it.',
                         'In VR the tank has its periscope: an armoured viewing slit in front of your eyes with the amber gun sight and the gauges (fuel, speed, machine gun, main gun, turret, armour) above it. The turret follows your head. Click the right stick to load coal.',
@@ -70445,6 +70450,7 @@ const texBackpack = createBackpackIconTexture();
             let tg = Math.max(val(1), 0.18);
             // the right hand closes round whatever it holds
             if (h === 'right' && handToolGroup.parent === vrHold && handToolGroup.visible && handToolShownType) { tg = Math.max(tg, 0.92); ti = Math.max(ti, 0.7); }
+            if (isGliding) { tg = Math.max(tg, 0.85); ti = Math.max(ti, 0.75); } // v3.95: both hands close round the glider's control bar
             const tt = (touched(3) || touched(4) || touched(5)) ? 1 : 0;
             c.i += (ti - c.i) * 0.35; c.g += (tg - c.g) * 0.35; c.t += (tt - c.t) * 0.3;
             const s = vrThumbs[h].s;
@@ -70461,7 +70467,8 @@ const texBackpack = createBackpackIconTexture();
         // forward a little like a held tool, at about real size
         const VR_HOLD_PITCH = -1.15;
         const vrHold = new THREE.Group();
-        vrHold.position.set(0, -0.01, 0.03);
+        const VR_HOLD_POS = new THREE.Vector3(0, -0.01, 0.03); // v3.95: named (guns add their raise to it)
+        vrHold.position.copy(VR_HOLD_POS);
         vrHold.rotation.set(VR_HOLD_PITCH, 0, 0);
         vrHold.scale.setScalar(0.42);
         vrHands.right.add(vrHold);
@@ -70480,7 +70487,7 @@ const texBackpack = createBackpackIconTexture();
         // fist, they are their real length, and the barrel points where your
         // laser points. Other items are a bit bigger too.
         const VR_POINT_ITEMS = {
-            [BLOCK_TYPES.REVOLVER]: { len: 0.34, tilt: 0.35 }, // v3.94 (Jonah: "the pistol should be tilted forward more"): muzzle 20 degrees below the pointer - the aim follows the barrel
+            [BLOCK_TYPES.REVOLVER]: { len: 0.34, tilt: 0.5, raise: 0.035 }, // v3.95 (Jonah: "tilted forward a tad, and raised up slightly in the hand"): 0.35 -> 0.5 rad, and 3.5 cm up the gun's own up // v3.94 (Jonah: "the pistol should be tilted forward more"): muzzle 20 degrees below the pointer - the aim follows the barrel
             [BLOCK_TYPES.KALASHNIKOV]: { len: 0.88 },
             [BLOCK_TYPES.SHOTGUN]: { len: 1.0 },
             [BLOCK_TYPES.PORTAL_GUN]: { len: 0.55 },
@@ -70665,65 +70672,120 @@ const texBackpack = createBackpackIconTexture();
         // the amber sight (chevron, lead marks, the main gun's 25-100 range
         // ladder) over the glass, and the gauges above it (fuel, speed,
         // machine gun, main gun, turret, armour).
-        const VR_TANK_W = 1.5, VR_TANK_H = 0.62, VR_TANK_D = 1.4;
-        const VR_TANK_FOV = 2 * Math.atan(VR_TANK_H / 2 / VR_TANK_D) * 180 / Math.PI; // ~25 deg: 1:1 with the room
-        const vrTankRT = new THREE.WebGLRenderTarget(1536, Math.round(1536 * VR_TANK_H / VR_TANK_W), { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true });
+        // v3.95 (Jonah: "is there a way to make it feel like you're more
+        // inside a tank, like if i look around, i look around inside the
+        // tank, but can still control the tank and the guns?"): the
+        // head-locked periscope is replaced by a crew compartment fixed to
+        // the HULL, built round your seat (your eye at its origin, +z the
+        // hull's front): riveted steel walls, floor and roof, a lamp, and in
+        // the front wall a driver's vision slit you see the real world
+        // through. Below the slit is the gunner's sight - a screen showing
+        // the view along the gun, with the amber sight drawn over it - and
+        // under that the gauges. You look around freely. The turret and gun
+        // follow your right hand (as other guns do since v3.93), so you aim
+        // by watching the sight. The compartment tilts with the hull.
+        const VR_TANK_W = 0.56, VR_TANK_H = 0.2315; // the sight screen, metres (aspect as before)
+        const VR_TANK_FOV = 22; // the gunner's sight: a slight magnification
+        const vrTankRT = new THREE.WebGLRenderTarget(1280, Math.round(1280 * VR_TANK_H / VR_TANK_W), { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true });
         const vrTank = new THREE.Group();
+        vrTank.rotation.order = 'YXZ';
         vrTank.visible = false;
         vrRig.add(vrTank);
         const vrTankCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-        const vrTankPlane = (w, h, map, ro, y) => {
-            const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, transparent: true, depthTest: false, depthWrite: false, fog: false }));
-            m.position.set(0, y || 0, -VR_TANK_D);
-            m.renderOrder = ro;
+        // riveted steel plate (one 0.5 m tile, repeated)
+        const vrTankSteelTex = (() => {
+            const c = vrTankCanvas(256, 256), g = c.getContext('2d');
+            const gr = g.createLinearGradient(0, 0, 256, 256);
+            gr.addColorStop(0, '#4b5243'); gr.addColorStop(1, '#3a4034');
+            g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+            for (let k = 0; k < 900; k++) { g.fillStyle = 'rgba(0,0,0,' + (Math.random() * 0.08).toFixed(3) + ')'; g.fillRect(Math.random() * 256, Math.random() * 256, 2 + Math.random() * 6, 1 + Math.random() * 3); }
+            g.fillStyle = '#23271f'; g.fillRect(0, 0, 256, 4); g.fillRect(0, 0, 4, 256); // plate seams
+            for (const [x, y] of [[16, 16], [128, 16], [240, 16], [16, 128], [16, 240]]) {
+                const rg = g.createRadialGradient(x - 2, y - 2, 1, x, y, 7);
+                rg.addColorStop(0, '#8a907f'); rg.addColorStop(0.6, '#3a3e33'); rg.addColorStop(1, '#1a1c17');
+                g.fillStyle = rg; g.beginPath(); g.arc(x, y, 6, 0, Math.PI * 2); g.fill();
+            }
+            const t = new THREE.CanvasTexture(c);
+            t.wrapS = t.wrapT = THREE.RepeatWrapping;
+            return t;
+        })();
+        const vrTankBox = (parent, w, h, d, x, y, z, shade, color) => {
+            let mat;
+            if (color != null) mat = new THREE.MeshBasicMaterial({ color, fog: false });
+            else {
+                const tex = vrTankSteelTex.clone();
+                tex.needsUpdate = true;
+                tex.repeat.set(Math.max(w, d) / 0.5, h / 0.5);
+                mat = new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(shade, shade, shade), fog: false });
+            }
+            const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+            m.position.set(x, y, z);
             m.frustumCulled = false;
-            vrTank.add(m);
+            parent.add(m);
             return m;
         };
-        // the glass (the world)
-        vrTankPlane(VR_TANK_W, VR_TANK_H, vrTankRT.texture, 9986);
-        // the steel round it, with the window cut out (drawn once)
-        const VR_TANK_SW = 4.6, VR_TANK_SH = 3.6, VR_TANK_PPM = 320;
+        // the compartment: x -0.85..0.85, y -1.15..0.45 (eye at 0), z -0.95..0.8
         {
-            const c = vrTankCanvas(Math.round(VR_TANK_SW * VR_TANK_PPM), Math.round(VR_TANK_SH * VR_TANK_PPM));
-            const g = c.getContext('2d');
-            const W = c.width, H = c.height, ww = VR_TANK_W * VR_TANK_PPM, wh = VR_TANK_H * VR_TANK_PPM;
-            const wx = (W - ww) / 2, wy = (H - wh) / 2, r = 26;
-            const steel = g.createLinearGradient(0, 0, 0, H);
-            steel.addColorStop(0, '#22261f'); steel.addColorStop(0.5, '#1c1f1a'); steel.addColorStop(1, '#151813');
-            g.fillStyle = steel; g.fillRect(0, 0, W, H);
-            // plate seams
-            g.fillStyle = '#121410';
-            for (const yy of [wy - 120, wy + wh + 125]) g.fillRect(0, yy, W, 3);
-            // rivets along the window's top and bottom
-            for (const yy of [wy - 22, wy + wh + 22]) {
-                for (let k = 0; k < 18; k++) {
-                    const xx = wx + 18 + k * (ww - 36) / 17;
-                    const rg = g.createRadialGradient(xx - 2, yy - 2, 1, xx, yy, 7);
-                    rg.addColorStop(0, '#6f7466'); rg.addColorStop(0.6, '#2b2e27'); rg.addColorStop(1, '#111310');
-                    g.fillStyle = rg; g.beginPath(); g.arc(xx, yy, 6, 0, Math.PI * 2); g.fill();
-                }
-            }
-            // the window: rim, then cut out
-            const rr = (x, y, w, h, rad) => { g.beginPath(); g.moveTo(x + rad, y); g.arcTo(x + w, y, x + w, y + h, rad); g.arcTo(x + w, y + h, x, y + h, rad); g.arcTo(x, y + h, x, y, rad); g.arcTo(x, y, x + w, y, rad); g.closePath(); };
-            g.fillStyle = '#30352b'; rr(wx - 10, wy - 10, ww + 20, wh + 20, r + 6); g.fill();
-            g.fillStyle = '#0c0e0b'; rr(wx - 4, wy - 4, ww + 8, wh + 8, r + 2); g.fill();
-            g.globalCompositeOperation = 'destination-out';
-            rr(wx, wy, ww, wh, r); g.fill();
-            g.globalCompositeOperation = 'source-over';
-            const tex = new THREE.CanvasTexture(c);
-            vrTankPlane(VR_TANK_SW, VR_TANK_SH, tex, 9987);
+            const X = 0.85, Y0 = -1.15, Y1 = 0.45, Z0 = -0.95, Z1 = 0.8, T = 0.04;
+            const midY = (Y0 + Y1) / 2, hgt = Y1 - Y0, midZ = (Z0 + Z1) / 2, dep = Z1 - Z0;
+            vrTankBox(vrTank, 2 * X, T, dep, 0, Y0, midZ, 0.42);           // floor
+            vrTankBox(vrTank, 2 * X, T, dep, 0, Y1, midZ, 0.5);            // roof
+            vrTankBox(vrTank, T, hgt, dep, -X, midY, midZ, 0.62);          // left wall
+            vrTankBox(vrTank, T, hgt, dep, X, midY, midZ, 0.56);           // right wall
+            vrTankBox(vrTank, 2 * X, hgt, T, 0, midY, Z0, 0.48);           // back wall
+            // the front wall, round the vision slit (0.9 x 0.13 m at eye height)
+            const sx = 0.45, sy0 = -0.055, sy1 = 0.075;
+            vrTankBox(vrTank, 2 * X, sy0 - Y0, T, 0, (Y0 + sy0) / 2, Z1, 0.6);
+            vrTankBox(vrTank, 2 * X, Y1 - sy1, T, 0, (Y1 + sy1) / 2, Z1, 0.6);
+            vrTankBox(vrTank, X - sx, sy1 - sy0, T, -(X + sx) / 2, (sy0 + sy1) / 2, Z1, 0.6);
+            vrTankBox(vrTank, X - sx, sy1 - sy0, T, (X + sx) / 2, (sy0 + sy1) / 2, Z1, 0.6);
+            // the slit's heavy frame
+            vrTankBox(vrTank, 2 * sx + 0.08, 0.04, 0.12, 0, sy1 + 0.02, Z1 - 0.06, 0, 0x1d201a);
+            vrTankBox(vrTank, 2 * sx + 0.08, 0.04, 0.12, 0, sy0 - 0.02, Z1 - 0.06, 0, 0x1d201a);
+            vrTankBox(vrTank, 0.04, sy1 - sy0 + 0.08, 0.12, -sx - 0.02, (sy0 + sy1) / 2, Z1 - 0.06, 0, 0x1d201a);
+            vrTankBox(vrTank, 0.04, sy1 - sy0 + 0.08, 0.12, sx + 0.02, (sy0 + sy1) / 2, Z1 - 0.06, 0, 0x1d201a);
+            // a roof hatch ring and a caged lamp
+            vrTankBox(vrTank, 0.5, 0.03, 0.5, 0, Y1 - 0.03, -0.1, 0.35);
+            vrTankBox(vrTank, 0.16, 0.05, 0.08, 0.5, Y1 - 0.05, 0.35, 0, 0xffd27a);
+            // pipes along the left wall, a shell rack on the right
+            vrTankBox(vrTank, 0.05, 0.05, dep - 0.1, -X + 0.06, 0.25, midZ, 0, 0x2a2e25);
+            vrTankBox(vrTank, 0.05, 0.05, dep - 0.1, -X + 0.06, -0.85, midZ, 0, 0x2a2e25);
+            for (let k = 0; k < 5; k++) vrTankBox(vrTank, 0.1, 0.1, 0.42, X - 0.08, -0.75 + k * 0.13, -0.35, 0, k % 2 ? 0x8a6a2a : 0x9c7a32);
         }
-        // the sight and the glass's tint / dark edges (redrawn when the zoom
-        // or the gun's state changes)
+        // the gunner's sight: a screen below the slit, facing your eye
+        const vrTankSight = new THREE.Group();
+        vrTankSight.position.set(0, -0.3, 0.74);
+        vrTankSight.rotation.set(-Math.atan2(0.3, 0.74), Math.PI, 0, 'YXZ');
+        vrTank.add(vrTankSight);
+        vrTankBox(vrTankSight, VR_TANK_W + 0.07, VR_TANK_H + 0.07, 0.05, 0, 0, -0.03, 0, 0x15170f); // its bezel
+        const vrTankScreen = (map, z) => {
+            const m = new THREE.Mesh(new THREE.PlaneGeometry(VR_TANK_W, VR_TANK_H), new THREE.MeshBasicMaterial({ map, transparent: true, fog: false }));
+            m.position.z = z;
+            m.frustumCulled = false;
+            vrTankSight.add(m);
+            return m;
+        };
+        vrTankScreen(vrTankRT.texture, 0);
+        // the sight and the glass's tint / dark edges (redrawn when the
+        // gun's state changes)
         const vrTankRetC = vrTankCanvas(1024, Math.round(1024 * VR_TANK_H / VR_TANK_W));
         const vrTankRetTex = new THREE.CanvasTexture(vrTankRetC);
-        vrTankPlane(VR_TANK_W, VR_TANK_H, vrTankRetTex, 9988);
-        // the gauges above the window
-        const VR_TANK_GW = 1.36, VR_TANK_GH = 0.25;
+        vrTankScreen(vrTankRetTex, 0.002);
+        // the gauges, under the sight, tipped up to face you
+        const VR_TANK_GW = 0.82, VR_TANK_GH = 0.15;
+        const vrTankGauges = new THREE.Group();
+        vrTankGauges.position.set(0, -0.58, 0.7);
+        vrTankGauges.rotation.set(-Math.atan2(0.58, 0.7), Math.PI, 0, 'YXZ');
+        vrTank.add(vrTankGauges);
+        vrTankBox(vrTankGauges, VR_TANK_GW + 0.05, VR_TANK_GH + 0.05, 0.04, 0, 0, -0.025, 0, 0x15170f);
         const vrTankGaugeC = vrTankCanvas(1360, 250);
         const vrTankGaugeTex = new THREE.CanvasTexture(vrTankGaugeC);
-        vrTankPlane(VR_TANK_GW, VR_TANK_GH, vrTankGaugeTex, 9988, VR_TANK_H / 2 + 0.07 + VR_TANK_GH / 2);
+        {
+            const m = new THREE.Mesh(new THREE.PlaneGeometry(VR_TANK_GW, VR_TANK_GH), new THREE.MeshBasicMaterial({ map: vrTankGaugeTex, transparent: true, fog: false }));
+            m.position.z = 0.001;
+            m.frustumCulled = false;
+            vrTankGauges.add(m);
+        }
         let vrTankRetSig = '', vrTankGaugeSig = '', vrTankGaugeT = 0;
         function vrTankDrawReticle(ready) {
             const sig = ready ? 1 : 0;
@@ -70802,8 +70864,10 @@ const texBackpack = createBackpackIconTexture();
             const on = !!t && vrHavePose;
             vrTank.visible = on;
             if (!on) return;
-            vrTank.position.copy(vrHeadPos);
-            vrTank.quaternion.copy(vrHeadQuat);
+            // v3.95: the compartment sits round your seat (the head's rest
+            // spot) and turns / tilts with the hull, not with your head
+            vrTank.position.copy(vrHeadOrigin);
+            vrTank.rotation.set(-(t.pitchV || 0), t.yaw - vrYaw, t.rollV || 0, 'YXZ');
             vrTankDrawReticle(t.gunReload <= 0 && countGunAmmo(BLOCK_TYPES.MORTAR_ROUND) > 0);
             vrTankGaugeT -= delta;
             if (vrTankGaugeT <= 0) { vrTankGaugeT = 0.2; vrTankDrawGauges(t); }
@@ -70819,12 +70883,40 @@ const texBackpack = createBackpackIconTexture();
             const k = Math.min(1, delta * 3);
             vrGliderYaw = vrWrapAngle(vrGliderYaw + dy * k);
             // turning left (yaw growing) dips the left wing
-            const bankTarget = -Math.max(-0.4, Math.min(0.4, dy * 0.9));
-            vrGliderBank += (bankTarget - vrGliderBank) * Math.min(1, delta * 4);
+            let bankTarget = -Math.max(-0.4, Math.min(0.4, dy * 0.9)), bankRate = 4;
             const s = Math.sin(vrGliderYaw), c = Math.cos(vrGliderYaw);
-            vrGlider.position.set(vrHeadPos.x - s * 0.42, vrHeadPos.y + 0.86, vrHeadPos.z - c * 0.42);
+            // v3.95 (Jonah: "your hands are resting on the bar, currently it
+            // just is in front of you and your hands aren't touching
+            // anything"): with both hands tracked, the control bar (model
+            // (0, -1, 0.28)) sits between your hands - the glider hangs
+            // from where you hold it - and tips with them (the lower hand's
+            // wing goes down). It stays within 0.45 m of its usual spot so
+            // dropping your arms doesn't pull it onto your head.
+            const L = vrHands.left, R = vrHands.right;
+            let haveHands = false;
+            if (L.visible && R.visible) {
+                const hx = R.position.x - L.position.x, hy = R.position.y - L.position.y, hz = R.position.z - L.position.z;
+                const span = Math.hypot(hx, hz);
+                if (span > 0.12 && span < 1.3) {
+                    haveHands = true;
+                    vrGlMid.copy(L.position).add(R.position).multiplyScalar(0.5);
+                    bankTarget = -Math.max(-0.45, Math.min(0.45, Math.atan2(hy, span)));
+                    bankRate = 12;
+                }
+            }
+            vrGliderBank += (bankTarget - vrGliderBank) * Math.min(1, delta * bankRate);
             vrGlider.rotation.set(-0.12, vrGliderYaw + Math.PI, vrGliderBank, 'YXZ'); // (-0.12 in this order = the flat view's 0.12 nose-up)
+            // where the bar sits by default (the flat view's spot: 0.70 m ahead, 0.14 m down)
+            vrGlDef.set(vrHeadPos.x - s * 0.70, vrHeadPos.y - 0.14, vrHeadPos.z - c * 0.70);
+            if (haveHands) {
+                vrGlMid.sub(vrGlDef);
+                if (vrGlMid.length() > 0.45) vrGlMid.setLength(0.45);
+                vrGlDef.add(vrGlMid);
+            }
+            vrGlBar.set(0, -1.0, 0.28).applyEuler(vrGlider.rotation); // the bar, from the glider's origin
+            vrGlider.position.copy(vrGlDef).sub(vrGlBar);
         }
+        const vrGlMid = new THREE.Vector3(), vrGlDef = new THREE.Vector3(), vrGlBar = new THREE.Vector3();
         const vrHudCanvas = document.createElement('canvas');
         vrHudCanvas.width = 1024; vrHudCanvas.height = 512;
         const vrHudCtx = vrHudCanvas.getContext('2d');
@@ -70851,7 +70943,7 @@ const texBackpack = createBackpackIconTexture();
         // v3.94: the telescope's eyepiece and the tank's periscope sit in front
         // of your eyes, so while either is up you aim (and turn the turret)
         // with your head, not your hand
-        function vrHeadAims() { return telescopeK > 0.02 || telescopeLookingNow() || !!vrTankNow(); }
+        function vrHeadAims() { return telescopeK > 0.02 || telescopeLookingNow(); } // v3.95: not the tank any more - you look round its compartment and aim the gun with your hand
         function vrAimTiltFor(q) {
             const pt = VR_POINT_ITEMS[handToolShownType];
             if (pt && pt.tilt && !isGliding) q.multiply(vrTiltQ.setFromAxisAngle(VR_X_AXIS, -pt.tilt));
@@ -70965,7 +71057,13 @@ const texBackpack = createBackpackIconTexture();
                 vrAimTiltFor(vrAimRaw); // v3.94: + the gun's forward tilt
                 vrHoldQ.copy(vrHands.right.quaternion).invert().multiply(vrAimRaw);
                 vrHold.quaternion.copy(vrHoldQ);
-            } else vrHold.rotation.set(VR_HOLD_PITCH + (vrSwingT > 0 ? Math.sin(vrSwingT) * 0.35 : 0), 0, 0);
+                // v3.95: a `raise` lifts the gun along its own up, so it sits higher in the fist
+                const pt = VR_POINT_ITEMS[handToolShownType];
+                vrHold.position.set(0, (pt && pt.raise) || 0, 0).applyQuaternion(vrHoldQ).add(VR_HOLD_POS);
+            } else {
+                vrHold.rotation.set(VR_HOLD_PITCH + (vrSwingT > 0 ? Math.sin(vrSwingT) * 0.35 : 0), 0, 0);
+                vrHold.position.copy(VR_HOLD_POS);
+            }
             // v3.87: comfort vignette - stronger for sprinting and smooth turning
             let vigTarget = 0;
             if (gameSettings.vrVignette && controls.isLocked && !isDead) {
