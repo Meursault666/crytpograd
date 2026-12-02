@@ -3339,7 +3339,7 @@
                 </div></div>
             </div>
             <div id="ts-msg"></div>
-            <div id="ts-ver">Cryptograd v3.99</div>
+            <div id="ts-ver">Cryptograd v4.00</div>
             <script>
                 // v3.72: the version label followed the file name ("Cryptograd v3.72(...).html").
                 // v3.89 (Jonah: "it still says the wrong version number"): on GitHub the file is
@@ -3374,6 +3374,11 @@
                 // since then (up to WN_MAX); opening an older file never lowers it.
                 // A first-ever open (no key yet) shows just the current version.
                 var CRYPTOGRAD_UPDATES = [
+                    { v: '4.00', title: 'You are Karl Marx in VR, tanks drive straight', notes: [
+                        'In VR you have a body again: look down and you see Karl Marx\'s coat, waistcoat and shoes, and in a portal you can see all of yourself, beard and all. Your body turns with your head and walks when you walk.',
+                        'Fixed: in VR, pushing the stick forward in a tank could spin you round in circles. The tank now drives where its stick says.',
+                        'In VR the shotgun sits a bit higher in your hands and tilts further forward.'
+                    ] },
                     { v: '3.99', title: 'Portal previews in VR', notes: [
                         'In VR you can now see through portals: each portal shows the view out of the other one, like on a flat screen, instead of just its swirl.'
                     ] },
@@ -53821,7 +53826,7 @@ const texBackpack = createBackpackIconTexture();
             const rig = ensurePlayerBody();
             syncBodyHandItem(rig, handToolShownType);
             syncBodyArmor(rig);
-            const show = (cameraMode !== 0 || portalWantsBody()) && !isDead && !(ridingBoat && ridingBoat.isTank); // v3.44: inside a tank you're hidden // v3.33: in first person your body is posed too while portals are open, so you see yourself through them (the main view hides it)
+            const show = (cameraMode !== 0 || portalWantsBody() || !!vrSession) && !isDead && !(ridingBoat && ridingBoat.isTank); // v4.00: + VR (you have a body there - see vrPoseBody) // v3.44: inside a tank you're hidden // v3.33: in first person your body is posed too while portals are open, so you see yourself through them (the main view hides it)
 
             // Fire (v1.37): a flickering flame shell wraps
             // the body while the player is burning
@@ -70512,7 +70517,7 @@ const texBackpack = createBackpackIconTexture();
         const VR_POINT_ITEMS = {
             [BLOCK_TYPES.REVOLVER]: { len: 0.34, tilt: 0.5, raise: 0.035 }, // v3.95 (Jonah: "tilted forward a tad, and raised up slightly in the hand"): 0.35 -> 0.5 rad, and 3.5 cm up the gun's own up // v3.94 (Jonah: "the pistol should be tilted forward more"): muzzle 20 degrees below the pointer - the aim follows the barrel
             [BLOCK_TYPES.KALASHNIKOV]: { len: 0.88 },
-            [BLOCK_TYPES.SHOTGUN]: { len: 1.0, tilt: 0.35 }, // v3.97 (Jonah: "tilted forward about 20 more degrees"); the aim follows the barrel
+            [BLOCK_TYPES.SHOTGUN]: { len: 1.0, tilt: 0.6, raise: 0.04 }, // v4.00 (Jonah: "raised slightly in the hand and tilted forward more"): 0.35 -> 0.6 rad, + 4 cm up // v3.97 (Jonah: "tilted forward about 20 more degrees"); the aim follows the barrel
             [BLOCK_TYPES.PORTAL_GUN]: { len: 0.55 },
             [BLOCK_TYPES.GRAVITY_GUN]: { len: 0.6 },
             [BLOCK_TYPES.GRAPPLING_HOOK]: { len: 0.42, grip: [0, 0, 0.10] }
@@ -70666,6 +70671,7 @@ const texBackpack = createBackpackIconTexture();
             const xrWas = renderer.xr.enabled, rtWas = renderer.getRenderTarget();
             const rigWas = vrRig.visible, armWas = armGroup.visible, gliderWas = fpGlider.visible, aspWas = camera.aspect, fovWas = camera.fov;
             vrRig.visible = false; armGroup.visible = false; fpGlider.visible = false;
+            const bodyWas = !!(playerBody && playerBody.group && playerBody.group.visible); // v4.00: put back afterwards (VR shows your body now)
             if (playerBody && playerBody.group) playerBody.group.visible = false;
             if (morphBody && morphBody.outer) morphBody.outer.visible = false;
             camera.aspect = aspect;
@@ -70683,6 +70689,7 @@ const texBackpack = createBackpackIconTexture();
                 renderer.xr.enabled = xrWas;
                 camera.aspect = aspWas; camera.fov = fovWas; camera.updateProjectionMatrix();
                 vrRig.visible = rigWas; armGroup.visible = armWas; fpGlider.visible = gliderWas;
+                if (bodyWas) playerBody.group.visible = true;
             }
         }
 
@@ -71122,10 +71129,47 @@ const texBackpack = createBackpackIconTexture();
             const armWas = armGroup.visible, gliderWas = fpGlider.visible;
             armGroup.visible = false;
             fpGlider.visible = false;
-            if (playerBody && playerBody.group) playerBody.group.visible = false;
+            vrPoseBody(delta); // v4.00: Karl Marx stands where you are (was: hidden)
             if (morphBody && morphBody.outer) morphBody.outer.visible = false;
             try { renderMainView(); }
-            finally { armGroup.visible = armWas; fpGlider.visible = gliderWas; }
+            finally { armGroup.visible = armWas; fpGlider.visible = gliderWas; vrBodyMainView(false); }
+        }
+        // v4.00 (Jonah: "we don't have a body, we're just floating hands, i
+        // should still be karl marx, for instance i should be able to see
+        // myself in a portal"): in VR the third-person body is shown. It
+        // stands under your real head (a hand's breadth behind it, so
+        // looking down you see your coat front), faces where your head
+        // faces (easing round), and its head turns and nods with yours.
+        // In the headset's own view its head and arms are hidden - you'd be
+        // inside the beard, and your tracked hands are your arms - but the
+        // portal views (and anything else drawn before vrBodyMainView(true)
+        // in renderMainView) see all of him.
+        let vrBodyYaw = null;
+        const vrBodyQ = new THREE.Quaternion(), vrBodyP = new THREE.Vector3();
+        function vrPoseBody(delta) {
+            const rig = playerBody;
+            if (!rig || !rig.group.visible) { vrBodyYaw = null; return; }
+            const standing = !ridingBoat && !isSleeping && !isSwimming && rig.group.rotation.x === 0;
+            if (!standing || !vrHavePose) return; // riding / sleeping / swimming keep the game's pose
+            vrBodyQ.copy(vrRig.quaternion).multiply(vrHeadQuat);
+            vrE1.setFromQuaternion(vrBodyQ, 'YXZ');
+            const target = vrE1.y + Math.PI; // the rig faces +z; the head looks down -z
+            if (vrBodyYaw === null) vrBodyYaw = target;
+            vrBodyYaw = vrWrapAngle(vrBodyYaw + vrWrapAngle(target - vrBodyYaw) * Math.min(1, delta * 5));
+            rig.group.rotation.y = vrBodyYaw;
+            vrBodyP.copy(vrHeadPos);
+            vrRig.localToWorld(vrBodyP);
+            rig.group.position.x = vrBodyP.x - Math.sin(vrBodyYaw) * 0.2; // 0.2 m back: you look down past your chest to your coat and shoes
+            rig.group.position.z = vrBodyP.z - Math.cos(vrBodyYaw) * 0.2;
+            rig.headGroup.rotation.order = 'YXZ';
+            rig.headGroup.rotation.set(-vrE1.x * 0.8, Math.max(-1.2, Math.min(1.2, vrWrapAngle(target - vrBodyYaw))), 0);
+        }
+        function vrBodyMainView(on) {
+            const rig = playerBody;
+            if (!rig) return;
+            rig.headGroup.visible = !on;
+            rig.armL.visible = !on;
+            rig.armR.visible = !on;
         }
         function vrPlaceHud(delta) {
             const show = controls.isLocked && !isDead;
@@ -71374,7 +71418,10 @@ const texBackpack = createBackpackIconTexture();
                 // v3.93: the game now faces where the right hand points, but the
                 // stick still walks you relative to where you LOOK - turn it by
                 // the head-to-hand yaw difference
-                if (vrRayOk.right && !vrHeadAims()) { // v3.94: the scope and the tank aim with the head
+                // v4.00 (Jonah: "going forward just spins me around in circles"):
+                // not in a tank - its stick is drive / turn, not walk-where-you-
+                // look, and the turn made here became a steady spin
+                if (vrRayOk.right && !vrHeadAims() && !ridingTank()) { // v3.94: the scope and the tank aim with the head
                     vrE1.setFromQuaternion(vrHeadQuat, 'YXZ');
                     vrE2.setFromQuaternion(vrAimQ, 'YXZ'); // v3.94: the real aim (incl. a gun's tilt)
                     const d = vrE1.y - vrE2.y, c = Math.cos(d), s = Math.sin(d);
@@ -81392,7 +81439,9 @@ const texBackpack = createBackpackIconTexture();
             } else {
                 portalResUniform.value.set(1, 1);
             }
-            if (cameraMode === 0) {
+            if (vrSession) {
+                vrBodyMainView(true); // v4.00: in the headset you see your body without its head and arms
+            } else if (cameraMode === 0) {
                 // your first-person body only shows inside the portal views
                 if (playerBody && playerBody.group) playerBody.group.visible = false;
                 if (morphBody && morphBody.outer) morphBody.outer.visible = false;
