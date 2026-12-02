@@ -3011,6 +3011,7 @@
                 <button id="tvos-reload" class="tvos-btn" title="Reload">⟳</button>
                 <button id="tvos-home" class="tvos-btn" title="Home">⌂</button>
                 <input id="tvos-url" class="tvos-input" type="text" autocomplete="off" spellcheck="false" placeholder="Search Google, type a web address, or paste a YouTube / Twitch link" />
+                <button id="tvos-paste" class="tvos-btn" title="Paste a link from the clipboard and go">📋 Paste</button>
                 <button id="tvos-go" class="tvos-btn">Go</button>
                 <button id="tvos-star" class="tvos-btn" title="Bookmark this page">★</button>
             </div>
@@ -3339,7 +3340,7 @@
                 </div></div>
             </div>
             <div id="ts-msg"></div>
-            <div id="ts-ver">Cryptograd v4.01</div>
+            <div id="ts-ver">Cryptograd v4.02</div>
             <script>
                 // v3.72: the version label followed the file name ("Cryptograd v3.72(...).html").
                 // v3.89 (Jonah: "it still says the wrong version number"): on GitHub the file is
@@ -3374,6 +3375,10 @@
                 // since then (up to WN_MAX); opening an older file never lowers it.
                 // A first-ever open (no key yet) shows just the current version.
                 var CRYPTOGRAD_UPDATES = [
+                    { v: '4.02', title: 'Paste links into the TV, shotgun higher in VR', notes: [
+                        'The TV has a new Paste button next to its address bar: it pastes the link you copied and goes straight there. Long-pressing or right-clicking a text box now shows the Paste / Copy menu again (it was blocked everywhere so it wouldn\'t pop up while you play).',
+                        'In VR the shotgun sits higher in your hands, so your hand no longer clips through it.'
+                    ] },
                     { v: '4.01', title: 'Shotgun pose in VR', notes: [
                         'In VR the shotgun sits a little higher in your hands and tilts a little further forward.'
                     ] },
@@ -66474,7 +66479,14 @@ const texBackpack = createBackpackIconTexture();
         });
 
         // Prevent context menu on right click
-        window.addEventListener('contextmenu', (e) => e.preventDefault());
+        // v4.02: text boxes keep their menu (Paste / Copy - the only way to
+        // paste a link on the Quest's flat browser); everywhere else the
+        // right-click menu stays off so it never pops up while you play
+        window.addEventListener('contextmenu', (e) => {
+            const t = e.target;
+            if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|url|email|number|tel|password)$/i.test(t.type || 'text')))) return;
+            e.preventDefault();
+        });
 
         // Process block breaking tick
         // Breaks one block completely (v1.34): voxel removal,
@@ -70520,7 +70532,7 @@ const texBackpack = createBackpackIconTexture();
         const VR_POINT_ITEMS = {
             [BLOCK_TYPES.REVOLVER]: { len: 0.34, tilt: 0.5, raise: 0.035 }, // v3.95 (Jonah: "tilted forward a tad, and raised up slightly in the hand"): 0.35 -> 0.5 rad, and 3.5 cm up the gun's own up // v3.94 (Jonah: "the pistol should be tilted forward more"): muzzle 20 degrees below the pointer - the aim follows the barrel
             [BLOCK_TYPES.KALASHNIKOV]: { len: 0.88 },
-            [BLOCK_TYPES.SHOTGUN]: { len: 1.0, tilt: 0.72, raise: 0.065 }, // v4.01 (Jonah: "raised slightly and tilted forward slightly"): 0.6 -> 0.72 rad, 4 -> 6.5 cm // v4.00 (Jonah: "raised slightly in the hand and tilted forward more"): 0.35 -> 0.6 rad, + 4 cm up // v3.97 (Jonah: "tilted forward about 20 more degrees"); the aim follows the barrel
+            [BLOCK_TYPES.SHOTGUN]: { len: 1.0, tilt: 0.72, raise: 0.1 }, // v4.02 (Jonah: "moved slightly up, the hand is kind of clipping through the gun"): 6.5 -> 10 cm // v4.01 (Jonah: "raised slightly and tilted forward slightly"): 0.6 -> 0.72 rad, 4 -> 6.5 cm // v4.00 (Jonah: "raised slightly in the hand and tilted forward more"): 0.35 -> 0.6 rad, + 4 cm up // v3.97 (Jonah: "tilted forward about 20 more degrees"); the aim follows the barrel
             [BLOCK_TYPES.PORTAL_GUN]: { len: 0.55 },
             [BLOCK_TYPES.GRAVITY_GUN]: { len: 0.6 },
             [BLOCK_TYPES.GRAPPLING_HOOK]: { len: 0.42, grip: [0, 0, 0.10] }
@@ -84615,6 +84627,23 @@ const texBackpack = createBackpackIconTexture();
             tvNavigate(h.list[h.i].show, { fromHistory: true });
         }
         if (tvModalEl) {
+            // v4.02 (Jonah: "i can't paste links for the tv block in vr"): a
+            // Paste button reads the clipboard (needs https, which GitHub
+            // Pages is) into the address box and goes there. If the browser
+            // won't share the clipboard, the box gets the focus so a
+            // long-press / right-click Paste (allowed in text boxes again,
+            // see the contextmenu handler) or Ctrl+V can do it.
+            const tvPasteBtn = tvEl('tvos-paste');
+            if (tvPasteBtn) tvPasteBtn.addEventListener('click', async () => {
+                let txt = '';
+                try { if (navigator.clipboard && navigator.clipboard.readText) txt = (await navigator.clipboard.readText()) || ''; } catch (e) { txt = ''; }
+                txt = txt.trim();
+                if (txt) { tvUrlEl.value = txt; tvNavigate(txt); }
+                else {
+                    try { tvUrlEl.focus(); tvUrlEl.select(); } catch (e) { /* ignore */ }
+                    if (tvStatusEl) tvStatusEl.textContent = 'Couldn\'t read the clipboard - long-press the address box and choose Paste';
+                }
+            });
             tvModalEl.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') { e.preventDefault(); closeTvOS(); }
                 else if (e.key === 'Enter' && e.target && e.target.id === 'tvos-url') { e.preventDefault(); tvNavigate(tvUrlEl.value); }
