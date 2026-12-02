@@ -3339,7 +3339,7 @@
                 </div></div>
             </div>
             <div id="ts-msg"></div>
-            <div id="ts-ver">Cryptograd v3.89</div>
+            <div id="ts-ver">Cryptograd v3.95</div>
             <script>
                 // v3.72: the version label followed the file name ("Cryptograd v3.72(...).html").
                 // v3.89 (Jonah: "it still says the wrong version number"): on GitHub the file is
@@ -3374,6 +3374,41 @@
                 // since then (up to WN_MAX); opening an older file never lowers it.
                 // A first-ever open (no key yet) shows just the current version.
                 var CRYPTOGRAD_UPDATES = [
+                    { v: '3.95', title: 'Sit inside the tank in VR, hands on the glider bar', notes: [
+                        'In VR you now sit inside the tank: a steel crew compartment you can look all around. You see out through the driver\'s vision slit, and the gunner\'s sight below it shows where the gun points, with the gauges under it. Aim the turret with your right hand while you look wherever you like.',
+                        'In VR the hang glider\'s control bar now sits in your hands: the glider hangs from where you hold it, your hands close round the bar, and tipping the bar tips the glider.',
+                        'In VR the revolver tilts a little further forward and sits a little higher in your hand.'
+                    ] },
+                    { v: '3.94', title: 'VR telescope, tank periscope and glider, smoother menus', notes: [
+                        'In VR the telescope now looks like a telescope: a round zoomed eyepiece view in front of your eyes with black all around it. It aims with your head while you look through it.',
+                        'In VR the tank has its periscope: an armoured viewing slit in front of your eyes with the amber gun sight and the gauges (fuel, speed, machine gun, main gun, turret, armour) above it. The turret follows your head. Click the right stick to load coal.',
+                        'Fixed: in VR (and with touch controls) the tank\'s machine gun kept firing after you let go of the trigger, until the ammo ran out.',
+                        'In VR the open hang glider now shows above your head while you glide, like on the desktop. It swings round to the way you are flying and leans into turns.',
+                        'In VR the revolver tilts further forward in your hand (barrel 20 degrees lower). Your shots and the crosshair follow the barrel, so it still hits what it points at.',
+                        'Scrolling VR menus is much smoother: each redraw only carries the styles the open screen uses, and redraws come about twice as often.'
+                    ] },
+                    { v: '3.93', title: 'Aim with your hand in VR, real-size guns, steady JEI', notes: [
+                        'In VR you now aim with your right hand instead of your head: mining, placing, hitting and shooting all go where the right controller points. The crosshair follows your hand. The stick still walks you where you are looking.',
+                        'Guns and the grappling hook are full size in your hand (the shotgun is about a metre long), held by their grip, and their barrel points where you aim. Other held items are a bit bigger too.',
+                        'Fixed: pointing at items in the VR JEI panel made the menu jump around, so you couldn\'t click anything. The item name popup no longer changes the menu\'s size.',
+                        'The VR menu no longer swings round to follow your head while your laser is on it, and with JEI open you can look further right before it moves.'
+                    ] },
+                    { v: '3.92', title: 'The VR keyboard is back, and fixed', notes: [
+                        'Typing stays inside VR again: click a text box with the laser (or open chat or a sign) and the game\'s keyboard appears below the menu. Point at the keys and pull the trigger.',
+                        'Fixed: the Quest\'s own keyboard kept popping up and taking over the controllers, so nothing could be typed. In VR the game no longer lets a text box take the focus, so the Quest keyboard never opens.',
+                        'Enter sends chat and moves to the next sign line, Esc closes, and Tab moves to the next box. Letters are added at the end of the text.'
+                    ] },
+                    { v: '3.91', title: 'JEI gets its own VR panel, typing uses the Quest keyboard', notes: [
+                        'In VR, JEI is now its own panel to the right of the menu, angled towards you. It starts shut: point at the JEI tab on the menu\'s right edge and pull the trigger (or pull the LEFT trigger) to open or shut it.',
+                        'With JEI out of the way, the inventory, crafting and chest screens are bigger and no longer squashed or pushed to one side.',
+                        'The game\'s own VR keyboard is gone. Clicking a text box (or opening chat or a sign) now takes you out of VR to the normal browser window so the Quest keyboard works. Close the screen or press Back to Game to go back into VR.'
+                    ] },
+                    { v: '3.90', title: 'VR menus fit, VR typing fixed, quieter chickens', notes: [
+                        'In VR, big screens (inventory with crafting, JEI, chests) shrink to fit instead of being cut off, and the floating menu is a bit smaller so you can see all of it without turning your head.',
+                        'Push the LEFT stick up or down while a menu is open in VR to make the menu bigger or smaller. It remembers your size.',
+                        'Typing in VR works: the Quest\'s own keyboard no longer pops up and gets in the way. Click a text box with the laser and use the game\'s keyboard below the menu.',
+                        'Chickens cluck about half as often, and each cluck is a short random bit of the recording instead of the whole long clip.'
+                    ] },
                     { v: '3.89', title: 'Real hands, readable VR menus, and a VR keyboard', notes: [
                         'In VR you now have proper hands (in your coat sleeves) instead of two black sticks. Your fingers curl when you pull the trigger and grip, and your thumb rests on the buttons.',
                         'VR menus are fixed: they were zoomed in and cut off at the top and bottom. Now the floating screen shows just the menu, bigger, closer and sharper, with a solid background so the text is easy to read.',
@@ -31100,7 +31135,9 @@ const texBackpack = createBackpackIconTexture();
             if (!jeiPanelEl) return;
             const host = jeiHostOpen() && !isDead;
             if (!host && usesModalEl && !usesModalEl.classList.contains('hidden')) closeUses();
-            const want = host && window.innerWidth >= 900;
+            // v3.91: in VR the JEI list is its own panel, shown only when you
+            // open it (the JEI tab beside the menu, or the left trigger)
+            const want = host && window.innerWidth >= 900 && !(vrSession && vrMenuOn && !vrJeiOpen);
             if (want !== jeiPanelShown) {
                 jeiPanelShown = want;
                 jeiPanelEl.classList.toggle('hidden', !want);
@@ -40177,7 +40214,7 @@ const texBackpack = createBackpackIconTexture();
                 // silent and it seemed like sheep only ever baaed when hit.
                 s.baaTimer -= delta;
                 if (s.baaTimer <= 0) {
-                    s.baaTimer = 10 + Math.random() * 20;
+                    s.baaTimer = s.species === 'chicken' ? 30 + Math.random() * 45 : 10 + Math.random() * 20; // v3.90: chickens cluck less often
                     const bdx = s.x - camera.position.x, bdy = (s.y + 0.8) - camera.position.y, bdz = s.z - camera.position.z;
                     const baaDist = Math.sqrt(bdx * bdx + bdy * bdy + bdz * bdz);
                     if (baaDist < 24) playSound(isBearSpecies(s.species) ? 'bearIdle' : (s.species === 'cow' ? 'moo' : (s.species === 'pig' ? 'oink' : (s.species === 'chicken' ? 'cluck' : 'baa'))), Math.max(0.3, sheepBaaVolume(baaDist)), s.growthTimer > 0 ? 1.5 : 1);
@@ -43255,7 +43292,7 @@ const texBackpack = createBackpackIconTexture();
         const SFX_REC = {
             oink: { f: 'pigIdle', g: 1.6 },
             oinkHurt: { f: 'pigHurt', g: 0.9 },
-            cluck: { f: 'chickenIdle', g: 3.5, segs: [[0, 2.5], [2.4, 2.5]] },
+            cluck: { f: 'chickenIdle', g: 3.5, rand: [0.35, 0.9] }, // v3.90 (Jonah): a short random bit of the clip, not 2.5 s of it
             cluckHurt: { f: 'chickenHurt', g: 0.5 },
             bearIdle: { f: 'bearIdle', g: 0.6 },
             bearGrowl: { f: 'bearGrowl', g: 0.7 },
@@ -43442,9 +43479,13 @@ const texBackpack = createBackpackIconTexture();
             g.connect(getRecordedSoundBus());
             let off = def.off || 0, len = buf.duration - off;
             if (def.segs) { const s = def.segs[Math.floor(Math.random() * def.segs.length)]; off = s[0]; len = s[1]; }
+            if (def.rand) { // v3.90: a random stretch anywhere in the recording
+                len = Math.min(buf.duration, def.rand[0] + Math.random() * (def.rand[1] - def.rand[0]));
+                off = Math.random() * Math.max(0, buf.duration - len);
+            }
             len = Math.max(0.05, Math.min(len, buf.duration - off));
             const realLen = len / src.playbackRate.value;
-            if (def.segs) { // fade the cut ends so they don't click
+            if (def.segs || def.rand) { // fade the cut ends so they don't click
                 if (off > 0.1) { g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(def.g * volume, now + 0.02); } // v3.78: cut from the middle
                 g.gain.setValueAtTime(def.g * volume, now + Math.max(0.03, realLen - 0.08));
                 g.gain.linearRampToValueAtTime(0, now + realLen);
@@ -69750,6 +69791,7 @@ const texBackpack = createBackpackIconTexture();
                 isHoldingBreak = false;
                 resetBreaking();
                 gunTriggerHeld = false; // v3.42
+                tankTriggerHeld = false; // v3.94 (Jonah: the tank's machine gun "wouldn't stop shooting until my ammo was out" in VR): the touch / VR trigger release missed this one
             } else if (button === 2) {
                 rcHeld = false; rcRepeatOn = false;
                 gunAiming = false; // v3.42
@@ -70408,6 +70450,7 @@ const texBackpack = createBackpackIconTexture();
             let tg = Math.max(val(1), 0.18);
             // the right hand closes round whatever it holds
             if (h === 'right' && handToolGroup.parent === vrHold && handToolGroup.visible && handToolShownType) { tg = Math.max(tg, 0.92); ti = Math.max(ti, 0.7); }
+            if (isGliding) { tg = Math.max(tg, 0.85); ti = Math.max(ti, 0.75); } // v3.95: both hands close round the glider's control bar
             const tt = (touched(3) || touched(4) || touched(5)) ? 1 : 0;
             c.i += (ti - c.i) * 0.35; c.g += (tg - c.g) * 0.35; c.t += (tt - c.t) * 0.3;
             const s = vrThumbs[h].s;
@@ -70424,7 +70467,8 @@ const texBackpack = createBackpackIconTexture();
         // forward a little like a held tool, at about real size
         const VR_HOLD_PITCH = -1.15;
         const vrHold = new THREE.Group();
-        vrHold.position.set(0, -0.01, 0.03);
+        const VR_HOLD_POS = new THREE.Vector3(0, -0.01, 0.03); // v3.95: named (guns add their raise to it)
+        vrHold.position.copy(VR_HOLD_POS);
         vrHold.rotation.set(VR_HOLD_PITCH, 0, 0);
         vrHold.scale.setScalar(0.42);
         vrHands.right.add(vrHold);
@@ -70435,8 +70479,33 @@ const texBackpack = createBackpackIconTexture();
         // in VR each one is measured and scaled to about real size: tools /
         // items ~0.45 m long with the bottom fifth in your fist, blocks a
         // 0.14 m cube sitting in the palm
+        // v3.93 (Jonah: "the hand model for a lot of items is too small,
+        // specifically the gun and the hookwire"): the 3D pointing items were
+        // shrunk by the "chunky item, 4 cm thick" rule meant for torches, and
+        // held at the tool tilt. Now they are straightened (barrel along -z,
+        // their first-person tilt undone), the grip (GUN_HOLD) goes in your
+        // fist, they are their real length, and the barrel points where your
+        // laser points. Other items are a bit bigger too.
+        const VR_POINT_ITEMS = {
+            [BLOCK_TYPES.REVOLVER]: { len: 0.34, tilt: 0.5, raise: 0.035 }, // v3.95 (Jonah: "tilted forward a tad, and raised up slightly in the hand"): 0.35 -> 0.5 rad, and 3.5 cm up the gun's own up // v3.94 (Jonah: "the pistol should be tilted forward more"): muzzle 20 degrees below the pointer - the aim follows the barrel
+            [BLOCK_TYPES.KALASHNIKOV]: { len: 0.88 },
+            [BLOCK_TYPES.SHOTGUN]: { len: 1.0 },
+            [BLOCK_TYPES.PORTAL_GUN]: { len: 0.55 },
+            [BLOCK_TYPES.GRAVITY_GUN]: { len: 0.6 },
+            [BLOCK_TYPES.GRAPPLING_HOOK]: { len: 0.42, grip: [0, 0, 0.10] }
+        };
+        let vrHeldPoint = false;
+        const vrHoldQ = new THREE.Quaternion();
         function vrFitHeld() {
             vrHeldFor = handToolShownType;
+            const pt = VR_POINT_ITEMS[handToolShownType];
+            vrHeldPoint = !!pt;
+            if (pt) {
+                const root = handToolGroup.children[0], gun = root && root.children[0];
+                const grip = pt.grip || (GUN_HOLD[handToolShownType] && GUN_HOLD[handToolShownType].grip) || [0, 0, 0];
+                if (root) { root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.scale.setScalar(1); }
+                if (gun) { gun.rotation.set(0, 0, 0); gun.position.set(-grip[0], -grip[1], -grip[2]); }
+            }
             handToolGroup.position.set(0, 0, 0);
             handToolGroup.rotation.set(0, 0, 0);
             handToolGroup.scale.setScalar(1);
@@ -70453,10 +70522,14 @@ const texBackpack = createBackpackIconTexture();
             if (vrBoxA.isEmpty()) { vrHold.scale.setScalar(0.42); return; }
             const sx = vrBoxA.max.x - vrBoxA.min.x, sy = vrBoxA.max.y - vrBoxA.min.y, sz = vrBoxA.max.z - vrBoxA.min.z;
             const size = Math.max(sx, sy, sz, 0.001);
+            if (pt) { // v3.93: real length, grip already at the origin (the fist)
+                vrHold.scale.setScalar(pt.len / Math.max(sz, 0.001));
+                return;
+            }
             const isBlock = !hasItemModel(handToolShownType);
             const thin = Math.max(Math.min(sx, sy, sz), 0.001);
             // flat tools reach 0.45 m; chunky items (torches...) stop at 4 cm thick
-            vrHold.scale.setScalar(isBlock ? 0.14 / size : Math.min(0.45 / size, 0.04 / thin));
+            vrHold.scale.setScalar(isBlock ? 0.17 / size : Math.min(0.52 / size, 0.06 / thin)); // v3.93: a bit bigger (was 0.14 / 0.45 / 0.04)
             const cx = (vrBoxA.min.x + vrBoxA.max.x) / 2, cz = (vrBoxA.min.z + vrBoxA.max.z) / 2;
             const grabY = isBlock ? (vrBoxA.min.y + vrBoxA.max.y) / 2 : vrBoxA.min.y + sy * 0.2;
             handToolGroup.position.set(-cx, -grabY, -cz);
@@ -70470,6 +70543,8 @@ const texBackpack = createBackpackIconTexture();
                 handToolGroup.position.copy(HAND_TOOL_POS);
                 handToolGroup.rotation.copy(HAND_TOOL_ROT);
                 handToolGroup.scale.copy(HAND_TOOL_SCALE);
+                // v3.93: a gun straightened for VR gets its first-person tilt back
+                if (vrHeldPoint) { vrHeldPoint = false; handToolShownType = -1; syncHandTool(); }
             }
         }
         // comfort vignette: dark edges while the stick moves or smooth-turns you
@@ -70511,7 +70586,337 @@ const texBackpack = createBackpackIconTexture();
             m.visible = false;
             return m;
         })();
-        vrCam.add(vrCross);
+        vrRig.add(vrCross); // v3.93: in the room, along the hand's aim (placed in vrPlaceHud)
+        // v3.94 (Jonah: "the hang glider should have a similar animation when
+        // you are flying in vr as it does in the desktop version"): the flat
+        // view's overhead glider (fpGlider) rides on the game camera, which
+        // VR hides. VR has its own: the same model, over your head at the
+        // same spot (0.86 m up, 0.42 m ahead), nose along the way you fly.
+        // It swings round after your aim and leans into turns.
+        const vrGlider = buildHangGliderModel();
+        vrGlider.visible = false;
+        vrRig.add(vrGlider);
+        let vrGliderOn = false, vrGliderYaw = 0, vrGliderBank = 0;
+
+        // v3.94 (Jonah: "when you use the telescope in vr, it should look like
+        // you are looking through a telescope"): the flat view zooms the game
+        // camera, which the headset doesn't show. In VR, while the telescope
+        // is up, the game camera (zoomed by the telescope code, aimed along
+        // your HEAD - see vrPreFrame) is drawn into a square picture each
+        // frame, shown as a round lens 1.4 m ahead of your eyes (about 40
+        // degrees across) inside a brass rim, with black all round it like
+        // an eyepiece. It fades in and out with the zoom.
+        const VR_SCOPE_RES = 896, VR_SCOPE_D = 1.4, VR_SCOPE_R = 0.5;
+        const vrScopeRT = new THREE.WebGLRenderTarget(VR_SCOPE_RES, VR_SCOPE_RES, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true });
+        const vrScope = new THREE.Group();
+        const vrScopeLensMat = new THREE.MeshBasicMaterial({ map: vrScopeRT.texture, transparent: true, depthTest: false, depthWrite: false, fog: false });
+        const vrScopeMaskMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, depthTest: false, depthWrite: false, fog: false, side: THREE.DoubleSide });
+        const vrScopeRimMat = new THREE.MeshBasicMaterial({ color: 0x6b4a1c, transparent: true, depthTest: false, depthWrite: false, fog: false, side: THREE.DoubleSide });
+        {
+            const lens = new THREE.Mesh(new THREE.CircleGeometry(VR_SCOPE_R, 64), vrScopeLensMat);
+            const rim = new THREE.Mesh(new THREE.RingGeometry(VR_SCOPE_R, VR_SCOPE_R * 1.07, 64), vrScopeRimMat);
+            const mask = new THREE.Mesh(new THREE.RingGeometry(VR_SCOPE_R * 1.07, 9, 64), vrScopeMaskMat);
+            for (const [m, ro] of [[mask, 9986], [lens, 9987], [rim, 9988]]) {
+                m.position.z = -VR_SCOPE_D;
+                m.renderOrder = ro;
+                m.frustumCulled = false;
+                vrScope.add(m);
+            }
+        }
+        vrScope.visible = false;
+        vrRig.add(vrScope);
+        function vrScopeFrame() {
+            const k = typeof telescopeK === 'number' ? telescopeK : 0;
+            const on = k > 0.02 && vrHavePose;
+            vrScope.visible = on;
+            if (!on) return;
+            const a = Math.min(1, k * 1.4);
+            vrScopeLensMat.opacity = a; vrScopeMaskMat.opacity = a; vrScopeRimMat.opacity = a;
+            vrScope.position.copy(vrHeadPos);
+            vrScope.quaternion.copy(vrHeadQuat);
+            vrDrawGameView(vrScopeRT, 1, 0); // the zoomed game camera, as the telescope code set it
+        }
+        // Draw the game camera (from your eye, along the aim) into a render
+        // target: aspect w/h, and fov (degrees, 0 = keep the camera's). The
+        // XR camera swap is switched off for this one pass. (v3.94)
+        function vrDrawGameView(rt, aspect, fov) {
+            const xrWas = renderer.xr.enabled, rtWas = renderer.getRenderTarget();
+            const rigWas = vrRig.visible, armWas = armGroup.visible, gliderWas = fpGlider.visible, aspWas = camera.aspect, fovWas = camera.fov;
+            vrRig.visible = false; armGroup.visible = false; fpGlider.visible = false;
+            if (playerBody && playerBody.group) playerBody.group.visible = false;
+            if (morphBody && morphBody.outer) morphBody.outer.visible = false;
+            camera.aspect = aspect;
+            if (fov) camera.fov = fov;
+            camera.updateProjectionMatrix();
+            renderer.xr.enabled = false;
+            try {
+                renderer.setRenderTarget(rt);
+                renderer.clear();
+                renderer.render(scene, camera);
+            } catch (e) {
+                console.warn('VR view pass failed:', e);
+            } finally {
+                renderer.setRenderTarget(rtWas);
+                renderer.xr.enabled = xrWas;
+                camera.aspect = aspWas; camera.fov = fovWas; camera.updateProjectionMatrix();
+                vrRig.visible = rigWas; armGroup.visible = armWas; fpGlider.visible = gliderWas;
+            }
+        }
+
+        // v3.94 (Jonah: "when you are driving a tank in vr, it should be the
+        // same periscope view"): the flat view's periscope is an HTML overlay
+        // (#tank-view) the headset can't show, so VR builds it in the room:
+        // a wide armoured vision block 1.4 m ahead of your eyes (about 56 x
+        // 25 degrees, the world drawn into it at true scale along your head's
+        // aim, which also turns the turret), dark riveted steel all round,
+        // the amber sight (chevron, lead marks, the main gun's 25-100 range
+        // ladder) over the glass, and the gauges above it (fuel, speed,
+        // machine gun, main gun, turret, armour).
+        // v3.95 (Jonah: "is there a way to make it feel like you're more
+        // inside a tank, like if i look around, i look around inside the
+        // tank, but can still control the tank and the guns?"): the
+        // head-locked periscope is replaced by a crew compartment fixed to
+        // the HULL, built round your seat (your eye at its origin, +z the
+        // hull's front): riveted steel walls, floor and roof, a lamp, and in
+        // the front wall a driver's vision slit you see the real world
+        // through. Below the slit is the gunner's sight - a screen showing
+        // the view along the gun, with the amber sight drawn over it - and
+        // under that the gauges. You look around freely. The turret and gun
+        // follow your right hand (as other guns do since v3.93), so you aim
+        // by watching the sight. The compartment tilts with the hull.
+        const VR_TANK_W = 0.56, VR_TANK_H = 0.2315; // the sight screen, metres (aspect as before)
+        const VR_TANK_FOV = 22; // the gunner's sight: a slight magnification
+        const vrTankRT = new THREE.WebGLRenderTarget(1280, Math.round(1280 * VR_TANK_H / VR_TANK_W), { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true });
+        const vrTank = new THREE.Group();
+        vrTank.rotation.order = 'YXZ';
+        vrTank.visible = false;
+        vrRig.add(vrTank);
+        const vrTankCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+        // riveted steel plate (one 0.5 m tile, repeated)
+        const vrTankSteelTex = (() => {
+            const c = vrTankCanvas(256, 256), g = c.getContext('2d');
+            const gr = g.createLinearGradient(0, 0, 256, 256);
+            gr.addColorStop(0, '#4b5243'); gr.addColorStop(1, '#3a4034');
+            g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+            for (let k = 0; k < 900; k++) { g.fillStyle = 'rgba(0,0,0,' + (Math.random() * 0.08).toFixed(3) + ')'; g.fillRect(Math.random() * 256, Math.random() * 256, 2 + Math.random() * 6, 1 + Math.random() * 3); }
+            g.fillStyle = '#23271f'; g.fillRect(0, 0, 256, 4); g.fillRect(0, 0, 4, 256); // plate seams
+            for (const [x, y] of [[16, 16], [128, 16], [240, 16], [16, 128], [16, 240]]) {
+                const rg = g.createRadialGradient(x - 2, y - 2, 1, x, y, 7);
+                rg.addColorStop(0, '#8a907f'); rg.addColorStop(0.6, '#3a3e33'); rg.addColorStop(1, '#1a1c17');
+                g.fillStyle = rg; g.beginPath(); g.arc(x, y, 6, 0, Math.PI * 2); g.fill();
+            }
+            const t = new THREE.CanvasTexture(c);
+            t.wrapS = t.wrapT = THREE.RepeatWrapping;
+            return t;
+        })();
+        const vrTankBox = (parent, w, h, d, x, y, z, shade, color) => {
+            let mat;
+            if (color != null) mat = new THREE.MeshBasicMaterial({ color, fog: false });
+            else {
+                const tex = vrTankSteelTex.clone();
+                tex.needsUpdate = true;
+                tex.repeat.set(Math.max(w, d) / 0.5, h / 0.5);
+                mat = new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(shade, shade, shade), fog: false });
+            }
+            const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+            m.position.set(x, y, z);
+            m.frustumCulled = false;
+            parent.add(m);
+            return m;
+        };
+        // the compartment: x -0.85..0.85, y -1.15..0.45 (eye at 0), z -0.95..0.8
+        {
+            const X = 0.85, Y0 = -1.15, Y1 = 0.45, Z0 = -0.95, Z1 = 0.8, T = 0.04;
+            const midY = (Y0 + Y1) / 2, hgt = Y1 - Y0, midZ = (Z0 + Z1) / 2, dep = Z1 - Z0;
+            vrTankBox(vrTank, 2 * X, T, dep, 0, Y0, midZ, 0.42);           // floor
+            vrTankBox(vrTank, 2 * X, T, dep, 0, Y1, midZ, 0.5);            // roof
+            vrTankBox(vrTank, T, hgt, dep, -X, midY, midZ, 0.62);          // left wall
+            vrTankBox(vrTank, T, hgt, dep, X, midY, midZ, 0.56);           // right wall
+            vrTankBox(vrTank, 2 * X, hgt, T, 0, midY, Z0, 0.48);           // back wall
+            // the front wall, round the vision slit (0.9 x 0.13 m at eye height)
+            const sx = 0.45, sy0 = -0.055, sy1 = 0.075;
+            vrTankBox(vrTank, 2 * X, sy0 - Y0, T, 0, (Y0 + sy0) / 2, Z1, 0.6);
+            vrTankBox(vrTank, 2 * X, Y1 - sy1, T, 0, (Y1 + sy1) / 2, Z1, 0.6);
+            vrTankBox(vrTank, X - sx, sy1 - sy0, T, -(X + sx) / 2, (sy0 + sy1) / 2, Z1, 0.6);
+            vrTankBox(vrTank, X - sx, sy1 - sy0, T, (X + sx) / 2, (sy0 + sy1) / 2, Z1, 0.6);
+            // the slit's heavy frame
+            vrTankBox(vrTank, 2 * sx + 0.08, 0.04, 0.12, 0, sy1 + 0.02, Z1 - 0.06, 0, 0x1d201a);
+            vrTankBox(vrTank, 2 * sx + 0.08, 0.04, 0.12, 0, sy0 - 0.02, Z1 - 0.06, 0, 0x1d201a);
+            vrTankBox(vrTank, 0.04, sy1 - sy0 + 0.08, 0.12, -sx - 0.02, (sy0 + sy1) / 2, Z1 - 0.06, 0, 0x1d201a);
+            vrTankBox(vrTank, 0.04, sy1 - sy0 + 0.08, 0.12, sx + 0.02, (sy0 + sy1) / 2, Z1 - 0.06, 0, 0x1d201a);
+            // a roof hatch ring and a caged lamp
+            vrTankBox(vrTank, 0.5, 0.03, 0.5, 0, Y1 - 0.03, -0.1, 0.35);
+            vrTankBox(vrTank, 0.16, 0.05, 0.08, 0.5, Y1 - 0.05, 0.35, 0, 0xffd27a);
+            // pipes along the left wall, a shell rack on the right
+            vrTankBox(vrTank, 0.05, 0.05, dep - 0.1, -X + 0.06, 0.25, midZ, 0, 0x2a2e25);
+            vrTankBox(vrTank, 0.05, 0.05, dep - 0.1, -X + 0.06, -0.85, midZ, 0, 0x2a2e25);
+            for (let k = 0; k < 5; k++) vrTankBox(vrTank, 0.1, 0.1, 0.42, X - 0.08, -0.75 + k * 0.13, -0.35, 0, k % 2 ? 0x8a6a2a : 0x9c7a32);
+        }
+        // the gunner's sight: a screen below the slit, facing your eye
+        const vrTankSight = new THREE.Group();
+        vrTankSight.position.set(0, -0.3, 0.74);
+        vrTankSight.rotation.set(-Math.atan2(0.3, 0.74), Math.PI, 0, 'YXZ');
+        vrTank.add(vrTankSight);
+        vrTankBox(vrTankSight, VR_TANK_W + 0.07, VR_TANK_H + 0.07, 0.05, 0, 0, -0.03, 0, 0x15170f); // its bezel
+        const vrTankScreen = (map, z) => {
+            const m = new THREE.Mesh(new THREE.PlaneGeometry(VR_TANK_W, VR_TANK_H), new THREE.MeshBasicMaterial({ map, transparent: true, fog: false }));
+            m.position.z = z;
+            m.frustumCulled = false;
+            vrTankSight.add(m);
+            return m;
+        };
+        vrTankScreen(vrTankRT.texture, 0);
+        // the sight and the glass's tint / dark edges (redrawn when the
+        // gun's state changes)
+        const vrTankRetC = vrTankCanvas(1024, Math.round(1024 * VR_TANK_H / VR_TANK_W));
+        const vrTankRetTex = new THREE.CanvasTexture(vrTankRetC);
+        vrTankScreen(vrTankRetTex, 0.002);
+        // the gauges, under the sight, tipped up to face you
+        const VR_TANK_GW = 0.82, VR_TANK_GH = 0.15;
+        const vrTankGauges = new THREE.Group();
+        vrTankGauges.position.set(0, -0.58, 0.7);
+        vrTankGauges.rotation.set(-Math.atan2(0.58, 0.7), Math.PI, 0, 'YXZ');
+        vrTank.add(vrTankGauges);
+        vrTankBox(vrTankGauges, VR_TANK_GW + 0.05, VR_TANK_GH + 0.05, 0.04, 0, 0, -0.025, 0, 0x15170f);
+        const vrTankGaugeC = vrTankCanvas(1360, 250);
+        const vrTankGaugeTex = new THREE.CanvasTexture(vrTankGaugeC);
+        {
+            const m = new THREE.Mesh(new THREE.PlaneGeometry(VR_TANK_GW, VR_TANK_GH), new THREE.MeshBasicMaterial({ map: vrTankGaugeTex, transparent: true, fog: false }));
+            m.position.z = 0.001;
+            m.frustumCulled = false;
+            vrTankGauges.add(m);
+        }
+        let vrTankRetSig = '', vrTankGaugeSig = '', vrTankGaugeT = 0;
+        function vrTankDrawReticle(ready) {
+            const sig = ready ? 1 : 0;
+            if (sig === vrTankRetSig) return;
+            vrTankRetSig = sig;
+            const c = vrTankRetC, g = c.getContext('2d'), W = c.width, H = c.height, cx = W / 2, cy = H / 2;
+            g.clearRect(0, 0, W, H);
+            // the glass: a faint green tint and dark edges
+            g.fillStyle = 'rgba(60,90,40,0.10)'; g.fillRect(0, 0, W, H);
+            const vg = g.createRadialGradient(cx, cy, H * 0.35, cx, cy, W * 0.55);
+            vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.6)');
+            g.fillStyle = vg; g.fillRect(0, 0, W, H);
+            const line = (pts, w, alpha) => {
+                for (const [col, lw] of [['rgba(14,16,12,0.75)', w + 2.2], ['#f2c14e', w]]) {
+                    g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.globalAlpha = alpha;
+                    g.beginPath();
+                    for (const seg of pts) { g.moveTo(cx + seg[0], cy + seg[1]); g.lineTo(cx + seg[2], cy + seg[3]); }
+                    g.stroke();
+                }
+                g.globalAlpha = 1;
+            };
+            const s = 1.5; // canvas px per flat-view px, about
+            line([[-14 * s, 14 * s, 0, 0], [0, 0, 14 * s, 14 * s]], 3.2, ready ? 1 : 0.4); // the aiming chevron
+            for (const x of [-112, -56, 56, 112]) line([[(x - 6) * s, 8 * s, x * s, 0], [x * s, 0, (x + 6) * s, 8 * s]], 2.2, 1);
+            line([[-230 * s, 0, -140 * s, 0], [140 * s, 0, 230 * s, 0], [-92 * s, 0, -72 * s, 0], [72 * s, 0, 92 * s, 0], [-38 * s, 0, -24 * s, 0], [24 * s, 0, 38 * s, 0]], 2.2, 1);
+            // the range ladder, worked out like the flat view's for this glass
+            const pxPerRad = (H / 2) / Math.tan(VR_TANK_FOV * Math.PI / 360);
+            g.font = 'bold 17px "Courier New", monospace'; g.textAlign = 'right'; g.textBaseline = 'middle';
+            for (const d of [25, 50, 75, 100]) {
+                const run = Math.max(0, d - 3.7);
+                const drop = 0.4 + MORTAR_GRAVITY * run * run / (2 * MORTAR_SPEED * MORTAR_SPEED);
+                const y = drop / d * pxPerRad;
+                line([[-10, y, 10, y]], 2.2, 1);
+                g.lineWidth = 3; g.strokeStyle = 'rgba(14,16,12,0.8)'; g.strokeText(String(d), cx - 16, cy + y + 1);
+                g.fillStyle = '#f2c14e'; g.fillText(String(d), cx - 16, cy + y + 1);
+            }
+            vrTankRetTex.needsUpdate = true;
+        }
+        function vrTankDrawGauges(t) {
+            const fuelN = t.fuel.count, mg = countGunAmmo(BLOCK_TYPES.RIFLE_ROUND), shells = countGunAmmo(BLOCK_TYPES.MORTAR_ROUND);
+            const items = [
+                ['ТОПЛИВО', 'FUEL', fuelN > 0 || t.burn > 0 ? fuelN + ' ' + tankFuelName(t.fuel.type) : 'ПУСТО', fuelN > 0 || t.burn > 0 ? (t.burn > 0 ? Math.ceil(t.burn) + 's burning' : 'cold') : 'EMPTY - click R stick', t.burn / TANK_BURN_SECONDS],
+                ['СКОРОСТЬ', 'SPEED', Math.abs(t.speed).toFixed(1), 'b/s' + (t.speed < -0.05 ? ' R' : ''), Math.min(1, Math.abs(t.speed) / 7)],
+                ['ПУЛЕМЁТ', 'MACHINE GUN', String(mg), mg > 0 ? 'rifle rounds' : 'NO ROUNDS', -1],
+                ['ПУШКА', 'MAIN GUN', String(shells), shells <= 0 ? 'NO SHELLS' : (t.gunReload > 0 ? 'LOADING' : 'READY'), t.gunReload > 0 ? 1 - t.gunReload / TANK_GUN_RELOAD : (shells > 0 ? 1 : 0)],
+                ['БАШНЯ', 'TURRET', Math.round(((t.turretYaw - t.yaw) * 180 / Math.PI + 540) % 360 - 180) + '°', 'off the hull', -1],
+                ['БРОНЯ', 'ARMOUR', Math.ceil(t.hp) + '/' + TANK_HP, '', t.hp / TANK_HP]
+            ];
+            const sig = JSON.stringify(items.map((a) => [a[2], a[3], Math.round(a[4] * 50)]));
+            if (sig === vrTankGaugeSig) return;
+            vrTankGaugeSig = sig;
+            const c = vrTankGaugeC, g = c.getContext('2d'), W = c.width, H = c.height;
+            g.clearRect(0, 0, W, H);
+            const gap = 14, bw = (W - gap * (items.length - 1)) / items.length;
+            items.forEach((a, i) => {
+                const x = i * (bw + gap);
+                const bg = g.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#2d3229'); bg.addColorStop(1, '#1f231d');
+                g.fillStyle = bg; g.fillRect(x, 0, bw, H);
+                g.strokeStyle = '#3f4539'; g.lineWidth = 4; g.strokeRect(x + 2, 2, bw - 4, H - 4);
+                g.textAlign = 'center'; g.textBaseline = 'middle';
+                g.fillStyle = '#a4ab8c'; g.font = 'bold 24px "Courier New", monospace'; g.fillText(a[0], x + bw / 2, 32);
+                g.fillStyle = '#6f765f'; g.font = '19px "Courier New", monospace'; g.fillText(a[1], x + bw / 2, 58);
+                g.fillStyle = '#f0c94a'; g.font = 'bold 40px "Courier New", monospace'; g.fillText(a[2], x + bw / 2, 112, bw - 16);
+                g.fillStyle = '#9aa184'; g.font = '20px "Courier New", monospace'; g.fillText(a[3], x + bw / 2, 160, bw - 16);
+                if (a[4] >= 0) {
+                    g.fillStyle = '#10120e'; g.fillRect(x + 16, 196, bw - 32, 14);
+                    g.fillStyle = '#d6a531'; g.fillRect(x + 16, 196, (bw - 32) * Math.max(0, Math.min(1, a[4])), 14);
+                }
+            });
+            vrTankGaugeTex.needsUpdate = true;
+        }
+        function vrTankNow() { return (ridingBoat && ridingBoat.isTank && cameraMode === 0 && !isDead) ? ridingBoat : null; }
+        function vrTankFrame(delta) {
+            const t = vrTankNow();
+            const on = !!t && vrHavePose;
+            vrTank.visible = on;
+            if (!on) return;
+            // v3.95: the compartment sits round your seat (the head's rest
+            // spot) and turns / tilts with the hull, not with your head
+            vrTank.position.copy(vrHeadOrigin);
+            vrTank.rotation.set(-(t.pitchV || 0), t.yaw - vrYaw, t.rollV || 0, 'YXZ');
+            vrTankDrawReticle(t.gunReload <= 0 && countGunAmmo(BLOCK_TYPES.MORTAR_ROUND) > 0);
+            vrTankGaugeT -= delta;
+            if (vrTankGaugeT <= 0) { vrTankGaugeT = 0.2; vrTankDrawGauges(t); }
+            vrDrawGameView(vrTankRT, VR_TANK_W / VR_TANK_H, VR_TANK_FOV);
+        }
+        function vrGliderFrame(delta) {
+            const on = isGliding && vrHavePose && !isDead;
+            vrGlider.visible = on;
+            if (!on) { vrGliderOn = false; return; }
+            vrE2.setFromQuaternion(vrAimQ, 'YXZ'); // the way you fly (the game camera's yaw)
+            if (!vrGliderOn) { vrGliderOn = true; vrGliderYaw = vrE2.y; vrGliderBank = 0; }
+            const dy = vrWrapAngle(vrE2.y - vrGliderYaw);
+            const k = Math.min(1, delta * 3);
+            vrGliderYaw = vrWrapAngle(vrGliderYaw + dy * k);
+            // turning left (yaw growing) dips the left wing
+            let bankTarget = -Math.max(-0.4, Math.min(0.4, dy * 0.9)), bankRate = 4;
+            const s = Math.sin(vrGliderYaw), c = Math.cos(vrGliderYaw);
+            // v3.95 (Jonah: "your hands are resting on the bar, currently it
+            // just is in front of you and your hands aren't touching
+            // anything"): with both hands tracked, the control bar (model
+            // (0, -1, 0.28)) sits between your hands - the glider hangs
+            // from where you hold it - and tips with them (the lower hand's
+            // wing goes down). It stays within 0.45 m of its usual spot so
+            // dropping your arms doesn't pull it onto your head.
+            const L = vrHands.left, R = vrHands.right;
+            let haveHands = false;
+            if (L.visible && R.visible) {
+                const hx = R.position.x - L.position.x, hy = R.position.y - L.position.y, hz = R.position.z - L.position.z;
+                const span = Math.hypot(hx, hz);
+                if (span > 0.12 && span < 1.3) {
+                    haveHands = true;
+                    vrGlMid.copy(L.position).add(R.position).multiplyScalar(0.5);
+                    bankTarget = -Math.max(-0.45, Math.min(0.45, Math.atan2(hy, span)));
+                    bankRate = 12;
+                }
+            }
+            vrGliderBank += (bankTarget - vrGliderBank) * Math.min(1, delta * bankRate);
+            vrGlider.rotation.set(-0.12, vrGliderYaw + Math.PI, vrGliderBank, 'YXZ'); // (-0.12 in this order = the flat view's 0.12 nose-up)
+            // where the bar sits by default (the flat view's spot: 0.70 m ahead, 0.14 m down)
+            vrGlDef.set(vrHeadPos.x - s * 0.70, vrHeadPos.y - 0.14, vrHeadPos.z - c * 0.70);
+            if (haveHands) {
+                vrGlMid.sub(vrGlDef);
+                if (vrGlMid.length() > 0.45) vrGlMid.setLength(0.45);
+                vrGlDef.add(vrGlMid);
+            }
+            vrGlBar.set(0, -1.0, 0.28).applyEuler(vrGlider.rotation); // the bar, from the glider's origin
+            vrGlider.position.copy(vrGlDef).sub(vrGlBar);
+        }
+        const vrGlMid = new THREE.Vector3(), vrGlDef = new THREE.Vector3(), vrGlBar = new THREE.Vector3();
         const vrHudCanvas = document.createElement('canvas');
         vrHudCanvas.width = 1024; vrHudCanvas.height = 512;
         const vrHudCtx = vrHudCanvas.getContext('2d');
@@ -70530,6 +70935,20 @@ const texBackpack = createBackpackIconTexture();
         const vrHeadOrigin = new THREE.Vector3();
         const vrYawQ = new THREE.Quaternion(), vrLastSet = new THREE.Quaternion(), vrTmpV = new THREE.Vector3();
         const vrE1 = new THREE.Euler(0, 0, 0, 'YXZ'), vrE2 = new THREE.Euler(0, 0, 0, 'YXZ');
+        const vrE3 = new THREE.Euler(0, 0, 0, 'YXZ'), vrAimQ = new THREE.Quaternion(), vrCrossDir = new THREE.Vector3(); // v3.93: hand aim
+        // v3.94: a held gun with a `tilt` (VR_POINT_ITEMS) points its barrel
+        // that far below the controller's pointer; q (a pointer orientation)
+        // is turned to match, so the shots, crosshair and barrel agree
+        const vrAimRaw = new THREE.Quaternion(), vrTiltQ = new THREE.Quaternion(), VR_X_AXIS = new THREE.Vector3(1, 0, 0);
+        // v3.94: the telescope's eyepiece and the tank's periscope sit in front
+        // of your eyes, so while either is up you aim (and turn the turret)
+        // with your head, not your hand
+        function vrHeadAims() { return telescopeK > 0.02 || telescopeLookingNow(); } // v3.95: not the tank any more - you look round its compartment and aim the gun with your hand
+        function vrAimTiltFor(q) {
+            const pt = VR_POINT_ITEMS[handToolShownType];
+            if (pt && pt.tilt && !isGliding) q.multiply(vrTiltQ.setFromAxisAngle(VR_X_AXIS, -pt.tilt));
+            return q;
+        }
         const VR_UP = new THREE.Vector3(0, 1, 0);
         let vrYaw = 0, vrHavePose = false, vrHaveSet = false, vrNeedYawInit = true, vrOriginSet = false;
         let vrHudYaw = 0, vrHudFollow = true, vrHudTimer = 0, vrHudSig = '';
@@ -70586,7 +71005,24 @@ const texBackpack = createBackpackIconTexture();
                 vrYaw += vrE1.y - vrE2.y;
             }
             vrYawQ.setFromAxisAngle(VR_UP, vrYaw);
-            camera.quaternion.copy(vrYawQ).multiply(vrHeadQuat);
+            // v3.93 (Jonah: "the head tracker should be switched to the hand,
+            // otherwise shooting a gun won't work as well"): the game aims
+            // (mining, placing, attacking, shooting, the crosshair) along the
+            // right controller's pointer, without its roll. The headset view
+            // is drawn from vrCam, so this doesn't turn what you see. The
+            // head is the fallback when the right hand isn't tracked. Walking
+            // stays relative to where you look (see vrPollInput).
+            vrAimQ.copy(vrHeadQuat);
+            // v3.94: looking through the telescope aims with your head (the
+            // eyepiece view sits in front of your eyes)
+            if (vrRayOk.right && !vrHeadAims()) {
+                vrAimRaw.copy(vrRayQuat.right);
+                vrAimTiltFor(vrAimRaw); // v3.94: a tilted gun's barrel is the aim
+                vrE3.setFromQuaternion(vrAimRaw, 'YXZ');
+                vrE3.z = 0;
+                vrAimQ.setFromEuler(vrE3);
+            }
+            camera.quaternion.copy(vrYawQ).multiply(vrAimQ);
             camera.updateMatrixWorld();
             vrLastSet.copy(camera.quaternion);
             vrHaveSet = true;
@@ -70611,10 +71047,23 @@ const texBackpack = createBackpackIconTexture();
                 vrPlaceHud(delta);
             }
             vrMenuFrame(delta); // v3.88: menu panel, laser, snapshots
+            vrGliderFrame(delta); // v3.94: the glider overhead
             // v3.87: the held item swings while the trigger mines / attacks
             if (vrHeldFor !== handToolShownType && handToolGroup.parent === vrHold) vrFitHeld();
             if (touchMouseHeld[0] && controls.isLocked) vrSwingT += delta * 12; else vrSwingT = 0;
-            vrHold.rotation.x = VR_HOLD_PITCH + (vrSwingT > 0 ? Math.sin(vrSwingT) * 0.35 : 0);
+            if (vrHeldPoint && vrRayOk.right) {
+                // v3.93: a gun / the hook points exactly where the laser would
+                vrAimRaw.copy(vrRayQuat.right);
+                vrAimTiltFor(vrAimRaw); // v3.94: + the gun's forward tilt
+                vrHoldQ.copy(vrHands.right.quaternion).invert().multiply(vrAimRaw);
+                vrHold.quaternion.copy(vrHoldQ);
+                // v3.95: a `raise` lifts the gun along its own up, so it sits higher in the fist
+                const pt = VR_POINT_ITEMS[handToolShownType];
+                vrHold.position.set(0, (pt && pt.raise) || 0, 0).applyQuaternion(vrHoldQ).add(VR_HOLD_POS);
+            } else {
+                vrHold.rotation.set(VR_HOLD_PITCH + (vrSwingT > 0 ? Math.sin(vrSwingT) * 0.35 : 0), 0, 0);
+                vrHold.position.copy(VR_HOLD_POS);
+            }
             // v3.87: comfort vignette - stronger for sprinting and smooth turning
             let vigTarget = 0;
             if (gameSettings.vrVignette && controls.isLocked && !isDead) {
@@ -70627,6 +71076,8 @@ const texBackpack = createBackpackIconTexture();
             vrVig.material.opacity = vrVigK;
             vrVig.visible = vrVigK > 0;
             vrCam.far = camera.far;
+            vrScopeFrame(); // v3.94: the telescope's eyepiece view
+            vrTankFrame(delta); // v3.94: the tank's periscope
             const armWas = armGroup.visible, gliderWas = fpGlider.visible;
             armGroup.visible = false;
             fpGlider.visible = false;
@@ -70638,8 +71089,13 @@ const texBackpack = createBackpackIconTexture();
         function vrPlaceHud(delta) {
             const show = controls.isLocked && !isDead;
             vrHud.visible = show;
-            vrCross.visible = show && !isSleeping;
+            vrCross.visible = show && !isSleeping && !vrTankNow(); // v3.94: the periscope has its own sight
             if (!show) return;
+            // v3.93: the crosshair floats 1.5 m out along the aim (the right
+            // hand's pointer, or the head), facing your eyes
+            vrCrossDir.set(0, 0, -1).applyQuaternion(vrAimQ);
+            vrCross.position.copy(vrHeadPos).addScaledVector(vrCrossDir, 1.5);
+            vrCross.quaternion.copy(vrHeadQuat);
             // the HUD sits low in front of you and swings round lazily when
             // you look well away from it
             vrE1.setFromQuaternion(vrHeadQuat, 'YXZ');
@@ -70861,14 +71317,29 @@ const texBackpack = createBackpackIconTexture();
                 if (up('right', 4) && vrJumpHeld) { vrJumpHeld = false; touchKeyUp('Space'); }
                 if (down('right', 5)) { touchButtonDown('sneak'); vrBuzz(R, 0.2, 15); }
                 if (up('right', 5)) touchButtonUp('sneak');
-                if (down('right', 3)) { touchButtonDown('drop'); vrBuzz(R, 0.2, 15); }
+                if (down('right', 3)) {
+                    // v3.94: in a tank the right stick click loads coal (the flat game's R)
+                    const tk = ridingTank();
+                    if (tk) tankLoadFuel(tk); else touchButtonDown('drop');
+                    vrBuzz(R, 0.2, 15);
+                }
             } else {
                 if (touchMouseHeld[0]) touchMouseUp(0);
                 if (touchMouseHeld[2]) touchMouseUp(2);
             }
             if (L) {
                 const ax = L.gamepad.axes;
-                const lx = ax.length >= 4 ? ax[2] : (ax[0] || 0), ly = ax.length >= 4 ? ax[3] : (ax[1] || 0);
+                let lx = ax.length >= 4 ? ax[2] : (ax[0] || 0), ly = ax.length >= 4 ? ax[3] : (ax[1] || 0);
+                // v3.93: the game now faces where the right hand points, but the
+                // stick still walks you relative to where you LOOK - turn it by
+                // the head-to-hand yaw difference
+                if (vrRayOk.right && !vrHeadAims()) { // v3.94: the scope and the tank aim with the head
+                    vrE1.setFromQuaternion(vrHeadQuat, 'YXZ');
+                    vrE2.setFromQuaternion(vrAimQ, 'YXZ'); // v3.94: the real aim (incl. a gun's tilt)
+                    const d = vrE1.y - vrE2.y, c = Math.cos(d), s = Math.sin(d);
+                    const x2 = lx * c + ly * s, y2 = -lx * s + ly * c;
+                    lx = x2; ly = y2;
+                }
                 const mag = Math.min(1, Math.hypot(lx, ly));
                 const nx = mag > 0 ? lx / mag : 0, ny = mag > 0 ? ly / mag : 0;
                 const on = mag > 0.25;
@@ -70969,10 +71440,13 @@ const texBackpack = createBackpackIconTexture();
             RENDER_DISTANCE = gameSettings.renderDistance;
             vrHud.visible = false;
             vrCross.visible = false;
+            vrGlider.visible = false; vrGliderOn = false; // v3.94
             vrVig.visible = false; vrVigK = 0;
             vrHands.left.visible = vrHands.right.visible = false;
             vrTakeHandTool(false); // v3.87: back on the first-person arm
+            const typeEl = vrTypeTarget; // v3.91: left VR to type in this box
             vrMenuClose(); // v3.88
+            if (typeEl && document.contains(typeEl)) setTimeout(() => { try { typeEl.focus(); } catch (e) { /* not focusable */ } }, 60);
             vrReleaseInputs();
             // took the headset off / left VR from the Quest menu: pause
             if (wasLocked) { pauseMenuRequested = true; controls.unlock(); }
@@ -71035,6 +71509,18 @@ const texBackpack = createBackpackIconTexture();
         // v3.89: typing happens on the VR keyboard now; only the TV's screen
         // (a web page in a frame, which can't be drawn on the panel) still
         // leaves VR for the flat page
+        // v3.91 (Jonah: "can we just get rid of the in game keyboard and rely
+        // on the quest's entirely?"): the Quest's keyboard can't come up
+        // inside a VR session, so typing goes back to v3.88's way - chat,
+        // the sign editor, or clicking any text box with the laser leaves
+        // VR for the flat page, where the Quest keyboard works (the box
+        // you clicked gets the focus; tap it if the keyboard isn't up).
+        // Closing the screen / Back to Game goes back into VR.
+        var vrJeiOpen = false; // v3.91: the JEI list's panel (toggled in VR)
+        let vrTypeTarget = null; // the text box clicked with the laser
+        // v3.92: undone - the game's VR keyboard is back (see vrKbNoFocus),
+        // so only the TV (a web page that can't be drawn on the panel)
+        // still leaves VR
         function vrNeedsKeyboard() { return isTvOpen; }
         const vrPanelCanvas = document.createElement('canvas');
         vrPanelCanvas.width = vrPanelCanvas.height = 4;
@@ -71064,6 +71550,59 @@ const texBackpack = createBackpackIconTexture();
         vrDot.frustumCulled = false;
         vrDot.visible = false;
         vrRig.add(vrDot);
+        // v3.91 (Jonah: "the menu looks even more compressed and weird ...
+        // maybe the jei is a separate togglable tab?"): in VR the JEI item
+        // list has its own panel to the right of the menu, angled towards
+        // you, and is shut until you open it - with the JEI tab on the
+        // menu's right edge, or the left trigger. The menu panel then only
+        // holds the screen itself, so it can be bigger.
+        const vrJeiCanvas = document.createElement('canvas');
+        vrJeiCanvas.width = vrJeiCanvas.height = 4;
+        const vrJeiCtx = vrJeiCanvas.getContext('2d');
+        const vrJeiTex = new THREE.CanvasTexture(vrJeiCanvas);
+        vrJeiTex.minFilter = THREE.LinearMipmapLinearFilter;
+        try { vrJeiTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); } catch (e) { /* no anisotropic filtering */ }
+        const vrJeiPanel = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
+            new THREE.MeshBasicMaterial({ map: vrJeiTex, transparent: true, depthTest: false, depthWrite: false, fog: false }));
+        vrJeiPanel.renderOrder = 9995;
+        vrJeiPanel.frustumCulled = false;
+        vrJeiPanel.visible = false;
+        vrRig.add(vrJeiPanel);
+        const VR_TAB_W = 256, VR_TAB_H = 112;
+        const vrJeiTabCanvas = document.createElement('canvas');
+        vrJeiTabCanvas.width = VR_TAB_W; vrJeiTabCanvas.height = VR_TAB_H;
+        const vrJeiTabTex = new THREE.CanvasTexture(vrJeiTabCanvas);
+        vrJeiTabTex.minFilter = THREE.LinearFilter; vrJeiTabTex.generateMipmaps = false;
+        const vrJeiTab = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
+            new THREE.MeshBasicMaterial({ map: vrJeiTabTex, transparent: true, depthTest: false, depthWrite: false, fog: false }));
+        vrJeiTab.renderOrder = 9995;
+        vrJeiTab.frustumCulled = false;
+        vrJeiTab.visible = false;
+        vrRig.add(vrJeiTab);
+        let vrJeiCrop = [0, 0, 1, 1], vrJeiReady = false, vrJeiTabSig = '', vrJeiTabHot = false;
+        function vrJeiTabDraw() {
+            const sig = vrJeiOpen + '|' + vrJeiTabHot;
+            if (sig === vrJeiTabSig) return;
+            vrJeiTabSig = sig;
+            const g = vrJeiTabCanvas.getContext('2d');
+            g.clearRect(0, 0, VR_TAB_W, VR_TAB_H);
+            g.fillStyle = vrJeiTabHot ? '#115e59' : (vrJeiOpen ? '#134e4a' : 'rgba(17,24,39,0.95)');
+            g.fillRect(0, 0, VR_TAB_W, VR_TAB_H);
+            g.lineWidth = 6; g.strokeStyle = vrJeiTabHot ? '#f9fafb' : '#2dd4bf';
+            g.strokeRect(3, 3, VR_TAB_W - 6, VR_TAB_H - 6);
+            g.fillStyle = '#f0fdfa';
+            g.font = 'bold 46px sans-serif';
+            g.textAlign = 'center'; g.textBaseline = 'middle';
+            g.fillText(vrJeiOpen ? 'JEI ◀' : 'JEI ▶', VR_TAB_W / 2, VR_TAB_H / 2 + 2);
+            vrJeiTabTex.needsUpdate = true;
+        }
+        // JEI can show for this screen (an inventory-style screen is up)
+        function vrJeiAvailable() { return jeiHostOpen() && !isDead && window.innerWidth >= 900; }
+        function vrJeiToggle() {
+            vrJeiOpen = !vrJeiOpen;
+            vrSnapDirty = true; vrSnapNextT = 0;
+            vrCropKey = ''; vrCropBox = null; // the screen gets narrower / wider: measure it afresh
+        }
 
         let vrPanelYaw = 0, vrPanelPlaced = false, vrPanelFollow = false, vrPanelReady = false;
         let vrSnapBusy = false, vrSnapDirty = true, vrSnapNextT = 0, vrSnapLastT = 0, vrSnapObserver = null, vrSnapW = 0, vrSnapH = 0;
@@ -71071,6 +71610,61 @@ const texBackpack = createBackpackIconTexture();
         let vrPtrOn = false, vrPtrX = 0, vrPtrY = 0, vrPtrEl = null, vrPtrDownEl = null, vrPtrDownBtn = -1, vrPtrRange = null, vrWheelT = 0;
         const vrInvPanel = new THREE.Matrix4(), vrRayO = new THREE.Vector3(), vrRayD = new THREE.Vector3(), vrLo = new THREE.Vector3(), vrLd = new THREE.Vector3(), vrHit = new THREE.Vector3();
         const VR_PANEL_DIST = 1.1, VR_PANEL_PPM = 600; // v3.89: was 1.25 m and the whole window squeezed into 1.6 m
+        // v3.90: menu panel size, left stick up / down (kept between visits)
+        let vrPanelZoom = 1, vrPanelZoomDirty = false;
+        try { const zz = parseFloat(localStorage.getItem('voxelVrPanelZoom')); if (zz >= 0.5 && zz <= 1.6) vrPanelZoom = zz; } catch (e) { /* no storage */ }
+
+        // v3.90: screens taller or wider than the browser window (the
+        // inventory with crafting, chests...) used to be cut off by their
+        // own scroll box, and only the part in the window reached the panel.
+        // In VR each open screen's box is laid out at full size and scaled
+        // down to fit the window instead (the JEI list keeps its strip on
+        // the right). Clicks still land right: a CSS transform moves the
+        // real page too, so elementFromPoint sees the same layout.
+        const vrFitOrig = new Map(); // element -> its own inline transform / origin
+        const vrFitScroll = new Set(); // boxes too tall to shrink: they keep scrolling
+        (() => {
+            const st = document.createElement('style');
+            st.id = 'vr-fit-style';
+            st.textContent = '[data-vrfit]{max-height:none!important;overflow:visible!important;}';
+            document.head.appendChild(st);
+        })();
+        function vrFitScreens(roots, W, H) {
+            const seen = new Set();
+            for (const root of roots) {
+                if (!/-modal$/.test(root.id || '')) continue;
+                for (const c of root.children) {
+                    if (c.offsetParent === null && getComputedStyle(c).position !== 'fixed') continue;
+                    seen.add(c);
+                    if (!vrFitOrig.has(c)) vrFitOrig.set(c, [c.style.transform, c.style.transformOrigin]);
+                    if (!c.hasAttribute('data-vrfit') && !vrFitScroll.has(c)) c.setAttribute('data-vrfit', '');
+                    const w = c.offsetWidth, h = c.offsetHeight;
+                    if (!(w > 0 && h > 0)) continue;
+                    // v3.91: height only. v3.90 also squeezed the width for the
+                    // JEI strip and shifted the box left, but the screens already
+                    // make room for JEI (body.jei-on padding), so it was squeezed
+                    // twice and looked cramped and lopsided
+                    const availH = H - 16;
+                    let s = Math.min(1, availH / h);
+                    if (s < 0.6 && !vrFitScroll.has(c)) { // far too tall: keep its own scrolling instead
+                        vrFitScroll.add(c);
+                        c.removeAttribute('data-vrfit');
+                        s = Math.min(1, availH / c.offsetHeight);
+                    }
+                    s = Math.floor(s * 100) / 100;
+                    const t = s < 1 ? 'scale(' + s + ')' : '';
+                    if (c.style.transform !== t) { c.style.transform = t; c.style.transformOrigin = 'center center'; }
+                }
+            }
+            for (const [el, orig] of vrFitOrig) if (!seen.has(el)) vrUnfit(el, orig);
+        }
+        function vrUnfit(el, orig) {
+            el.removeAttribute('data-vrfit');
+            el.style.transform = orig[0]; el.style.transformOrigin = orig[1];
+            vrFitOrig.delete(el);
+            vrFitScroll.delete(el);
+        }
+        function vrUnfitAll() { for (const [el, orig] of [...vrFitOrig]) vrUnfit(el, orig); }
 
         function vrMenuOpen() {
             if (vrMenuOn) return;
@@ -71081,6 +71675,8 @@ const texBackpack = createBackpackIconTexture();
             vrPanelReady = false;
             if (!vrSnapObserver) vrSnapObserver = new MutationObserver(() => { vrSnapDirty = true; });
             try { vrSnapObserver.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true }); } catch (e) { /* redraws once a second instead */ }
+            vrTypeTarget = null;
+            vrSysKbBlock(true); // v3.92: on again (inputmode="none" as a second guard)
         }
         function vrMenuClose() {
             if (!vrMenuOn) return;
@@ -71092,8 +71688,13 @@ const texBackpack = createBackpackIconTexture();
             vrPanel.visible = false;
             vrLaser.visible = false;
             vrDot.visible = false;
+            vrKbPinned = null; // v3.90
             vrKbFrame(); // v3.89: hides the keyboard
             vrCropKey = ''; vrCropBox = null;
+            vrUnfitAll(); // v3.90: screens back to their normal size
+            vrSysKbBlock(false); // v3.90 (v3.91: no longer turned on)
+            vrJeiPanel.visible = false; vrJeiTab.visible = false; // v3.91 (vrJeiOpen is kept for the next screen)
+            vrTypeTarget = null;
         }
 
         // ---- the page -> SVG -> canvas -> texture ----
@@ -71114,9 +71715,58 @@ const texBackpack = createBackpackIconTexture();
             if (url || img.complete) vrImgDataCache.set(src, url);
             return url;
         }
-        function vrSnapCss() {
+        // v3.94 (Jonah: "scrolling through menus is super laggy"): every
+        // redraw used to carry ALL the page's CSS (127 KB), which the browser
+        // parses again each time it decodes the picture - most of the cost,
+        // and the next redraw waited 3x that. Now only the rules that match
+        // something in the shown screens (or the item tooltip) go in, worked
+        // out again when the set of screens changes or every 1.5 s.
+        let vrCssKey = '', vrCssT = 0, vrCssText = '';
+        const VR_CSS_PSEUDO = /::?(before|after|placeholder|selection|marker|backdrop|-webkit-[\w-]+|-moz-[\w-]+)\b|:(hover|focus|focus-visible|focus-within|active|visited|disabled|enabled|checked|invalid|valid|required|first-child|last-child|first-of-type|last-of-type|only-child|empty)\b/g;
+        function vrCssPruned(roots) {
+            const key = roots.map((e) => e.id || e.tagName).join(',');
+            const now = performance.now();
+            if (key === vrCssKey && now - vrCssT < 1500) return vrCssText;
+            const scopes = roots.slice();
+            const tip = document.getElementById('item-tooltip');
+            if (tip && !scopes.includes(tip)) scopes.push(tip);
+            const used = (sel) => {
+                const s = sel.replace(VR_CSS_PSEUDO, '').trim();
+                if (!s || /(^|[\s,>~+(])(html|body)\b|:root\b|^\*/.test(s)) return true;
+                try {
+                    for (const r of scopes) if (r.matches(s) || r.querySelector(s)) return true;
+                } catch (e) { return true; } // a selector we can't test: keep it
+                return false;
+            };
             let css = '';
-            for (const s of document.querySelectorAll('style')) css += s.textContent + '\n';
+            const walk = (rules) => {
+                for (const r of rules) {
+                    if (r.type === 1) { // a style rule
+                        if (r.selectorText.split(',').some(used)) css += r.cssText + '\n';
+                    } else if (r.type === 4) { // @media
+                        let ok = true;
+                        try { ok = window.matchMedia(r.media.mediaText).matches; } catch (e) { ok = true; }
+                        if (ok) walk(r.cssRules);
+                    } else if (r.type === 12) { // @supports
+                        let ok = true;
+                        try { ok = CSS.supports(r.conditionText); } catch (e) { ok = true; }
+                        if (ok) walk(r.cssRules);
+                    } else if (r.type !== 7) css += r.cssText + '\n'; // keyframes are no use in a still picture
+                }
+            };
+            for (const sh of document.styleSheets) {
+                if (!sh.ownerNode || sh.ownerNode.tagName !== 'STYLE') continue; // as before: the page's own <style>s
+                let rules = null;
+                try { rules = sh.cssRules; } catch (e) { rules = null; }
+                if (rules) walk(rules);
+            }
+            vrCssKey = key; vrCssT = now; vrCssText = css;
+            return css;
+        }
+        function vrSnapCss(roots) {
+            let css = '';
+            if (roots) css = vrCssPruned(roots); // v3.94
+            else for (const s of document.querySelectorAll('style')) css += s.textContent + '\n';
             // a snapshot is one still frame: an animation would be stuck on its
             // first frame (the What's New box fades in from opacity 0)
             css += '\n*,*::before,*::after{animation:none!important;transition:none!important;}\n';
@@ -71251,12 +71901,24 @@ const texBackpack = createBackpackIconTexture();
             const W = Math.round(window.innerWidth), H = Math.round(window.innerHeight);
             if (W < 200 || H < 150) return;
             const t0 = performance.now();
-            let svg, crop;
+            let svg, crop, jcrop = null;
             try {
                 const roots = vrSnapRoots();
+                vrFitScreens(roots, W, H); // v3.90: big screens shrink to fit the window
+                // v3.91: the JEI list goes on its own panel, not in the main crop
+                // v3.93 (Jonah: "whenever i try to click on something in jei,
+                // the menu keeps moving"): the item tooltip no longer counts
+                // for the menu's size. Pointing at a JEI item showed it, the
+                // menu panel grew to take it in, which slid the JEI panel
+                // sideways under the laser - another item, another tooltip,
+                // over and over. It is still drawn, on whichever panel it is over.
+                const mainRoots = roots.filter((e) => e.id !== 'jei-panel' && e.id !== 'item-tooltip');
+                const jeiEl = roots.find((e) => e.id === 'jei-panel');
+                if (jeiEl) { const r = jeiEl.getBoundingClientRect(); jcrop = [Math.max(0, Math.floor(r.left)), Math.max(0, Math.floor(r.top)), Math.min(W, Math.ceil(r.right)) - Math.max(0, Math.floor(r.left)), Math.min(H, Math.ceil(r.bottom)) - Math.max(0, Math.floor(r.top))]; }
+                if (jcrop && (jcrop[2] < 10 || jcrop[3] < 10)) jcrop = null;
                 // the content box; it only grows while the same screens stay up
-                const key = W + 'x' + H + '|' + roots.map((e) => e.id || e.tagName).join(',') + '|' + (document.activeElement ? document.activeElement.id : '');
-                let box = vrContentBox(roots, W, H);
+                const key = W + 'x' + H + '|' + mainRoots.map((e) => e.id || e.tagName).join(',') + '|' + (document.activeElement ? document.activeElement.id : '') + '|' + jeiPanelShown;
+                let box = vrContentBox(mainRoots, W, H);
                 if (key === vrCropKey && vrCropBox) {
                     const a = vrCropBox, x0 = Math.min(a[0], box[0]), y0 = Math.min(a[1], box[1]);
                     box = [x0, y0, Math.max(a[0] + a[2], box[0] + box[2]) - x0, Math.max(a[1] + a[3], box[1] + box[3]) - y0];
@@ -71272,7 +71934,7 @@ const texBackpack = createBackpackIconTexture();
                 root.appendChild(bw);
                 for (const el of roots) bw.appendChild(vrSnapClone(el));
                 const xml = new XMLSerializer().serializeToString(root);
-                const css = vrSnapCss().replace(/&/g, '&amp;').replace(/</g, '&lt;');
+                const css = vrSnapCss(roots).replace(/&/g, '&amp;').replace(/</g, '&lt;'); // v3.94: only the rules these screens use
                 // v3.89: the SVG is exactly the window's size. v3.88 drew it
                 // 1.5x bigger through a viewBox, but the page's vh / vw sizes
                 // then grew 1.5x as well and menus ran off the panel (cut
@@ -71288,7 +71950,7 @@ const texBackpack = createBackpackIconTexture();
             vrSnapBusy = true;
             vrSnapDirty = false;
             const img = new Image();
-            const finish = () => { vrSnapBusy = false; const cost = performance.now() - t0; vrSnapLastT = performance.now(); vrSnapNextT = vrSnapLastT + Math.max(120, cost * 3); };
+            const finish = () => { vrSnapBusy = false; const cost = performance.now() - t0; vrSnapLastT = performance.now(); vrSnapNextT = vrSnapLastT + Math.max(70, cost * 1.5); }; // v3.94: was max(120, 3x) - redraws keep up with scrolling
             img.onload = () => {
                 try {
                     // the crop, drawn about 2x for sharp text (at most 2560 px)
@@ -71311,6 +71973,24 @@ const texBackpack = createBackpackIconTexture();
                     vrSnapW = W; vrSnapH = H;
                     vrSnapCrop = crop;
                     vrPanelReady = true;
+                    // v3.91: the JEI list's own panel, from the same picture
+                    if (jcrop) {
+                        const SJ = Math.max(1, Math.min(2, 2048 / Math.max(jcrop[2], jcrop[3])));
+                        const jw2 = Math.round(jcrop[2] * SJ), jh2 = Math.round(jcrop[3] * SJ);
+                        if (vrJeiCanvas.width !== jw2 || vrJeiCanvas.height !== jh2) { vrJeiCanvas.width = jw2; vrJeiCanvas.height = jh2; vrJeiTex.dispose(); }
+                        vrJeiCtx.clearRect(0, 0, jw2, jh2);
+                        vrJeiCtx.fillStyle = 'rgba(12,14,18,0.92)';
+                        vrJeiCtx.fillRect(0, 0, jw2, jh2);
+                        vrJeiCtx.setTransform(SJ, 0, 0, SJ, -jcrop[0] * SJ, -jcrop[1] * SJ);
+                        vrJeiCtx.drawImage(img, 0, 0, W, H);
+                        vrJeiCtx.setTransform(1, 0, 0, 1, 0, 0);
+                        vrJeiCtx.strokeStyle = 'rgba(45,212,191,0.6)';
+                        vrJeiCtx.lineWidth = 4;
+                        vrJeiCtx.strokeRect(2, 2, jw2 - 4, jh2 - 4);
+                        vrJeiTex.needsUpdate = true;
+                        vrJeiCrop = jcrop;
+                        vrJeiReady = true;
+                    } else vrJeiReady = false;
                 } catch (e) { console.warn('VR menu draw failed:', e); }
                 finish();
             };
@@ -71329,7 +72009,14 @@ const texBackpack = createBackpackIconTexture();
             vrE1.setFromQuaternion(vrHeadQuat, 'YXZ');
             if (!vrPanelPlaced) { vrPanelYaw = vrE1.y; vrPanelPlaced = true; vrPanelFollow = false; }
             const diff = vrWrapAngle(vrE1.y - vrPanelYaw);
-            if (Math.abs(diff) > 1.0) vrPanelFollow = true;
+            // v3.93: the menu only swings round to follow your head when you
+            // look well away from it - not while the laser is on a panel, and
+            // with JEI open you may look further right (turning right makes
+            // diff negative) before it moves
+            const aiming = vrPtrOn || vrJeiTabHot;
+            const rightLimit = vrJeiPanel.visible ? 1.8 : 1.0;
+            if (!aiming && (diff > 1.0 || diff < -rightLimit)) vrPanelFollow = true;
+            else if (aiming) vrPanelFollow = false; // the laser found a panel: hold still
             if (vrPanelFollow) {
                 vrPanelYaw = vrWrapAngle(vrPanelYaw + diff * Math.min(1, delta * 4));
                 if (Math.abs(diff) < 0.05) vrPanelFollow = false;
@@ -71338,14 +72025,65 @@ const texBackpack = createBackpackIconTexture();
             // (normal 14 px text is about 1.2 degrees tall, easy to read on a
             // Quest 3) - unless that would be wider than 1.8 m / taller than
             // 1.15 m, then the whole panel shrinks to fit your view
-            let pw = Math.max(1, vrSnapCrop[2]) / VR_PANEL_PPM, ph = Math.max(1, vrSnapCrop[3]) / VR_PANEL_PPM;
-            const fit = Math.min(1, 1.8 / pw, 1.15 / ph);
+            // v3.90 (Jonah: "the inventory is too big and it cuts some of it
+            // off"): the panel now stays inside about 62 x 40 degrees, where
+            // the whole screen can be seen without turning your head, and
+            // the left stick (up / down) makes it bigger or smaller
+            const z = vrPanelZoom;
+            let pw = Math.max(1, vrSnapCrop[2]) / VR_PANEL_PPM * z, ph = Math.max(1, vrSnapCrop[3]) / VR_PANEL_PPM * z;
+            // v3.91: JEI is on its own panel now, so the screen may be
+            // bigger again (1.5 x 0.95 m; v3.90 had 1.3 x 0.82)
+            const fit = Math.min(1, 1.5 * z / pw, 0.95 * z / ph);
             pw *= fit; ph *= fit;
             vrPanel.scale.set(pw, ph, 1);
             vrPanel.position.set(vrHeadPos.x - Math.sin(vrPanelYaw) * VR_PANEL_DIST, vrHeadPos.y - 0.08, vrHeadPos.z - Math.cos(vrPanelYaw) * VR_PANEL_DIST);
             vrPanel.rotation.set(0, vrPanelYaw, 0, 'YXZ');
             vrPanel.updateMatrix();
             vrPanel.visible = vrPanelReady;
+            // v3.91: the JEI tab on the menu's right edge, and the JEI panel
+            // beside it, turned 30 degrees towards you
+            const rx = Math.cos(vrPanelYaw), rz = -Math.sin(vrPanelYaw); // the panel's right
+            const jeiOk = vrPanelReady && vrJeiAvailable();
+            if (jeiOk) {
+                vrJeiTabDraw();
+                const tw = 0.15 * z, th = tw * VR_TAB_H / VR_TAB_W;
+                vrJeiTab.scale.set(tw, th, 1);
+                vrJeiTab.position.copy(vrPanel.position);
+                vrJeiTab.position.x += rx * (pw / 2 + tw / 2 + 0.01);
+                vrJeiTab.position.z += rz * (pw / 2 + tw / 2 + 0.01);
+                vrJeiTab.position.y += ph / 2 - th / 2;
+                vrJeiTab.rotation.set(0, vrPanelYaw, 0, 'YXZ');
+                vrJeiTab.updateMatrix();
+            }
+            vrJeiTab.visible = jeiOk;
+            const showJei = jeiOk && vrJeiOpen && vrJeiReady && jeiPanelShown;
+            if (showJei) {
+                let jw = Math.max(1, vrJeiCrop[2]) / VR_PANEL_PPM * z, jh = Math.max(1, vrJeiCrop[3]) / VR_PANEL_PPM * z;
+                const jf = Math.min(1, Math.max(ph, 0.6 * z) / jh);
+                jw *= jf; jh *= jf;
+                vrJeiPanel.scale.set(jw, jh, 1);
+                const turn = 0.52, gap = 0.04 + 0.15 * z + 0.02; // past the tab
+                // its left edge sits just right of the tab; it swings in about that edge
+                const ex = vrPanel.position.x + rx * (pw / 2 + gap), ez = vrPanel.position.z + rz * (pw / 2 + gap);
+                const jyaw = vrPanelYaw - turn; // minus: its far edge comes towards you
+                const jrx = Math.cos(jyaw), jrz = -Math.sin(jyaw);
+                vrJeiPanel.position.set(ex + jrx * jw / 2, vrPanel.position.y, ez + jrz * jw / 2);
+                vrJeiPanel.rotation.set(0, jyaw, 0, 'YXZ');
+                vrJeiPanel.updateMatrix();
+            }
+            vrJeiPanel.visible = showJei;
+        }
+        // where a ray meets a flat panel: [t, x, y] in the panel's own
+        // -0.5..0.5 square, or null (v3.91, shared by all the VR panels)
+        function vrRayPanel(mesh) {
+            vrInvPanel.copy(mesh.matrix).invert();
+            vrLo.copy(vrRayO).applyMatrix4(vrInvPanel);
+            vrLd.copy(vrRayO).add(vrRayD).applyMatrix4(vrInvPanel).sub(vrLo);
+            if (!(vrLd.z < -1e-6 && vrLo.z > 0)) return null;
+            const t = -vrLo.z / vrLd.z;
+            const x = vrLo.x + vrLd.x * t, y = vrLo.y + vrLd.y * t;
+            if (x < -0.5 || x > 0.5 || y < -0.5 || y > 0.5) return null;
+            return [t, x, y];
         }
         // Which page pixel the given hand points at (sets vrPtrOn / vrPtrX / vrPtrY,
         // and places the laser and the dot)
@@ -71354,29 +72092,36 @@ const texBackpack = createBackpackIconTexture();
             if (!hand || !vrRayOk[hand] || !vrPanel.visible) { vrLaser.visible = false; vrDot.visible = false; return; }
             vrRayO.copy(vrRayPos[hand]);
             vrRayD.set(0, 0, -1).applyQuaternion(vrRayQuat[hand]);
-            vrInvPanel.copy(vrPanel.matrix).invert();
-            vrLo.copy(vrRayO).applyMatrix4(vrInvPanel);
-            vrLd.copy(vrRayO).add(vrRayD).applyMatrix4(vrInvPanel).sub(vrLo);
             let len = 3;
-            if (vrLd.z < -1e-6 && vrLo.z > 0) {
-                const t = -vrLo.z / vrLd.z;
-                const x = vrLo.x + vrLd.x * t, y = vrLo.y + vrLd.y * t;
-                if (x >= -0.5 && x <= 0.5 && y >= -0.5 && y <= 0.5) {
+            // v3.91: the menu, the JEI panel and the JEI tab - the nearest hit wins
+            vrJeiTabHot = false;
+            let best = null, bestMesh = null, bestCrop = null;
+            const tryPanel = (mesh, crop) => {
+                if (!mesh.visible) return;
+                const h = vrRayPanel(mesh);
+                if (h && (!best || h[0] < best[0])) { best = h; bestMesh = mesh; bestCrop = crop; }
+            };
+            tryPanel(vrPanel, vrSnapCrop);
+            tryPanel(vrJeiPanel, vrJeiCrop);
+            tryPanel(vrJeiTab, null);
+            if (best) {
+                const t = best[0], x = best[1], y = best[2];
+                if (bestCrop) {
                     vrPtrOn = true;
-                    vrPtrX = vrSnapCrop[0] + (x + 0.5) * vrSnapCrop[2]; // v3.89: within the shown crop
-                    vrPtrY = vrSnapCrop[1] + (0.5 - y) * vrSnapCrop[3];
-                    len = t; // the ray direction is 1 m long, so t is in metres
-                    vrHit.copy(vrRayO).addScaledVector(vrRayD, t);
-                    vrDot.position.copy(vrHit);
-                    vrDot.quaternion.copy(vrPanel.quaternion);
-                    vrDot.translateZ(0.003);
-                }
+                    vrPtrX = bestCrop[0] + (x + 0.5) * bestCrop[2]; // v3.89: within the shown crop
+                    vrPtrY = bestCrop[1] + (0.5 - y) * bestCrop[3];
+                } else vrJeiTabHot = true; // the JEI tab (not part of the page)
+                len = t; // the ray direction is 1 m long, so t is in metres
+                vrHit.copy(vrRayO).addScaledVector(vrRayD, t);
+                vrDot.position.copy(vrHit);
+                vrDot.quaternion.copy(bestMesh.quaternion);
+                vrDot.translateZ(0.003);
             }
+            vrDot.visible = vrPtrOn || vrJeiTabHot;
             vrLaser.position.copy(vrRayO);
             vrLaser.quaternion.copy(vrRayQuat[hand]);
             vrLaser.scale.set(1, 1, len);
             vrLaser.visible = true;
-            vrDot.visible = vrPtrOn;
         }
 
         // ---- page events ----
@@ -71426,7 +72171,9 @@ const texBackpack = createBackpackIconTexture();
                     } else {
                         // v3.89: a made-up click does not move the focus, so a
                         // text box is focused by hand (the VR keyboard then types in it)
-                        if (vrIsTextBox(el)) { try { el.focus(); } catch (e) { /* not focusable */ } }
+                        // v3.92: a text box becomes the VR keyboard's target - never
+                        // focused, so the Quest's own keyboard stays away
+                        if (vrIsTextBox(el)) { vrKbPinned = el; vrSysKbMark(el); }
                         vrMouse(el, 'click', 0, shift);
                     }
                 } else if (button === 2) vrMouse(el, 'contextmenu', 2, shift);
@@ -71468,6 +72215,9 @@ const texBackpack = createBackpackIconTexture();
                 }
                 vrMenuAim.lx = vrPtrX; vrMenuAim.ly = vrPtrY;
             } else vrSendHover(null);
+            // v3.91: the JEI tab (trigger), or the left trigger anywhere, opens / shuts JEI
+            if (vrJeiTabHot && down(hand, 0)) { vrJeiToggle(); vrBuzz(hands[hand], 0.3, 15); }
+            if (hand !== 'left' && down('left', 0) && vrJeiAvailable()) { vrJeiToggle(); if (hands.left) vrBuzz(hands.left, 0.3, 15); }
             if (down(hand, 0)) { vrPtrPress(0, shift); vrBuzz(hands[hand], 0.25, 15); }
             if (up(hand, 0)) vrPtrRelease(shift);
             if (down(hand, 1)) { vrPtrPress(2, shift); vrBuzz(hands[hand], 0.25, 15); }
@@ -71477,6 +72227,17 @@ const texBackpack = createBackpackIconTexture();
             if (Math.abs(ry) > 0.5) {
                 if (now >= vrWheelT) { vrWheel(ry > 0 ? 1 : -1); vrWheelT = now + 140; }
             } else vrWheelT = 0;
+            // v3.90: left stick up / down = menu panel bigger / smaller
+            if (hands.left && hands.left.gamepad) {
+                const la = hands.left.gamepad.axes, ly = la.length >= 4 ? la[3] : (la[1] || 0);
+                if (Math.abs(ly) > 0.4) {
+                    const nz = Math.max(0.5, Math.min(1.6, vrPanelZoom * (1 - ly * 0.012)));
+                    if (nz !== vrPanelZoom) { vrPanelZoom = nz; vrPanelZoomDirty = true; }
+                } else if (vrPanelZoomDirty) {
+                    vrPanelZoomDirty = false;
+                    try { localStorage.setItem('voxelVrPanelZoom', vrPanelZoom.toFixed(2)); } catch (e) { /* no storage */ }
+                }
+            }
             if (down('left', 4)) touchKeyDown('KeyE');
             if (down('left', 5)) {
                 if (isSignEditOpen) closeSignEditor(true); // v3.89: signs are edited in VR now
@@ -71524,6 +72285,54 @@ const texBackpack = createBackpackIconTexture();
         vrKbMesh.visible = false;
         vrRig.add(vrKbMesh);
         let vrKbNumFor = null, vrKbNumStr = '';
+        // v3.90 (Jonah: "i can't use the in game keyboard because the quest
+        // is trying to use the quest keyboard, but even that won't work"):
+        // while the VR menu is up every text box gets inputmode="none", so
+        // focusing one no longer calls up the headset's own keyboard (it
+        // can't type into a page during a VR session and it grabbed the
+        // controllers). And the game's keyboard no longer needs the page
+        // focus: the box you clicked with the laser stays its target
+        // (vrKbPinned) even if the browser never really focuses it.
+        let vrKbPinned = null, vrSysKbOn = false;
+        const VR_KB_RETIRED = false; // v3.91 retired it; v3.92 brought it back (Jonah: "bring it back and fix it")
+        // v3.92: the likely reason the VR keyboard never typed - focusing a
+        // text box (a laser click, chat opening, a sign) called up the
+        // Quest's own keyboard, which can't work inside VR and takes the
+        // controllers away from the page while it is up. So in VR no text
+        // box is ever focused: anything that focuses one is undone at once
+        // and that box becomes the VR keyboard's target instead. The game's
+        // keyboard types into it directly, and Enter / Esc / Tab are sent to
+        // the box itself (every screen listens on its own box, not on the
+        // page focus).
+        function vrKbNoFocus(e) {
+            if (!vrSession) return;
+            const el = e.target;
+            if (!vrIsTextBox(el)) return;
+            vrKbPinned = el;
+            vrSysKbMark(el);
+            try { el.blur(); } catch (err) { /* ignore */ }
+            vrSnapDirty = true;
+        }
+        document.addEventListener('focusin', vrKbNoFocus, true);
+        const vrSysKbOrig = new Map();
+        function vrSysKbMark(el) {
+            if (!vrSysKbOn || !el || vrSysKbOrig.has(el)) return;
+            vrSysKbOrig.set(el, el.getAttribute('inputmode'));
+            el.setAttribute('inputmode', 'none');
+        }
+        function vrSysKbBlock(on) {
+            if (on) {
+                vrSysKbOn = true;
+                document.querySelectorAll('input, textarea').forEach((el) => { if (vrIsTextBox(el)) vrSysKbMark(el); });
+                // a box that already has the focus: refocus so the new inputmode counts
+                const a = document.activeElement;
+                if (vrIsTextBox(a)) { try { a.blur(); a.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+            } else {
+                vrSysKbOn = false;
+                for (const [el, v] of vrSysKbOrig) { if (v == null) el.removeAttribute('inputmode'); else el.setAttribute('inputmode', v); }
+                vrSysKbOrig.clear();
+            }
+        }
         let vrKbTarget = null, vrKbShift = false, vrKbSym = false, vrKbKeys = [], vrKbHot = -1, vrKbDown = -1, vrKbDownT = 0, vrKbSig = '', vrKbBlink = 0;
         function vrKbLayout() {
             const rows = VR_KB_ROWS[vrKbSym ? 'sym' : 'abc'].map((r) => r.slice());
@@ -71604,7 +72413,8 @@ const texBackpack = createBackpackIconTexture();
             if (k === 'SHIFT') { vrKbShift = !vrKbShift; vrKbLayout(); return; }
             if (k === 'SYM') { vrKbSym = !vrKbSym; vrKbShift = false; vrKbLayout(); return; }
             if (!el || !document.contains(el)) return;
-            if (document.activeElement !== el) { try { el.focus(); } catch (e) { /* ignore */ } }
+            vrSysKbMark(el); // v3.90
+            // v3.92: the box is never focused in VR (see vrKbNoFocus)
             if (k === 'ENTER') { vrKbKey(el, 'Enter', 'Enter'); vrSnapDirty = true; return; }
             if (k === 'ESC') { vrKbKey(el, 'Escape', 'Escape'); vrSnapDirty = true; return; }
             if (k === 'TAB') {
@@ -71613,7 +72423,7 @@ const texBackpack = createBackpackIconTexture();
                     const scope = el.closest('[id$="-modal"], #blocker, #chat-container') || document.body;
                     const boxes = [...scope.querySelectorAll('input, textarea')].filter((b) => vrIsTextBox(b) && b.offsetParent !== null);
                     const i = boxes.indexOf(el);
-                    if (boxes.length > 1) boxes[(i + 1) % boxes.length].focus();
+                    if (boxes.length > 1) { const nb = boxes[(i + 1) % boxes.length]; vrSysKbMark(nb); vrKbPinned = nb; } // v3.92: no focus
                 }
                 vrSnapDirty = true;
                 return;
@@ -71633,8 +72443,8 @@ const texBackpack = createBackpackIconTexture();
                 return;
             }
             const v = String(el.value || '');
-            const a = isNum ? v.length : (el.selectionStart == null ? v.length : el.selectionStart);
-            const b = isNum ? v.length : (el.selectionEnd == null ? v.length : el.selectionEnd);
+            // v3.92: the box has no focus (so no caret of its own): type at the end
+            const a = v.length, b = v.length;
             let nv, at;
             if (k === 'BACK') {
                 if (a !== b) { nv = v.slice(0, a) + v.slice(b); at = a; }
@@ -71691,9 +72501,24 @@ const texBackpack = createBackpackIconTexture();
         }
         // each menu frame: show / place / hide the keyboard for the focused box
         function vrKbFrame() {
-            const a = document.activeElement;
-            const want = vrMenuOn && vrIsTextBox(a) && a.offsetParent !== null;
+            // v3.91: the game's VR keyboard is retired (Jonah asked for the
+            // Quest's own instead - see vrNeedsKeyboard); it never shows
+            if (VR_KB_RETIRED) { vrKbMesh.visible = false; vrKbTarget = null; vrKbHot = -1; return; }
+            // v3.90: the box clicked with the laser, or else the focused one
+            // (chat focuses its box itself); the page focus is not needed
+            if (vrKbPinned && !(document.contains(vrKbPinned) && vrKbPinned.offsetParent !== null)) vrKbPinned = null;
+            let a = vrKbPinned;
+            if (!a) { const f = document.activeElement; if (vrIsTextBox(f) && f.offsetParent !== null) a = f; }
+            // v3.92: chat and the sign editor type straight away, even if the
+            // browser never let their box take the focus in VR
+            if (!a && (isChatOpen || isSignEditOpen)) {
+                const scope = isChatOpen ? document.getElementById('chat-container') : signModalEl;
+                const box = scope ? [...scope.querySelectorAll('input, textarea')].find((b) => vrIsTextBox(b) && b.offsetParent !== null) : null;
+                if (box) { vrKbPinned = box; a = box; }
+            }
+            const want = vrMenuOn && !!a;
             if (!want) { vrKbMesh.visible = false; vrKbTarget = null; vrKbHot = -1; return; }
+            vrSysKbMark(a);
             if (vrKbTarget !== a) { vrKbTarget = a; vrKbShift = false; vrKbSym = false; vrKbNumFor = null; vrKbLayout(); }
             if (vrKbDown >= 0 && performance.now() - vrKbDownT > 130) vrKbDown = -1;
             vrKbDraw();
@@ -74908,7 +75733,7 @@ const texBackpack = createBackpackIconTexture();
             communeShowGrids(communeView === 'stores');
             if (chestTitleEl) chestTitleEl.textContent = communeView === 'hall' ? 'Commune Hall' : 'Commune Stores';
             const sig = communePanelSignature(tg);
-            const typing = document.activeElement && document.activeElement.id === 'colony-name' && communePanelEl.contains(document.activeElement);
+            const typing = (document.activeElement && document.activeElement.id === 'colony-name' && communePanelEl.contains(document.activeElement)) || (vrKbTarget && vrKbTarget.id === 'colony-name'); // v3.92: + the VR keyboard (no focus in VR)
             if ((force || sig !== communePanelSig) && !typing) {
                 communePanelSig = sig;
                 communePanelEl.innerHTML = communeView === 'hall' ? communePanelHtml() : communeStoresBarHtml();
@@ -76883,7 +77708,7 @@ const texBackpack = createBackpackIconTexture();
             if (chestGridEl) chestGridEl.style.display = 'none';
             if (chestStorageGridEl && chestStorageGridEl.parentElement) chestStorageGridEl.parentElement.style.display = '';
             const sig = 'st|' + key + '|' + st.mode + '|' + st.dest + '|' + st.dwell + '|' + st.loadFilter.join(',') + '|' + st.unloadFilter.join(',') + '|' + stationTrainSig(key) + '|' + stationStates.size;
-            const typing = document.activeElement && document.activeElement.id === 'st-name' && communePanelEl.contains(document.activeElement);
+            const typing = (document.activeElement && document.activeElement.id === 'st-name' && communePanelEl.contains(document.activeElement)) || (vrKbTarget && vrKbTarget.id === 'st-name'); // v3.92: + the VR keyboard
             if ((force || sig !== communePanelSig) && !typing) { communePanelSig = sig; communePanelEl.innerHTML = stationPanelHtml(key, st); return; }
             const tr = document.getElementById('st-train');
             if (tr) tr.textContent = stationTrainText(key);
