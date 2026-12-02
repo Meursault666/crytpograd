@@ -3339,7 +3339,7 @@
                 </div></div>
             </div>
             <div id="ts-msg"></div>
-            <div id="ts-ver">Cryptograd v3.93</div>
+            <div id="ts-ver">Cryptograd v3.94</div>
             <script>
                 // v3.72: the version label followed the file name ("Cryptograd v3.72(...).html").
                 // v3.89 (Jonah: "it still says the wrong version number"): on GitHub the file is
@@ -3374,6 +3374,14 @@
                 // since then (up to WN_MAX); opening an older file never lowers it.
                 // A first-ever open (no key yet) shows just the current version.
                 var CRYPTOGRAD_UPDATES = [
+                    { v: '3.94', title: 'VR telescope, tank periscope and glider, smoother menus', notes: [
+                        'In VR the telescope now looks like a telescope: a round zoomed eyepiece view in front of your eyes with black all around it. It aims with your head while you look through it.',
+                        'In VR the tank has its periscope: an armoured viewing slit in front of your eyes with the amber gun sight and the gauges (fuel, speed, machine gun, main gun, turret, armour) above it. The turret follows your head. Click the right stick to load coal.',
+                        'Fixed: in VR (and with touch controls) the tank\'s machine gun kept firing after you let go of the trigger, until the ammo ran out.',
+                        'In VR the open hang glider now shows above your head while you glide, like on the desktop. It swings round to the way you are flying and leans into turns.',
+                        'In VR the revolver tilts further forward in your hand (barrel 20 degrees lower). Your shots and the crosshair follow the barrel, so it still hits what it points at.',
+                        'Scrolling VR menus is much smoother: each redraw only carries the styles the open screen uses, and redraws come about twice as often.'
+                    ] },
                     { v: '3.93', title: 'Aim with your hand in VR, real-size guns, steady JEI', notes: [
                         'In VR you now aim with your right hand instead of your head: mining, placing, hitting and shooting all go where the right controller points. The crosshair follows your hand. The stick still walks you where you are looking.',
                         'Guns and the grappling hook are full size in your hand (the shotgun is about a metre long), held by their grip, and their barrel points where you aim. Other held items are a bit bigger too.',
@@ -69778,6 +69786,7 @@ const texBackpack = createBackpackIconTexture();
                 isHoldingBreak = false;
                 resetBreaking();
                 gunTriggerHeld = false; // v3.42
+                tankTriggerHeld = false; // v3.94 (Jonah: the tank's machine gun "wouldn't stop shooting until my ammo was out" in VR): the touch / VR trigger release missed this one
             } else if (button === 2) {
                 rcHeld = false; rcRepeatOn = false;
                 gunAiming = false; // v3.42
@@ -70471,7 +70480,7 @@ const texBackpack = createBackpackIconTexture();
         // fist, they are their real length, and the barrel points where your
         // laser points. Other items are a bit bigger too.
         const VR_POINT_ITEMS = {
-            [BLOCK_TYPES.REVOLVER]: { len: 0.34 },
+            [BLOCK_TYPES.REVOLVER]: { len: 0.34, tilt: 0.35 }, // v3.94 (Jonah: "the pistol should be tilted forward more"): muzzle 20 degrees below the pointer - the aim follows the barrel
             [BLOCK_TYPES.KALASHNIKOV]: { len: 0.88 },
             [BLOCK_TYPES.SHOTGUN]: { len: 1.0 },
             [BLOCK_TYPES.PORTAL_GUN]: { len: 0.55 },
@@ -70571,6 +70580,251 @@ const texBackpack = createBackpackIconTexture();
             return m;
         })();
         vrRig.add(vrCross); // v3.93: in the room, along the hand's aim (placed in vrPlaceHud)
+        // v3.94 (Jonah: "the hang glider should have a similar animation when
+        // you are flying in vr as it does in the desktop version"): the flat
+        // view's overhead glider (fpGlider) rides on the game camera, which
+        // VR hides. VR has its own: the same model, over your head at the
+        // same spot (0.86 m up, 0.42 m ahead), nose along the way you fly.
+        // It swings round after your aim and leans into turns.
+        const vrGlider = buildHangGliderModel();
+        vrGlider.visible = false;
+        vrRig.add(vrGlider);
+        let vrGliderOn = false, vrGliderYaw = 0, vrGliderBank = 0;
+
+        // v3.94 (Jonah: "when you use the telescope in vr, it should look like
+        // you are looking through a telescope"): the flat view zooms the game
+        // camera, which the headset doesn't show. In VR, while the telescope
+        // is up, the game camera (zoomed by the telescope code, aimed along
+        // your HEAD - see vrPreFrame) is drawn into a square picture each
+        // frame, shown as a round lens 1.4 m ahead of your eyes (about 40
+        // degrees across) inside a brass rim, with black all round it like
+        // an eyepiece. It fades in and out with the zoom.
+        const VR_SCOPE_RES = 896, VR_SCOPE_D = 1.4, VR_SCOPE_R = 0.5;
+        const vrScopeRT = new THREE.WebGLRenderTarget(VR_SCOPE_RES, VR_SCOPE_RES, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true });
+        const vrScope = new THREE.Group();
+        const vrScopeLensMat = new THREE.MeshBasicMaterial({ map: vrScopeRT.texture, transparent: true, depthTest: false, depthWrite: false, fog: false });
+        const vrScopeMaskMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, depthTest: false, depthWrite: false, fog: false, side: THREE.DoubleSide });
+        const vrScopeRimMat = new THREE.MeshBasicMaterial({ color: 0x6b4a1c, transparent: true, depthTest: false, depthWrite: false, fog: false, side: THREE.DoubleSide });
+        {
+            const lens = new THREE.Mesh(new THREE.CircleGeometry(VR_SCOPE_R, 64), vrScopeLensMat);
+            const rim = new THREE.Mesh(new THREE.RingGeometry(VR_SCOPE_R, VR_SCOPE_R * 1.07, 64), vrScopeRimMat);
+            const mask = new THREE.Mesh(new THREE.RingGeometry(VR_SCOPE_R * 1.07, 9, 64), vrScopeMaskMat);
+            for (const [m, ro] of [[mask, 9986], [lens, 9987], [rim, 9988]]) {
+                m.position.z = -VR_SCOPE_D;
+                m.renderOrder = ro;
+                m.frustumCulled = false;
+                vrScope.add(m);
+            }
+        }
+        vrScope.visible = false;
+        vrRig.add(vrScope);
+        function vrScopeFrame() {
+            const k = typeof telescopeK === 'number' ? telescopeK : 0;
+            const on = k > 0.02 && vrHavePose;
+            vrScope.visible = on;
+            if (!on) return;
+            const a = Math.min(1, k * 1.4);
+            vrScopeLensMat.opacity = a; vrScopeMaskMat.opacity = a; vrScopeRimMat.opacity = a;
+            vrScope.position.copy(vrHeadPos);
+            vrScope.quaternion.copy(vrHeadQuat);
+            vrDrawGameView(vrScopeRT, 1, 0); // the zoomed game camera, as the telescope code set it
+        }
+        // Draw the game camera (from your eye, along the aim) into a render
+        // target: aspect w/h, and fov (degrees, 0 = keep the camera's). The
+        // XR camera swap is switched off for this one pass. (v3.94)
+        function vrDrawGameView(rt, aspect, fov) {
+            const xrWas = renderer.xr.enabled, rtWas = renderer.getRenderTarget();
+            const rigWas = vrRig.visible, armWas = armGroup.visible, gliderWas = fpGlider.visible, aspWas = camera.aspect, fovWas = camera.fov;
+            vrRig.visible = false; armGroup.visible = false; fpGlider.visible = false;
+            if (playerBody && playerBody.group) playerBody.group.visible = false;
+            if (morphBody && morphBody.outer) morphBody.outer.visible = false;
+            camera.aspect = aspect;
+            if (fov) camera.fov = fov;
+            camera.updateProjectionMatrix();
+            renderer.xr.enabled = false;
+            try {
+                renderer.setRenderTarget(rt);
+                renderer.clear();
+                renderer.render(scene, camera);
+            } catch (e) {
+                console.warn('VR view pass failed:', e);
+            } finally {
+                renderer.setRenderTarget(rtWas);
+                renderer.xr.enabled = xrWas;
+                camera.aspect = aspWas; camera.fov = fovWas; camera.updateProjectionMatrix();
+                vrRig.visible = rigWas; armGroup.visible = armWas; fpGlider.visible = gliderWas;
+            }
+        }
+
+        // v3.94 (Jonah: "when you are driving a tank in vr, it should be the
+        // same periscope view"): the flat view's periscope is an HTML overlay
+        // (#tank-view) the headset can't show, so VR builds it in the room:
+        // a wide armoured vision block 1.4 m ahead of your eyes (about 56 x
+        // 25 degrees, the world drawn into it at true scale along your head's
+        // aim, which also turns the turret), dark riveted steel all round,
+        // the amber sight (chevron, lead marks, the main gun's 25-100 range
+        // ladder) over the glass, and the gauges above it (fuel, speed,
+        // machine gun, main gun, turret, armour).
+        const VR_TANK_W = 1.5, VR_TANK_H = 0.62, VR_TANK_D = 1.4;
+        const VR_TANK_FOV = 2 * Math.atan(VR_TANK_H / 2 / VR_TANK_D) * 180 / Math.PI; // ~25 deg: 1:1 with the room
+        const vrTankRT = new THREE.WebGLRenderTarget(1536, Math.round(1536 * VR_TANK_H / VR_TANK_W), { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true });
+        const vrTank = new THREE.Group();
+        vrTank.visible = false;
+        vrRig.add(vrTank);
+        const vrTankCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+        const vrTankPlane = (w, h, map, ro, y) => {
+            const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, transparent: true, depthTest: false, depthWrite: false, fog: false }));
+            m.position.set(0, y || 0, -VR_TANK_D);
+            m.renderOrder = ro;
+            m.frustumCulled = false;
+            vrTank.add(m);
+            return m;
+        };
+        // the glass (the world)
+        vrTankPlane(VR_TANK_W, VR_TANK_H, vrTankRT.texture, 9986);
+        // the steel round it, with the window cut out (drawn once)
+        const VR_TANK_SW = 4.6, VR_TANK_SH = 3.6, VR_TANK_PPM = 320;
+        {
+            const c = vrTankCanvas(Math.round(VR_TANK_SW * VR_TANK_PPM), Math.round(VR_TANK_SH * VR_TANK_PPM));
+            const g = c.getContext('2d');
+            const W = c.width, H = c.height, ww = VR_TANK_W * VR_TANK_PPM, wh = VR_TANK_H * VR_TANK_PPM;
+            const wx = (W - ww) / 2, wy = (H - wh) / 2, r = 26;
+            const steel = g.createLinearGradient(0, 0, 0, H);
+            steel.addColorStop(0, '#22261f'); steel.addColorStop(0.5, '#1c1f1a'); steel.addColorStop(1, '#151813');
+            g.fillStyle = steel; g.fillRect(0, 0, W, H);
+            // plate seams
+            g.fillStyle = '#121410';
+            for (const yy of [wy - 120, wy + wh + 125]) g.fillRect(0, yy, W, 3);
+            // rivets along the window's top and bottom
+            for (const yy of [wy - 22, wy + wh + 22]) {
+                for (let k = 0; k < 18; k++) {
+                    const xx = wx + 18 + k * (ww - 36) / 17;
+                    const rg = g.createRadialGradient(xx - 2, yy - 2, 1, xx, yy, 7);
+                    rg.addColorStop(0, '#6f7466'); rg.addColorStop(0.6, '#2b2e27'); rg.addColorStop(1, '#111310');
+                    g.fillStyle = rg; g.beginPath(); g.arc(xx, yy, 6, 0, Math.PI * 2); g.fill();
+                }
+            }
+            // the window: rim, then cut out
+            const rr = (x, y, w, h, rad) => { g.beginPath(); g.moveTo(x + rad, y); g.arcTo(x + w, y, x + w, y + h, rad); g.arcTo(x + w, y + h, x, y + h, rad); g.arcTo(x, y + h, x, y, rad); g.arcTo(x, y, x + w, y, rad); g.closePath(); };
+            g.fillStyle = '#30352b'; rr(wx - 10, wy - 10, ww + 20, wh + 20, r + 6); g.fill();
+            g.fillStyle = '#0c0e0b'; rr(wx - 4, wy - 4, ww + 8, wh + 8, r + 2); g.fill();
+            g.globalCompositeOperation = 'destination-out';
+            rr(wx, wy, ww, wh, r); g.fill();
+            g.globalCompositeOperation = 'source-over';
+            const tex = new THREE.CanvasTexture(c);
+            vrTankPlane(VR_TANK_SW, VR_TANK_SH, tex, 9987);
+        }
+        // the sight and the glass's tint / dark edges (redrawn when the zoom
+        // or the gun's state changes)
+        const vrTankRetC = vrTankCanvas(1024, Math.round(1024 * VR_TANK_H / VR_TANK_W));
+        const vrTankRetTex = new THREE.CanvasTexture(vrTankRetC);
+        vrTankPlane(VR_TANK_W, VR_TANK_H, vrTankRetTex, 9988);
+        // the gauges above the window
+        const VR_TANK_GW = 1.36, VR_TANK_GH = 0.25;
+        const vrTankGaugeC = vrTankCanvas(1360, 250);
+        const vrTankGaugeTex = new THREE.CanvasTexture(vrTankGaugeC);
+        vrTankPlane(VR_TANK_GW, VR_TANK_GH, vrTankGaugeTex, 9988, VR_TANK_H / 2 + 0.07 + VR_TANK_GH / 2);
+        let vrTankRetSig = '', vrTankGaugeSig = '', vrTankGaugeT = 0;
+        function vrTankDrawReticle(ready) {
+            const sig = ready ? 1 : 0;
+            if (sig === vrTankRetSig) return;
+            vrTankRetSig = sig;
+            const c = vrTankRetC, g = c.getContext('2d'), W = c.width, H = c.height, cx = W / 2, cy = H / 2;
+            g.clearRect(0, 0, W, H);
+            // the glass: a faint green tint and dark edges
+            g.fillStyle = 'rgba(60,90,40,0.10)'; g.fillRect(0, 0, W, H);
+            const vg = g.createRadialGradient(cx, cy, H * 0.35, cx, cy, W * 0.55);
+            vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.6)');
+            g.fillStyle = vg; g.fillRect(0, 0, W, H);
+            const line = (pts, w, alpha) => {
+                for (const [col, lw] of [['rgba(14,16,12,0.75)', w + 2.2], ['#f2c14e', w]]) {
+                    g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.globalAlpha = alpha;
+                    g.beginPath();
+                    for (const seg of pts) { g.moveTo(cx + seg[0], cy + seg[1]); g.lineTo(cx + seg[2], cy + seg[3]); }
+                    g.stroke();
+                }
+                g.globalAlpha = 1;
+            };
+            const s = 1.5; // canvas px per flat-view px, about
+            line([[-14 * s, 14 * s, 0, 0], [0, 0, 14 * s, 14 * s]], 3.2, ready ? 1 : 0.4); // the aiming chevron
+            for (const x of [-112, -56, 56, 112]) line([[(x - 6) * s, 8 * s, x * s, 0], [x * s, 0, (x + 6) * s, 8 * s]], 2.2, 1);
+            line([[-230 * s, 0, -140 * s, 0], [140 * s, 0, 230 * s, 0], [-92 * s, 0, -72 * s, 0], [72 * s, 0, 92 * s, 0], [-38 * s, 0, -24 * s, 0], [24 * s, 0, 38 * s, 0]], 2.2, 1);
+            // the range ladder, worked out like the flat view's for this glass
+            const pxPerRad = (H / 2) / Math.tan(VR_TANK_FOV * Math.PI / 360);
+            g.font = 'bold 17px "Courier New", monospace'; g.textAlign = 'right'; g.textBaseline = 'middle';
+            for (const d of [25, 50, 75, 100]) {
+                const run = Math.max(0, d - 3.7);
+                const drop = 0.4 + MORTAR_GRAVITY * run * run / (2 * MORTAR_SPEED * MORTAR_SPEED);
+                const y = drop / d * pxPerRad;
+                line([[-10, y, 10, y]], 2.2, 1);
+                g.lineWidth = 3; g.strokeStyle = 'rgba(14,16,12,0.8)'; g.strokeText(String(d), cx - 16, cy + y + 1);
+                g.fillStyle = '#f2c14e'; g.fillText(String(d), cx - 16, cy + y + 1);
+            }
+            vrTankRetTex.needsUpdate = true;
+        }
+        function vrTankDrawGauges(t) {
+            const fuelN = t.fuel.count, mg = countGunAmmo(BLOCK_TYPES.RIFLE_ROUND), shells = countGunAmmo(BLOCK_TYPES.MORTAR_ROUND);
+            const items = [
+                ['ТОПЛИВО', 'FUEL', fuelN > 0 || t.burn > 0 ? fuelN + ' ' + tankFuelName(t.fuel.type) : 'ПУСТО', fuelN > 0 || t.burn > 0 ? (t.burn > 0 ? Math.ceil(t.burn) + 's burning' : 'cold') : 'EMPTY - click R stick', t.burn / TANK_BURN_SECONDS],
+                ['СКОРОСТЬ', 'SPEED', Math.abs(t.speed).toFixed(1), 'b/s' + (t.speed < -0.05 ? ' R' : ''), Math.min(1, Math.abs(t.speed) / 7)],
+                ['ПУЛЕМЁТ', 'MACHINE GUN', String(mg), mg > 0 ? 'rifle rounds' : 'NO ROUNDS', -1],
+                ['ПУШКА', 'MAIN GUN', String(shells), shells <= 0 ? 'NO SHELLS' : (t.gunReload > 0 ? 'LOADING' : 'READY'), t.gunReload > 0 ? 1 - t.gunReload / TANK_GUN_RELOAD : (shells > 0 ? 1 : 0)],
+                ['БАШНЯ', 'TURRET', Math.round(((t.turretYaw - t.yaw) * 180 / Math.PI + 540) % 360 - 180) + '°', 'off the hull', -1],
+                ['БРОНЯ', 'ARMOUR', Math.ceil(t.hp) + '/' + TANK_HP, '', t.hp / TANK_HP]
+            ];
+            const sig = JSON.stringify(items.map((a) => [a[2], a[3], Math.round(a[4] * 50)]));
+            if (sig === vrTankGaugeSig) return;
+            vrTankGaugeSig = sig;
+            const c = vrTankGaugeC, g = c.getContext('2d'), W = c.width, H = c.height;
+            g.clearRect(0, 0, W, H);
+            const gap = 14, bw = (W - gap * (items.length - 1)) / items.length;
+            items.forEach((a, i) => {
+                const x = i * (bw + gap);
+                const bg = g.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#2d3229'); bg.addColorStop(1, '#1f231d');
+                g.fillStyle = bg; g.fillRect(x, 0, bw, H);
+                g.strokeStyle = '#3f4539'; g.lineWidth = 4; g.strokeRect(x + 2, 2, bw - 4, H - 4);
+                g.textAlign = 'center'; g.textBaseline = 'middle';
+                g.fillStyle = '#a4ab8c'; g.font = 'bold 24px "Courier New", monospace'; g.fillText(a[0], x + bw / 2, 32);
+                g.fillStyle = '#6f765f'; g.font = '19px "Courier New", monospace'; g.fillText(a[1], x + bw / 2, 58);
+                g.fillStyle = '#f0c94a'; g.font = 'bold 40px "Courier New", monospace'; g.fillText(a[2], x + bw / 2, 112, bw - 16);
+                g.fillStyle = '#9aa184'; g.font = '20px "Courier New", monospace'; g.fillText(a[3], x + bw / 2, 160, bw - 16);
+                if (a[4] >= 0) {
+                    g.fillStyle = '#10120e'; g.fillRect(x + 16, 196, bw - 32, 14);
+                    g.fillStyle = '#d6a531'; g.fillRect(x + 16, 196, (bw - 32) * Math.max(0, Math.min(1, a[4])), 14);
+                }
+            });
+            vrTankGaugeTex.needsUpdate = true;
+        }
+        function vrTankNow() { return (ridingBoat && ridingBoat.isTank && cameraMode === 0 && !isDead) ? ridingBoat : null; }
+        function vrTankFrame(delta) {
+            const t = vrTankNow();
+            const on = !!t && vrHavePose;
+            vrTank.visible = on;
+            if (!on) return;
+            vrTank.position.copy(vrHeadPos);
+            vrTank.quaternion.copy(vrHeadQuat);
+            vrTankDrawReticle(t.gunReload <= 0 && countGunAmmo(BLOCK_TYPES.MORTAR_ROUND) > 0);
+            vrTankGaugeT -= delta;
+            if (vrTankGaugeT <= 0) { vrTankGaugeT = 0.2; vrTankDrawGauges(t); }
+            vrDrawGameView(vrTankRT, VR_TANK_W / VR_TANK_H, VR_TANK_FOV);
+        }
+        function vrGliderFrame(delta) {
+            const on = isGliding && vrHavePose && !isDead;
+            vrGlider.visible = on;
+            if (!on) { vrGliderOn = false; return; }
+            vrE2.setFromQuaternion(vrAimQ, 'YXZ'); // the way you fly (the game camera's yaw)
+            if (!vrGliderOn) { vrGliderOn = true; vrGliderYaw = vrE2.y; vrGliderBank = 0; }
+            const dy = vrWrapAngle(vrE2.y - vrGliderYaw);
+            const k = Math.min(1, delta * 3);
+            vrGliderYaw = vrWrapAngle(vrGliderYaw + dy * k);
+            // turning left (yaw growing) dips the left wing
+            const bankTarget = -Math.max(-0.4, Math.min(0.4, dy * 0.9));
+            vrGliderBank += (bankTarget - vrGliderBank) * Math.min(1, delta * 4);
+            const s = Math.sin(vrGliderYaw), c = Math.cos(vrGliderYaw);
+            vrGlider.position.set(vrHeadPos.x - s * 0.42, vrHeadPos.y + 0.86, vrHeadPos.z - c * 0.42);
+            vrGlider.rotation.set(-0.12, vrGliderYaw + Math.PI, vrGliderBank, 'YXZ'); // (-0.12 in this order = the flat view's 0.12 nose-up)
+        }
         const vrHudCanvas = document.createElement('canvas');
         vrHudCanvas.width = 1024; vrHudCanvas.height = 512;
         const vrHudCtx = vrHudCanvas.getContext('2d');
@@ -70590,6 +70844,19 @@ const texBackpack = createBackpackIconTexture();
         const vrYawQ = new THREE.Quaternion(), vrLastSet = new THREE.Quaternion(), vrTmpV = new THREE.Vector3();
         const vrE1 = new THREE.Euler(0, 0, 0, 'YXZ'), vrE2 = new THREE.Euler(0, 0, 0, 'YXZ');
         const vrE3 = new THREE.Euler(0, 0, 0, 'YXZ'), vrAimQ = new THREE.Quaternion(), vrCrossDir = new THREE.Vector3(); // v3.93: hand aim
+        // v3.94: a held gun with a `tilt` (VR_POINT_ITEMS) points its barrel
+        // that far below the controller's pointer; q (a pointer orientation)
+        // is turned to match, so the shots, crosshair and barrel agree
+        const vrAimRaw = new THREE.Quaternion(), vrTiltQ = new THREE.Quaternion(), VR_X_AXIS = new THREE.Vector3(1, 0, 0);
+        // v3.94: the telescope's eyepiece and the tank's periscope sit in front
+        // of your eyes, so while either is up you aim (and turn the turret)
+        // with your head, not your hand
+        function vrHeadAims() { return telescopeK > 0.02 || telescopeLookingNow() || !!vrTankNow(); }
+        function vrAimTiltFor(q) {
+            const pt = VR_POINT_ITEMS[handToolShownType];
+            if (pt && pt.tilt && !isGliding) q.multiply(vrTiltQ.setFromAxisAngle(VR_X_AXIS, -pt.tilt));
+            return q;
+        }
         const VR_UP = new THREE.Vector3(0, 1, 0);
         let vrYaw = 0, vrHavePose = false, vrHaveSet = false, vrNeedYawInit = true, vrOriginSet = false;
         let vrHudYaw = 0, vrHudFollow = true, vrHudTimer = 0, vrHudSig = '';
@@ -70654,8 +70921,12 @@ const texBackpack = createBackpackIconTexture();
             // head is the fallback when the right hand isn't tracked. Walking
             // stays relative to where you look (see vrPollInput).
             vrAimQ.copy(vrHeadQuat);
-            if (vrRayOk.right) {
-                vrE3.setFromQuaternion(vrRayQuat.right, 'YXZ');
+            // v3.94: looking through the telescope aims with your head (the
+            // eyepiece view sits in front of your eyes)
+            if (vrRayOk.right && !vrHeadAims()) {
+                vrAimRaw.copy(vrRayQuat.right);
+                vrAimTiltFor(vrAimRaw); // v3.94: a tilted gun's barrel is the aim
+                vrE3.setFromQuaternion(vrAimRaw, 'YXZ');
                 vrE3.z = 0;
                 vrAimQ.setFromEuler(vrE3);
             }
@@ -70684,12 +70955,15 @@ const texBackpack = createBackpackIconTexture();
                 vrPlaceHud(delta);
             }
             vrMenuFrame(delta); // v3.88: menu panel, laser, snapshots
+            vrGliderFrame(delta); // v3.94: the glider overhead
             // v3.87: the held item swings while the trigger mines / attacks
             if (vrHeldFor !== handToolShownType && handToolGroup.parent === vrHold) vrFitHeld();
             if (touchMouseHeld[0] && controls.isLocked) vrSwingT += delta * 12; else vrSwingT = 0;
             if (vrHeldPoint && vrRayOk.right) {
                 // v3.93: a gun / the hook points exactly where the laser would
-                vrHoldQ.copy(vrHands.right.quaternion).invert().multiply(vrRayQuat.right);
+                vrAimRaw.copy(vrRayQuat.right);
+                vrAimTiltFor(vrAimRaw); // v3.94: + the gun's forward tilt
+                vrHoldQ.copy(vrHands.right.quaternion).invert().multiply(vrAimRaw);
                 vrHold.quaternion.copy(vrHoldQ);
             } else vrHold.rotation.set(VR_HOLD_PITCH + (vrSwingT > 0 ? Math.sin(vrSwingT) * 0.35 : 0), 0, 0);
             // v3.87: comfort vignette - stronger for sprinting and smooth turning
@@ -70704,6 +70978,8 @@ const texBackpack = createBackpackIconTexture();
             vrVig.material.opacity = vrVigK;
             vrVig.visible = vrVigK > 0;
             vrCam.far = camera.far;
+            vrScopeFrame(); // v3.94: the telescope's eyepiece view
+            vrTankFrame(delta); // v3.94: the tank's periscope
             const armWas = armGroup.visible, gliderWas = fpGlider.visible;
             armGroup.visible = false;
             fpGlider.visible = false;
@@ -70715,7 +70991,7 @@ const texBackpack = createBackpackIconTexture();
         function vrPlaceHud(delta) {
             const show = controls.isLocked && !isDead;
             vrHud.visible = show;
-            vrCross.visible = show && !isSleeping;
+            vrCross.visible = show && !isSleeping && !vrTankNow(); // v3.94: the periscope has its own sight
             if (!show) return;
             // v3.93: the crosshair floats 1.5 m out along the aim (the right
             // hand's pointer, or the head), facing your eyes
@@ -70943,7 +71219,12 @@ const texBackpack = createBackpackIconTexture();
                 if (up('right', 4) && vrJumpHeld) { vrJumpHeld = false; touchKeyUp('Space'); }
                 if (down('right', 5)) { touchButtonDown('sneak'); vrBuzz(R, 0.2, 15); }
                 if (up('right', 5)) touchButtonUp('sneak');
-                if (down('right', 3)) { touchButtonDown('drop'); vrBuzz(R, 0.2, 15); }
+                if (down('right', 3)) {
+                    // v3.94: in a tank the right stick click loads coal (the flat game's R)
+                    const tk = ridingTank();
+                    if (tk) tankLoadFuel(tk); else touchButtonDown('drop');
+                    vrBuzz(R, 0.2, 15);
+                }
             } else {
                 if (touchMouseHeld[0]) touchMouseUp(0);
                 if (touchMouseHeld[2]) touchMouseUp(2);
@@ -70954,9 +71235,9 @@ const texBackpack = createBackpackIconTexture();
                 // v3.93: the game now faces where the right hand points, but the
                 // stick still walks you relative to where you LOOK - turn it by
                 // the head-to-hand yaw difference
-                if (vrRayOk.right) {
+                if (vrRayOk.right && !vrHeadAims()) { // v3.94: the scope and the tank aim with the head
                     vrE1.setFromQuaternion(vrHeadQuat, 'YXZ');
-                    vrE2.setFromQuaternion(vrRayQuat.right, 'YXZ');
+                    vrE2.setFromQuaternion(vrAimQ, 'YXZ'); // v3.94: the real aim (incl. a gun's tilt)
                     const d = vrE1.y - vrE2.y, c = Math.cos(d), s = Math.sin(d);
                     const x2 = lx * c + ly * s, y2 = -lx * s + ly * c;
                     lx = x2; ly = y2;
@@ -71061,6 +71342,7 @@ const texBackpack = createBackpackIconTexture();
             RENDER_DISTANCE = gameSettings.renderDistance;
             vrHud.visible = false;
             vrCross.visible = false;
+            vrGlider.visible = false; vrGliderOn = false; // v3.94
             vrVig.visible = false; vrVigK = 0;
             vrHands.left.visible = vrHands.right.visible = false;
             vrTakeHandTool(false); // v3.87: back on the first-person arm
@@ -71335,9 +71617,58 @@ const texBackpack = createBackpackIconTexture();
             if (url || img.complete) vrImgDataCache.set(src, url);
             return url;
         }
-        function vrSnapCss() {
+        // v3.94 (Jonah: "scrolling through menus is super laggy"): every
+        // redraw used to carry ALL the page's CSS (127 KB), which the browser
+        // parses again each time it decodes the picture - most of the cost,
+        // and the next redraw waited 3x that. Now only the rules that match
+        // something in the shown screens (or the item tooltip) go in, worked
+        // out again when the set of screens changes or every 1.5 s.
+        let vrCssKey = '', vrCssT = 0, vrCssText = '';
+        const VR_CSS_PSEUDO = /::?(before|after|placeholder|selection|marker|backdrop|-webkit-[\w-]+|-moz-[\w-]+)\b|:(hover|focus|focus-visible|focus-within|active|visited|disabled|enabled|checked|invalid|valid|required|first-child|last-child|first-of-type|last-of-type|only-child|empty)\b/g;
+        function vrCssPruned(roots) {
+            const key = roots.map((e) => e.id || e.tagName).join(',');
+            const now = performance.now();
+            if (key === vrCssKey && now - vrCssT < 1500) return vrCssText;
+            const scopes = roots.slice();
+            const tip = document.getElementById('item-tooltip');
+            if (tip && !scopes.includes(tip)) scopes.push(tip);
+            const used = (sel) => {
+                const s = sel.replace(VR_CSS_PSEUDO, '').trim();
+                if (!s || /(^|[\s,>~+(])(html|body)\b|:root\b|^\*/.test(s)) return true;
+                try {
+                    for (const r of scopes) if (r.matches(s) || r.querySelector(s)) return true;
+                } catch (e) { return true; } // a selector we can't test: keep it
+                return false;
+            };
             let css = '';
-            for (const s of document.querySelectorAll('style')) css += s.textContent + '\n';
+            const walk = (rules) => {
+                for (const r of rules) {
+                    if (r.type === 1) { // a style rule
+                        if (r.selectorText.split(',').some(used)) css += r.cssText + '\n';
+                    } else if (r.type === 4) { // @media
+                        let ok = true;
+                        try { ok = window.matchMedia(r.media.mediaText).matches; } catch (e) { ok = true; }
+                        if (ok) walk(r.cssRules);
+                    } else if (r.type === 12) { // @supports
+                        let ok = true;
+                        try { ok = CSS.supports(r.conditionText); } catch (e) { ok = true; }
+                        if (ok) walk(r.cssRules);
+                    } else if (r.type !== 7) css += r.cssText + '\n'; // keyframes are no use in a still picture
+                }
+            };
+            for (const sh of document.styleSheets) {
+                if (!sh.ownerNode || sh.ownerNode.tagName !== 'STYLE') continue; // as before: the page's own <style>s
+                let rules = null;
+                try { rules = sh.cssRules; } catch (e) { rules = null; }
+                if (rules) walk(rules);
+            }
+            vrCssKey = key; vrCssT = now; vrCssText = css;
+            return css;
+        }
+        function vrSnapCss(roots) {
+            let css = '';
+            if (roots) css = vrCssPruned(roots); // v3.94
+            else for (const s of document.querySelectorAll('style')) css += s.textContent + '\n';
             // a snapshot is one still frame: an animation would be stuck on its
             // first frame (the What's New box fades in from opacity 0)
             css += '\n*,*::before,*::after{animation:none!important;transition:none!important;}\n';
@@ -71505,7 +71836,7 @@ const texBackpack = createBackpackIconTexture();
                 root.appendChild(bw);
                 for (const el of roots) bw.appendChild(vrSnapClone(el));
                 const xml = new XMLSerializer().serializeToString(root);
-                const css = vrSnapCss().replace(/&/g, '&amp;').replace(/</g, '&lt;');
+                const css = vrSnapCss(roots).replace(/&/g, '&amp;').replace(/</g, '&lt;'); // v3.94: only the rules these screens use
                 // v3.89: the SVG is exactly the window's size. v3.88 drew it
                 // 1.5x bigger through a viewBox, but the page's vh / vw sizes
                 // then grew 1.5x as well and menus ran off the panel (cut
@@ -71521,7 +71852,7 @@ const texBackpack = createBackpackIconTexture();
             vrSnapBusy = true;
             vrSnapDirty = false;
             const img = new Image();
-            const finish = () => { vrSnapBusy = false; const cost = performance.now() - t0; vrSnapLastT = performance.now(); vrSnapNextT = vrSnapLastT + Math.max(120, cost * 3); };
+            const finish = () => { vrSnapBusy = false; const cost = performance.now() - t0; vrSnapLastT = performance.now(); vrSnapNextT = vrSnapLastT + Math.max(70, cost * 1.5); }; // v3.94: was max(120, 3x) - redraws keep up with scrolling
             img.onload = () => {
                 try {
                     // the crop, drawn about 2x for sharp text (at most 2560 px)
