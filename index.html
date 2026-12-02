@@ -3339,7 +3339,7 @@
                 </div></div>
             </div>
             <div id="ts-msg"></div>
-            <div id="ts-ver">Cryptograd v3.96</div>
+            <div id="ts-ver">Cryptograd v3.97</div>
             <script>
                 // v3.72: the version label followed the file name ("Cryptograd v3.72(...).html").
                 // v3.89 (Jonah: "it still says the wrong version number"): on GitHub the file is
@@ -3374,6 +3374,9 @@
                 // since then (up to WN_MAX); opening an older file never lowers it.
                 // A first-ever open (no key yet) shows just the current version.
                 var CRYPTOGRAD_UPDATES = [
+                    { v: '3.97', title: 'Shotgun tilted forward in VR', notes: [
+                        'In VR the shotgun now tilts 20 degrees further forward in your hands. Your shots and the crosshair follow the barrel, so it still hits what it points at.'
+                    ] },
                     { v: '3.96', title: 'You turn with the tank in VR', notes: [
                         'In VR you now turn with the tank: when it turns, you and the crew compartment turn together and the world swings past outside, like sitting in a real vehicle. Before, the compartment spun around you while you stayed still.',
                         'On a VR headset the game now always starts at VR Quality LOW and Render Distance 3 (you can still change them in Settings until you reload). LOW now allows render distance 3; it used to stop at 2.'
@@ -70503,7 +70506,7 @@ const texBackpack = createBackpackIconTexture();
         const VR_POINT_ITEMS = {
             [BLOCK_TYPES.REVOLVER]: { len: 0.34, tilt: 0.5, raise: 0.035 }, // v3.95 (Jonah: "tilted forward a tad, and raised up slightly in the hand"): 0.35 -> 0.5 rad, and 3.5 cm up the gun's own up // v3.94 (Jonah: "the pistol should be tilted forward more"): muzzle 20 degrees below the pointer - the aim follows the barrel
             [BLOCK_TYPES.KALASHNIKOV]: { len: 0.88 },
-            [BLOCK_TYPES.SHOTGUN]: { len: 1.0 },
+            [BLOCK_TYPES.SHOTGUN]: { len: 1.0, tilt: 0.35 }, // v3.97 (Jonah: "tilted forward about 20 more degrees"); the aim follows the barrel
             [BLOCK_TYPES.PORTAL_GUN]: { len: 0.55 },
             [BLOCK_TYPES.GRAVITY_GUN]: { len: 0.6 },
             [BLOCK_TYPES.GRAPPLING_HOOK]: { len: 0.42, grip: [0, 0, 0.10] }
