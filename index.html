@@ -3339,7 +3339,7 @@
                 </div></div>
             </div>
             <div id="ts-msg"></div>
-            <div id="ts-ver">Cryptograd v3.89</div>
+            <div id="ts-ver">Cryptograd v3.90</div>
             <script>
                 // v3.72: the version label followed the file name ("Cryptograd v3.72(...).html").
                 // v3.89 (Jonah: "it still says the wrong version number"): on GitHub the file is
@@ -3374,6 +3374,12 @@
                 // since then (up to WN_MAX); opening an older file never lowers it.
                 // A first-ever open (no key yet) shows just the current version.
                 var CRYPTOGRAD_UPDATES = [
+                    { v: '3.90', title: 'VR menus fit, VR typing fixed, quieter chickens', notes: [
+                        'In VR, big screens (inventory with crafting, JEI, chests) shrink to fit instead of being cut off, and the floating menu is a bit smaller so you can see all of it without turning your head.',
+                        'Push the LEFT stick up or down while a menu is open in VR to make the menu bigger or smaller. It remembers your size.',
+                        'Typing in VR works: the Quest\'s own keyboard no longer pops up and gets in the way. Click a text box with the laser and use the game\'s keyboard below the menu.',
+                        'Chickens cluck about half as often, and each cluck is a short random bit of the recording instead of the whole long clip.'
+                    ] },
                     { v: '3.89', title: 'Real hands, readable VR menus, and a VR keyboard', notes: [
                         'In VR you now have proper hands (in your coat sleeves) instead of two black sticks. Your fingers curl when you pull the trigger and grip, and your thumb rests on the buttons.',
                         'VR menus are fixed: they were zoomed in and cut off at the top and bottom. Now the floating screen shows just the menu, bigger, closer and sharper, with a solid background so the text is easy to read.',
@@ -40177,7 +40183,7 @@ const texBackpack = createBackpackIconTexture();
                 // silent and it seemed like sheep only ever baaed when hit.
                 s.baaTimer -= delta;
                 if (s.baaTimer <= 0) {
-                    s.baaTimer = 10 + Math.random() * 20;
+                    s.baaTimer = s.species === 'chicken' ? 30 + Math.random() * 45 : 10 + Math.random() * 20; // v3.90: chickens cluck less often
                     const bdx = s.x - camera.position.x, bdy = (s.y + 0.8) - camera.position.y, bdz = s.z - camera.position.z;
                     const baaDist = Math.sqrt(bdx * bdx + bdy * bdy + bdz * bdz);
                     if (baaDist < 24) playSound(isBearSpecies(s.species) ? 'bearIdle' : (s.species === 'cow' ? 'moo' : (s.species === 'pig' ? 'oink' : (s.species === 'chicken' ? 'cluck' : 'baa'))), Math.max(0.3, sheepBaaVolume(baaDist)), s.growthTimer > 0 ? 1.5 : 1);
@@ -43255,7 +43261,7 @@ const texBackpack = createBackpackIconTexture();
         const SFX_REC = {
             oink: { f: 'pigIdle', g: 1.6 },
             oinkHurt: { f: 'pigHurt', g: 0.9 },
-            cluck: { f: 'chickenIdle', g: 3.5, segs: [[0, 2.5], [2.4, 2.5]] },
+            cluck: { f: 'chickenIdle', g: 3.5, rand: [0.35, 0.9] }, // v3.90 (Jonah): a short random bit of the clip, not 2.5 s of it
             cluckHurt: { f: 'chickenHurt', g: 0.5 },
             bearIdle: { f: 'bearIdle', g: 0.6 },
             bearGrowl: { f: 'bearGrowl', g: 0.7 },
@@ -43442,9 +43448,13 @@ const texBackpack = createBackpackIconTexture();
             g.connect(getRecordedSoundBus());
             let off = def.off || 0, len = buf.duration - off;
             if (def.segs) { const s = def.segs[Math.floor(Math.random() * def.segs.length)]; off = s[0]; len = s[1]; }
+            if (def.rand) { // v3.90: a random stretch anywhere in the recording
+                len = Math.min(buf.duration, def.rand[0] + Math.random() * (def.rand[1] - def.rand[0]));
+                off = Math.random() * Math.max(0, buf.duration - len);
+            }
             len = Math.max(0.05, Math.min(len, buf.duration - off));
             const realLen = len / src.playbackRate.value;
-            if (def.segs) { // fade the cut ends so they don't click
+            if (def.segs || def.rand) { // fade the cut ends so they don't click
                 if (off > 0.1) { g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(def.g * volume, now + 0.02); } // v3.78: cut from the middle
                 g.gain.setValueAtTime(def.g * volume, now + Math.max(0.03, realLen - 0.08));
                 g.gain.linearRampToValueAtTime(0, now + realLen);
@@ -71071,6 +71081,60 @@ const texBackpack = createBackpackIconTexture();
         let vrPtrOn = false, vrPtrX = 0, vrPtrY = 0, vrPtrEl = null, vrPtrDownEl = null, vrPtrDownBtn = -1, vrPtrRange = null, vrWheelT = 0;
         const vrInvPanel = new THREE.Matrix4(), vrRayO = new THREE.Vector3(), vrRayD = new THREE.Vector3(), vrLo = new THREE.Vector3(), vrLd = new THREE.Vector3(), vrHit = new THREE.Vector3();
         const VR_PANEL_DIST = 1.1, VR_PANEL_PPM = 600; // v3.89: was 1.25 m and the whole window squeezed into 1.6 m
+        // v3.90: menu panel size, left stick up / down (kept between visits)
+        let vrPanelZoom = 1, vrPanelZoomDirty = false;
+        try { const zz = parseFloat(localStorage.getItem('voxelVrPanelZoom')); if (zz >= 0.5 && zz <= 1.6) vrPanelZoom = zz; } catch (e) { /* no storage */ }
+
+        // v3.90: screens taller or wider than the browser window (the
+        // inventory with crafting, chests...) used to be cut off by their
+        // own scroll box, and only the part in the window reached the panel.
+        // In VR each open screen's box is laid out at full size and scaled
+        // down to fit the window instead (the JEI list keeps its strip on
+        // the right). Clicks still land right: a CSS transform moves the
+        // real page too, so elementFromPoint sees the same layout.
+        const vrFitOrig = new Map(); // element -> its own inline transform / origin
+        const vrFitScroll = new Set(); // boxes too tall to shrink: they keep scrolling
+        (() => {
+            const st = document.createElement('style');
+            st.id = 'vr-fit-style';
+            st.textContent = '[data-vrfit]{max-height:none!important;overflow:visible!important;}';
+            document.head.appendChild(st);
+        })();
+        function vrFitScreens(roots, W, H) {
+            const jei = document.getElementById('jei-panel');
+            const jw = (jei && getComputedStyle(jei).display !== 'none') ? jei.offsetWidth : 0;
+            const seen = new Set();
+            for (const root of roots) {
+                if (!/-modal$/.test(root.id || '')) continue;
+                for (const c of root.children) {
+                    if (c.offsetParent === null && getComputedStyle(c).position !== 'fixed') continue;
+                    seen.add(c);
+                    if (!vrFitOrig.has(c)) vrFitOrig.set(c, [c.style.transform, c.style.transformOrigin]);
+                    if (!c.hasAttribute('data-vrfit') && !vrFitScroll.has(c)) c.setAttribute('data-vrfit', '');
+                    const w = c.offsetWidth, h = c.offsetHeight;
+                    if (!(w > 0 && h > 0)) continue;
+                    const availW = W - jw - 16, availH = H - 16;
+                    let s = Math.min(1, availW / w, availH / h);
+                    if (s < 0.45 && !vrFitScroll.has(c)) { // far too tall: keep its own scrolling instead
+                        vrFitScroll.add(c);
+                        c.removeAttribute('data-vrfit');
+                        s = Math.min(1, availW / c.offsetWidth, availH / c.offsetHeight);
+                    }
+                    s = Math.floor(s * 100) / 100;
+                    const shift = jw ? -Math.round(jw / 2) : 0;
+                    const t = (shift ? 'translateX(' + shift + 'px) ' : '') + (s < 1 ? 'scale(' + s + ')' : '');
+                    if (c.style.transform !== t) { c.style.transform = t; c.style.transformOrigin = 'center center'; }
+                }
+            }
+            for (const [el, orig] of vrFitOrig) if (!seen.has(el)) vrUnfit(el, orig);
+        }
+        function vrUnfit(el, orig) {
+            el.removeAttribute('data-vrfit');
+            el.style.transform = orig[0]; el.style.transformOrigin = orig[1];
+            vrFitOrig.delete(el);
+            vrFitScroll.delete(el);
+        }
+        function vrUnfitAll() { for (const [el, orig] of [...vrFitOrig]) vrUnfit(el, orig); }
 
         function vrMenuOpen() {
             if (vrMenuOn) return;
@@ -71081,6 +71145,7 @@ const texBackpack = createBackpackIconTexture();
             vrPanelReady = false;
             if (!vrSnapObserver) vrSnapObserver = new MutationObserver(() => { vrSnapDirty = true; });
             try { vrSnapObserver.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true }); } catch (e) { /* redraws once a second instead */ }
+            vrSysKbBlock(true); // v3.90
         }
         function vrMenuClose() {
             if (!vrMenuOn) return;
@@ -71092,8 +71157,11 @@ const texBackpack = createBackpackIconTexture();
             vrPanel.visible = false;
             vrLaser.visible = false;
             vrDot.visible = false;
+            vrKbPinned = null; // v3.90
             vrKbFrame(); // v3.89: hides the keyboard
             vrCropKey = ''; vrCropBox = null;
+            vrUnfitAll(); // v3.90: screens back to their normal size
+            vrSysKbBlock(false); // v3.90: the headset's own keyboard is allowed again
         }
 
         // ---- the page -> SVG -> canvas -> texture ----
@@ -71254,6 +71322,7 @@ const texBackpack = createBackpackIconTexture();
             let svg, crop;
             try {
                 const roots = vrSnapRoots();
+                vrFitScreens(roots, W, H); // v3.90: big screens shrink to fit the window
                 // the content box; it only grows while the same screens stay up
                 const key = W + 'x' + H + '|' + roots.map((e) => e.id || e.tagName).join(',') + '|' + (document.activeElement ? document.activeElement.id : '');
                 let box = vrContentBox(roots, W, H);
@@ -71338,8 +71407,13 @@ const texBackpack = createBackpackIconTexture();
             // (normal 14 px text is about 1.2 degrees tall, easy to read on a
             // Quest 3) - unless that would be wider than 1.8 m / taller than
             // 1.15 m, then the whole panel shrinks to fit your view
-            let pw = Math.max(1, vrSnapCrop[2]) / VR_PANEL_PPM, ph = Math.max(1, vrSnapCrop[3]) / VR_PANEL_PPM;
-            const fit = Math.min(1, 1.8 / pw, 1.15 / ph);
+            // v3.90 (Jonah: "the inventory is too big and it cuts some of it
+            // off"): the panel now stays inside about 62 x 40 degrees, where
+            // the whole screen can be seen without turning your head, and
+            // the left stick (up / down) makes it bigger or smaller
+            const z = vrPanelZoom;
+            let pw = Math.max(1, vrSnapCrop[2]) / VR_PANEL_PPM * z, ph = Math.max(1, vrSnapCrop[3]) / VR_PANEL_PPM * z;
+            const fit = Math.min(1, 1.3 * z / pw, 0.82 * z / ph);
             pw *= fit; ph *= fit;
             vrPanel.scale.set(pw, ph, 1);
             vrPanel.position.set(vrHeadPos.x - Math.sin(vrPanelYaw) * VR_PANEL_DIST, vrHeadPos.y - 0.08, vrHeadPos.z - Math.cos(vrPanelYaw) * VR_PANEL_DIST);
@@ -71426,7 +71500,8 @@ const texBackpack = createBackpackIconTexture();
                     } else {
                         // v3.89: a made-up click does not move the focus, so a
                         // text box is focused by hand (the VR keyboard then types in it)
-                        if (vrIsTextBox(el)) { try { el.focus(); } catch (e) { /* not focusable */ } }
+                        if (vrIsTextBox(el)) { vrSysKbMark(el); vrKbPinned = el; try { el.focus({ preventScroll: true }); } catch (e) { /* not focusable */ } } // v3.90: no headset keyboard; ours stays on this box
+                        else if (!el.closest || !el.closest('label')) vrKbPinned = null;
                         vrMouse(el, 'click', 0, shift);
                     }
                 } else if (button === 2) vrMouse(el, 'contextmenu', 2, shift);
@@ -71477,6 +71552,17 @@ const texBackpack = createBackpackIconTexture();
             if (Math.abs(ry) > 0.5) {
                 if (now >= vrWheelT) { vrWheel(ry > 0 ? 1 : -1); vrWheelT = now + 140; }
             } else vrWheelT = 0;
+            // v3.90: left stick up / down = menu panel bigger / smaller
+            if (hands.left && hands.left.gamepad) {
+                const la = hands.left.gamepad.axes, ly = la.length >= 4 ? la[3] : (la[1] || 0);
+                if (Math.abs(ly) > 0.4) {
+                    const nz = Math.max(0.5, Math.min(1.6, vrPanelZoom * (1 - ly * 0.012)));
+                    if (nz !== vrPanelZoom) { vrPanelZoom = nz; vrPanelZoomDirty = true; }
+                } else if (vrPanelZoomDirty) {
+                    vrPanelZoomDirty = false;
+                    try { localStorage.setItem('voxelVrPanelZoom', vrPanelZoom.toFixed(2)); } catch (e) { /* no storage */ }
+                }
+            }
             if (down('left', 4)) touchKeyDown('KeyE');
             if (down('left', 5)) {
                 if (isSignEditOpen) closeSignEditor(true); // v3.89: signs are edited in VR now
@@ -71524,6 +71610,34 @@ const texBackpack = createBackpackIconTexture();
         vrKbMesh.visible = false;
         vrRig.add(vrKbMesh);
         let vrKbNumFor = null, vrKbNumStr = '';
+        // v3.90 (Jonah: "i can't use the in game keyboard because the quest
+        // is trying to use the quest keyboard, but even that won't work"):
+        // while the VR menu is up every text box gets inputmode="none", so
+        // focusing one no longer calls up the headset's own keyboard (it
+        // can't type into a page during a VR session and it grabbed the
+        // controllers). And the game's keyboard no longer needs the page
+        // focus: the box you clicked with the laser stays its target
+        // (vrKbPinned) even if the browser never really focuses it.
+        let vrKbPinned = null, vrSysKbOn = false;
+        const vrSysKbOrig = new Map();
+        function vrSysKbMark(el) {
+            if (!vrSysKbOn || !el || vrSysKbOrig.has(el)) return;
+            vrSysKbOrig.set(el, el.getAttribute('inputmode'));
+            el.setAttribute('inputmode', 'none');
+        }
+        function vrSysKbBlock(on) {
+            if (on) {
+                vrSysKbOn = true;
+                document.querySelectorAll('input, textarea').forEach((el) => { if (vrIsTextBox(el)) vrSysKbMark(el); });
+                // a box that already has the focus: refocus so the new inputmode counts
+                const a = document.activeElement;
+                if (vrIsTextBox(a)) { try { a.blur(); a.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+            } else {
+                vrSysKbOn = false;
+                for (const [el, v] of vrSysKbOrig) { if (v == null) el.removeAttribute('inputmode'); else el.setAttribute('inputmode', v); }
+                vrSysKbOrig.clear();
+            }
+        }
         let vrKbTarget = null, vrKbShift = false, vrKbSym = false, vrKbKeys = [], vrKbHot = -1, vrKbDown = -1, vrKbDownT = 0, vrKbSig = '', vrKbBlink = 0;
         function vrKbLayout() {
             const rows = VR_KB_ROWS[vrKbSym ? 'sym' : 'abc'].map((r) => r.slice());
@@ -71604,7 +71718,8 @@ const texBackpack = createBackpackIconTexture();
             if (k === 'SHIFT') { vrKbShift = !vrKbShift; vrKbLayout(); return; }
             if (k === 'SYM') { vrKbSym = !vrKbSym; vrKbShift = false; vrKbLayout(); return; }
             if (!el || !document.contains(el)) return;
-            if (document.activeElement !== el) { try { el.focus(); } catch (e) { /* ignore */ } }
+            vrSysKbMark(el); // v3.90
+            if (document.activeElement !== el) { try { el.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
             if (k === 'ENTER') { vrKbKey(el, 'Enter', 'Enter'); vrSnapDirty = true; return; }
             if (k === 'ESC') { vrKbKey(el, 'Escape', 'Escape'); vrSnapDirty = true; return; }
             if (k === 'TAB') {
@@ -71613,7 +71728,7 @@ const texBackpack = createBackpackIconTexture();
                     const scope = el.closest('[id$="-modal"], #blocker, #chat-container') || document.body;
                     const boxes = [...scope.querySelectorAll('input, textarea')].filter((b) => vrIsTextBox(b) && b.offsetParent !== null);
                     const i = boxes.indexOf(el);
-                    if (boxes.length > 1) boxes[(i + 1) % boxes.length].focus();
+                    if (boxes.length > 1) { const nb = boxes[(i + 1) % boxes.length]; vrSysKbMark(nb); vrKbPinned = nb; nb.focus({ preventScroll: true }); }
                 }
                 vrSnapDirty = true;
                 return;
@@ -71691,9 +71806,14 @@ const texBackpack = createBackpackIconTexture();
         }
         // each menu frame: show / place / hide the keyboard for the focused box
         function vrKbFrame() {
-            const a = document.activeElement;
-            const want = vrMenuOn && vrIsTextBox(a) && a.offsetParent !== null;
+            // v3.90: the box clicked with the laser, or else the focused one
+            // (chat focuses its box itself); the page focus is not needed
+            if (vrKbPinned && !(document.contains(vrKbPinned) && vrKbPinned.offsetParent !== null)) vrKbPinned = null;
+            let a = vrKbPinned;
+            if (!a) { const f = document.activeElement; if (vrIsTextBox(f) && f.offsetParent !== null) a = f; }
+            const want = vrMenuOn && !!a;
             if (!want) { vrKbMesh.visible = false; vrKbTarget = null; vrKbHot = -1; return; }
+            vrSysKbMark(a);
             if (vrKbTarget !== a) { vrKbTarget = a; vrKbShift = false; vrKbSym = false; vrKbNumFor = null; vrKbLayout(); }
             if (vrKbDown >= 0 && performance.now() - vrKbDownT > 130) vrKbDown = -1;
             vrKbDraw();
