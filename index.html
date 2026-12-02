@@ -3339,7 +3339,7 @@
                 </div></div>
             </div>
             <div id="ts-msg"></div>
-            <div id="ts-ver">Cryptograd v3.90</div>
+            <div id="ts-ver">Cryptograd v3.91</div>
             <script>
                 // v3.72: the version label followed the file name ("Cryptograd v3.72(...).html").
                 // v3.89 (Jonah: "it still says the wrong version number"): on GitHub the file is
@@ -3374,6 +3374,11 @@
                 // since then (up to WN_MAX); opening an older file never lowers it.
                 // A first-ever open (no key yet) shows just the current version.
                 var CRYPTOGRAD_UPDATES = [
+                    { v: '3.91', title: 'JEI gets its own VR panel, typing uses the Quest keyboard', notes: [
+                        'In VR, JEI is now its own panel to the right of the menu, angled towards you. It starts shut: point at the JEI tab on the menu\'s right edge and pull the trigger (or pull the LEFT trigger) to open or shut it.',
+                        'With JEI out of the way, the inventory, crafting and chest screens are bigger and no longer squashed or pushed to one side.',
+                        'The game\'s own VR keyboard is gone. Clicking a text box (or opening chat or a sign) now takes you out of VR to the normal browser window so the Quest keyboard works. Close the screen or press Back to Game to go back into VR.'
+                    ] },
                     { v: '3.90', title: 'VR menus fit, VR typing fixed, quieter chickens', notes: [
                         'In VR, big screens (inventory with crafting, JEI, chests) shrink to fit instead of being cut off, and the floating menu is a bit smaller so you can see all of it without turning your head.',
                         'Push the LEFT stick up or down while a menu is open in VR to make the menu bigger or smaller. It remembers your size.',
@@ -31106,7 +31111,9 @@ const texBackpack = createBackpackIconTexture();
             if (!jeiPanelEl) return;
             const host = jeiHostOpen() && !isDead;
             if (!host && usesModalEl && !usesModalEl.classList.contains('hidden')) closeUses();
-            const want = host && window.innerWidth >= 900;
+            // v3.91: in VR the JEI list is its own panel, shown only when you
+            // open it (the JEI tab beside the menu, or the left trigger)
+            const want = host && window.innerWidth >= 900 && !(vrSession && vrMenuOn && !vrJeiOpen);
             if (want !== jeiPanelShown) {
                 jeiPanelShown = want;
                 jeiPanelEl.classList.toggle('hidden', !want);
@@ -70982,7 +70989,9 @@ const texBackpack = createBackpackIconTexture();
             vrVig.visible = false; vrVigK = 0;
             vrHands.left.visible = vrHands.right.visible = false;
             vrTakeHandTool(false); // v3.87: back on the first-person arm
+            const typeEl = vrTypeTarget; // v3.91: left VR to type in this box
             vrMenuClose(); // v3.88
+            if (typeEl && document.contains(typeEl)) setTimeout(() => { try { typeEl.focus(); } catch (e) { /* not focusable */ } }, 60);
             vrReleaseInputs();
             // took the headset off / left VR from the Quest menu: pause
             if (wasLocked) { pauseMenuRequested = true; controls.unlock(); }
@@ -71045,7 +71054,16 @@ const texBackpack = createBackpackIconTexture();
         // v3.89: typing happens on the VR keyboard now; only the TV's screen
         // (a web page in a frame, which can't be drawn on the panel) still
         // leaves VR for the flat page
-        function vrNeedsKeyboard() { return isTvOpen; }
+        // v3.91 (Jonah: "can we just get rid of the in game keyboard and rely
+        // on the quest's entirely?"): the Quest's keyboard can't come up
+        // inside a VR session, so typing goes back to v3.88's way - chat,
+        // the sign editor, or clicking any text box with the laser leaves
+        // VR for the flat page, where the Quest keyboard works (the box
+        // you clicked gets the focus; tap it if the keyboard isn't up).
+        // Closing the screen / Back to Game goes back into VR.
+        var vrJeiOpen = false; // v3.91: the JEI list's panel (toggled in VR)
+        let vrTypeTarget = null; // the text box clicked with the laser
+        function vrNeedsKeyboard() { return isTvOpen || isChatOpen || isSignEditOpen || !!vrTypeTarget; }
         const vrPanelCanvas = document.createElement('canvas');
         vrPanelCanvas.width = vrPanelCanvas.height = 4;
         const vrPanelCtx = vrPanelCanvas.getContext('2d');
@@ -71074,6 +71092,59 @@ const texBackpack = createBackpackIconTexture();
         vrDot.frustumCulled = false;
         vrDot.visible = false;
         vrRig.add(vrDot);
+        // v3.91 (Jonah: "the menu looks even more compressed and weird ...
+        // maybe the jei is a separate togglable tab?"): in VR the JEI item
+        // list has its own panel to the right of the menu, angled towards
+        // you, and is shut until you open it - with the JEI tab on the
+        // menu's right edge, or the left trigger. The menu panel then only
+        // holds the screen itself, so it can be bigger.
+        const vrJeiCanvas = document.createElement('canvas');
+        vrJeiCanvas.width = vrJeiCanvas.height = 4;
+        const vrJeiCtx = vrJeiCanvas.getContext('2d');
+        const vrJeiTex = new THREE.CanvasTexture(vrJeiCanvas);
+        vrJeiTex.minFilter = THREE.LinearMipmapLinearFilter;
+        try { vrJeiTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); } catch (e) { /* no anisotropic filtering */ }
+        const vrJeiPanel = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
+            new THREE.MeshBasicMaterial({ map: vrJeiTex, transparent: true, depthTest: false, depthWrite: false, fog: false }));
+        vrJeiPanel.renderOrder = 9995;
+        vrJeiPanel.frustumCulled = false;
+        vrJeiPanel.visible = false;
+        vrRig.add(vrJeiPanel);
+        const VR_TAB_W = 256, VR_TAB_H = 112;
+        const vrJeiTabCanvas = document.createElement('canvas');
+        vrJeiTabCanvas.width = VR_TAB_W; vrJeiTabCanvas.height = VR_TAB_H;
+        const vrJeiTabTex = new THREE.CanvasTexture(vrJeiTabCanvas);
+        vrJeiTabTex.minFilter = THREE.LinearFilter; vrJeiTabTex.generateMipmaps = false;
+        const vrJeiTab = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
+            new THREE.MeshBasicMaterial({ map: vrJeiTabTex, transparent: true, depthTest: false, depthWrite: false, fog: false }));
+        vrJeiTab.renderOrder = 9995;
+        vrJeiTab.frustumCulled = false;
+        vrJeiTab.visible = false;
+        vrRig.add(vrJeiTab);
+        let vrJeiCrop = [0, 0, 1, 1], vrJeiReady = false, vrJeiTabSig = '', vrJeiTabHot = false;
+        function vrJeiTabDraw() {
+            const sig = vrJeiOpen + '|' + vrJeiTabHot;
+            if (sig === vrJeiTabSig) return;
+            vrJeiTabSig = sig;
+            const g = vrJeiTabCanvas.getContext('2d');
+            g.clearRect(0, 0, VR_TAB_W, VR_TAB_H);
+            g.fillStyle = vrJeiTabHot ? '#115e59' : (vrJeiOpen ? '#134e4a' : 'rgba(17,24,39,0.95)');
+            g.fillRect(0, 0, VR_TAB_W, VR_TAB_H);
+            g.lineWidth = 6; g.strokeStyle = vrJeiTabHot ? '#f9fafb' : '#2dd4bf';
+            g.strokeRect(3, 3, VR_TAB_W - 6, VR_TAB_H - 6);
+            g.fillStyle = '#f0fdfa';
+            g.font = 'bold 46px sans-serif';
+            g.textAlign = 'center'; g.textBaseline = 'middle';
+            g.fillText(vrJeiOpen ? 'JEI ◀' : 'JEI ▶', VR_TAB_W / 2, VR_TAB_H / 2 + 2);
+            vrJeiTabTex.needsUpdate = true;
+        }
+        // JEI can show for this screen (an inventory-style screen is up)
+        function vrJeiAvailable() { return jeiHostOpen() && !isDead && window.innerWidth >= 900; }
+        function vrJeiToggle() {
+            vrJeiOpen = !vrJeiOpen;
+            vrSnapDirty = true; vrSnapNextT = 0;
+            vrCropKey = ''; vrCropBox = null; // the screen gets narrower / wider: measure it afresh
+        }
 
         let vrPanelYaw = 0, vrPanelPlaced = false, vrPanelFollow = false, vrPanelReady = false;
         let vrSnapBusy = false, vrSnapDirty = true, vrSnapNextT = 0, vrSnapLastT = 0, vrSnapObserver = null, vrSnapW = 0, vrSnapH = 0;
@@ -71101,8 +71172,6 @@ const texBackpack = createBackpackIconTexture();
             document.head.appendChild(st);
         })();
         function vrFitScreens(roots, W, H) {
-            const jei = document.getElementById('jei-panel');
-            const jw = (jei && getComputedStyle(jei).display !== 'none') ? jei.offsetWidth : 0;
             const seen = new Set();
             for (const root of roots) {
                 if (!/-modal$/.test(root.id || '')) continue;
@@ -71113,16 +71182,19 @@ const texBackpack = createBackpackIconTexture();
                     if (!c.hasAttribute('data-vrfit') && !vrFitScroll.has(c)) c.setAttribute('data-vrfit', '');
                     const w = c.offsetWidth, h = c.offsetHeight;
                     if (!(w > 0 && h > 0)) continue;
-                    const availW = W - jw - 16, availH = H - 16;
-                    let s = Math.min(1, availW / w, availH / h);
-                    if (s < 0.45 && !vrFitScroll.has(c)) { // far too tall: keep its own scrolling instead
+                    // v3.91: height only. v3.90 also squeezed the width for the
+                    // JEI strip and shifted the box left, but the screens already
+                    // make room for JEI (body.jei-on padding), so it was squeezed
+                    // twice and looked cramped and lopsided
+                    const availH = H - 16;
+                    let s = Math.min(1, availH / h);
+                    if (s < 0.6 && !vrFitScroll.has(c)) { // far too tall: keep its own scrolling instead
                         vrFitScroll.add(c);
                         c.removeAttribute('data-vrfit');
-                        s = Math.min(1, availW / c.offsetWidth, availH / c.offsetHeight);
+                        s = Math.min(1, availH / c.offsetHeight);
                     }
                     s = Math.floor(s * 100) / 100;
-                    const shift = jw ? -Math.round(jw / 2) : 0;
-                    const t = (shift ? 'translateX(' + shift + 'px) ' : '') + (s < 1 ? 'scale(' + s + ')' : '');
+                    const t = s < 1 ? 'scale(' + s + ')' : '';
                     if (c.style.transform !== t) { c.style.transform = t; c.style.transformOrigin = 'center center'; }
                 }
             }
@@ -71145,7 +71217,7 @@ const texBackpack = createBackpackIconTexture();
             vrPanelReady = false;
             if (!vrSnapObserver) vrSnapObserver = new MutationObserver(() => { vrSnapDirty = true; });
             try { vrSnapObserver.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true }); } catch (e) { /* redraws once a second instead */ }
-            vrSysKbBlock(true); // v3.90
+            vrTypeTarget = null;
         }
         function vrMenuClose() {
             if (!vrMenuOn) return;
@@ -71161,7 +71233,9 @@ const texBackpack = createBackpackIconTexture();
             vrKbFrame(); // v3.89: hides the keyboard
             vrCropKey = ''; vrCropBox = null;
             vrUnfitAll(); // v3.90: screens back to their normal size
-            vrSysKbBlock(false); // v3.90: the headset's own keyboard is allowed again
+            vrSysKbBlock(false); // v3.90 (v3.91: no longer turned on)
+            vrJeiPanel.visible = false; vrJeiTab.visible = false; // v3.91 (vrJeiOpen is kept for the next screen)
+            vrTypeTarget = null;
         }
 
         // ---- the page -> SVG -> canvas -> texture ----
@@ -71319,13 +71393,18 @@ const texBackpack = createBackpackIconTexture();
             const W = Math.round(window.innerWidth), H = Math.round(window.innerHeight);
             if (W < 200 || H < 150) return;
             const t0 = performance.now();
-            let svg, crop;
+            let svg, crop, jcrop = null;
             try {
                 const roots = vrSnapRoots();
                 vrFitScreens(roots, W, H); // v3.90: big screens shrink to fit the window
+                // v3.91: the JEI list goes on its own panel, not in the main crop
+                const mainRoots = roots.filter((e) => e.id !== 'jei-panel');
+                const jeiEl = roots.find((e) => e.id === 'jei-panel');
+                if (jeiEl) { const r = jeiEl.getBoundingClientRect(); jcrop = [Math.max(0, Math.floor(r.left)), Math.max(0, Math.floor(r.top)), Math.min(W, Math.ceil(r.right)) - Math.max(0, Math.floor(r.left)), Math.min(H, Math.ceil(r.bottom)) - Math.max(0, Math.floor(r.top))]; }
+                if (jcrop && (jcrop[2] < 10 || jcrop[3] < 10)) jcrop = null;
                 // the content box; it only grows while the same screens stay up
-                const key = W + 'x' + H + '|' + roots.map((e) => e.id || e.tagName).join(',') + '|' + (document.activeElement ? document.activeElement.id : '');
-                let box = vrContentBox(roots, W, H);
+                const key = W + 'x' + H + '|' + mainRoots.map((e) => e.id || e.tagName).join(',') + '|' + (document.activeElement ? document.activeElement.id : '') + '|' + jeiPanelShown;
+                let box = vrContentBox(mainRoots, W, H);
                 if (key === vrCropKey && vrCropBox) {
                     const a = vrCropBox, x0 = Math.min(a[0], box[0]), y0 = Math.min(a[1], box[1]);
                     box = [x0, y0, Math.max(a[0] + a[2], box[0] + box[2]) - x0, Math.max(a[1] + a[3], box[1] + box[3]) - y0];
@@ -71380,6 +71459,24 @@ const texBackpack = createBackpackIconTexture();
                     vrSnapW = W; vrSnapH = H;
                     vrSnapCrop = crop;
                     vrPanelReady = true;
+                    // v3.91: the JEI list's own panel, from the same picture
+                    if (jcrop) {
+                        const SJ = Math.max(1, Math.min(2, 2048 / Math.max(jcrop[2], jcrop[3])));
+                        const jw2 = Math.round(jcrop[2] * SJ), jh2 = Math.round(jcrop[3] * SJ);
+                        if (vrJeiCanvas.width !== jw2 || vrJeiCanvas.height !== jh2) { vrJeiCanvas.width = jw2; vrJeiCanvas.height = jh2; vrJeiTex.dispose(); }
+                        vrJeiCtx.clearRect(0, 0, jw2, jh2);
+                        vrJeiCtx.fillStyle = 'rgba(12,14,18,0.92)';
+                        vrJeiCtx.fillRect(0, 0, jw2, jh2);
+                        vrJeiCtx.setTransform(SJ, 0, 0, SJ, -jcrop[0] * SJ, -jcrop[1] * SJ);
+                        vrJeiCtx.drawImage(img, 0, 0, W, H);
+                        vrJeiCtx.setTransform(1, 0, 0, 1, 0, 0);
+                        vrJeiCtx.strokeStyle = 'rgba(45,212,191,0.6)';
+                        vrJeiCtx.lineWidth = 4;
+                        vrJeiCtx.strokeRect(2, 2, jw2 - 4, jh2 - 4);
+                        vrJeiTex.needsUpdate = true;
+                        vrJeiCrop = jcrop;
+                        vrJeiReady = true;
+                    } else vrJeiReady = false;
                 } catch (e) { console.warn('VR menu draw failed:', e); }
                 finish();
             };
@@ -71413,13 +71510,59 @@ const texBackpack = createBackpackIconTexture();
             // the left stick (up / down) makes it bigger or smaller
             const z = vrPanelZoom;
             let pw = Math.max(1, vrSnapCrop[2]) / VR_PANEL_PPM * z, ph = Math.max(1, vrSnapCrop[3]) / VR_PANEL_PPM * z;
-            const fit = Math.min(1, 1.3 * z / pw, 0.82 * z / ph);
+            // v3.91: JEI is on its own panel now, so the screen may be
+            // bigger again (1.5 x 0.95 m; v3.90 had 1.3 x 0.82)
+            const fit = Math.min(1, 1.5 * z / pw, 0.95 * z / ph);
             pw *= fit; ph *= fit;
             vrPanel.scale.set(pw, ph, 1);
             vrPanel.position.set(vrHeadPos.x - Math.sin(vrPanelYaw) * VR_PANEL_DIST, vrHeadPos.y - 0.08, vrHeadPos.z - Math.cos(vrPanelYaw) * VR_PANEL_DIST);
             vrPanel.rotation.set(0, vrPanelYaw, 0, 'YXZ');
             vrPanel.updateMatrix();
             vrPanel.visible = vrPanelReady;
+            // v3.91: the JEI tab on the menu's right edge, and the JEI panel
+            // beside it, turned 30 degrees towards you
+            const rx = Math.cos(vrPanelYaw), rz = -Math.sin(vrPanelYaw); // the panel's right
+            const jeiOk = vrPanelReady && vrJeiAvailable();
+            if (jeiOk) {
+                vrJeiTabDraw();
+                const tw = 0.15 * z, th = tw * VR_TAB_H / VR_TAB_W;
+                vrJeiTab.scale.set(tw, th, 1);
+                vrJeiTab.position.copy(vrPanel.position);
+                vrJeiTab.position.x += rx * (pw / 2 + tw / 2 + 0.01);
+                vrJeiTab.position.z += rz * (pw / 2 + tw / 2 + 0.01);
+                vrJeiTab.position.y += ph / 2 - th / 2;
+                vrJeiTab.rotation.set(0, vrPanelYaw, 0, 'YXZ');
+                vrJeiTab.updateMatrix();
+            }
+            vrJeiTab.visible = jeiOk;
+            const showJei = jeiOk && vrJeiOpen && vrJeiReady && jeiPanelShown;
+            if (showJei) {
+                let jw = Math.max(1, vrJeiCrop[2]) / VR_PANEL_PPM * z, jh = Math.max(1, vrJeiCrop[3]) / VR_PANEL_PPM * z;
+                const jf = Math.min(1, Math.max(ph, 0.6 * z) / jh);
+                jw *= jf; jh *= jf;
+                vrJeiPanel.scale.set(jw, jh, 1);
+                const turn = 0.52, gap = 0.04 + 0.15 * z + 0.02; // past the tab
+                // its left edge sits just right of the tab; it swings in about that edge
+                const ex = vrPanel.position.x + rx * (pw / 2 + gap), ez = vrPanel.position.z + rz * (pw / 2 + gap);
+                const jyaw = vrPanelYaw - turn; // minus: its far edge comes towards you
+                const jrx = Math.cos(jyaw), jrz = -Math.sin(jyaw);
+                vrJeiPanel.position.set(ex + jrx * jw / 2, vrPanel.position.y, ez + jrz * jw / 2);
+                vrJeiPanel.rotation.set(0, jyaw, 0, 'YXZ');
+                vrJeiPanel.updateMatrix();
+            }
+            vrJeiPanel.visible = showJei;
+        }
+        // where a ray meets a flat panel: [t, x, y] in the panel's own
+        // -0.5..0.5 square, or null (v3.91, shared by all the VR panels)
+        function vrRayPanel(mesh) {
+            vrInvPanel.copy(mesh.matrix).invert();
+            vrLo.copy(vrRayO).applyMatrix4(vrInvPanel);
+            vrLd.copy(vrRayO).add(vrRayD).applyMatrix4(vrInvPanel).sub(vrLo);
+            if (!(vrLd.z < -1e-6 && vrLo.z > 0)) return null;
+            const t = -vrLo.z / vrLd.z;
+            const x = vrLo.x + vrLd.x * t, y = vrLo.y + vrLd.y * t;
+            if (x < -0.5 || x > 0.5 || y < -0.5 || y > 0.5) return null;
+            return [t, x, y];
         }
         // Which page pixel the given hand points at (sets vrPtrOn / vrPtrX / vrPtrY,
         // and places the laser and the dot)
@@ -71428,29 +71571,36 @@ const texBackpack = createBackpackIconTexture();
             if (!hand || !vrRayOk[hand] || !vrPanel.visible) { vrLaser.visible = false; vrDot.visible = false; return; }
             vrRayO.copy(vrRayPos[hand]);
             vrRayD.set(0, 0, -1).applyQuaternion(vrRayQuat[hand]);
-            vrInvPanel.copy(vrPanel.matrix).invert();
-            vrLo.copy(vrRayO).applyMatrix4(vrInvPanel);
-            vrLd.copy(vrRayO).add(vrRayD).applyMatrix4(vrInvPanel).sub(vrLo);
             let len = 3;
-            if (vrLd.z < -1e-6 && vrLo.z > 0) {
-                const t = -vrLo.z / vrLd.z;
-                const x = vrLo.x + vrLd.x * t, y = vrLo.y + vrLd.y * t;
-                if (x >= -0.5 && x <= 0.5 && y >= -0.5 && y <= 0.5) {
+            // v3.91: the menu, the JEI panel and the JEI tab - the nearest hit wins
+            vrJeiTabHot = false;
+            let best = null, bestMesh = null, bestCrop = null;
+            const tryPanel = (mesh, crop) => {
+                if (!mesh.visible) return;
+                const h = vrRayPanel(mesh);
+                if (h && (!best || h[0] < best[0])) { best = h; bestMesh = mesh; bestCrop = crop; }
+            };
+            tryPanel(vrPanel, vrSnapCrop);
+            tryPanel(vrJeiPanel, vrJeiCrop);
+            tryPanel(vrJeiTab, null);
+            if (best) {
+                const t = best[0], x = best[1], y = best[2];
+                if (bestCrop) {
                     vrPtrOn = true;
-                    vrPtrX = vrSnapCrop[0] + (x + 0.5) * vrSnapCrop[2]; // v3.89: within the shown crop
-                    vrPtrY = vrSnapCrop[1] + (0.5 - y) * vrSnapCrop[3];
-                    len = t; // the ray direction is 1 m long, so t is in metres
-                    vrHit.copy(vrRayO).addScaledVector(vrRayD, t);
-                    vrDot.position.copy(vrHit);
-                    vrDot.quaternion.copy(vrPanel.quaternion);
-                    vrDot.translateZ(0.003);
-                }
+                    vrPtrX = bestCrop[0] + (x + 0.5) * bestCrop[2]; // v3.89: within the shown crop
+                    vrPtrY = bestCrop[1] + (0.5 - y) * bestCrop[3];
+                } else vrJeiTabHot = true; // the JEI tab (not part of the page)
+                len = t; // the ray direction is 1 m long, so t is in metres
+                vrHit.copy(vrRayO).addScaledVector(vrRayD, t);
+                vrDot.position.copy(vrHit);
+                vrDot.quaternion.copy(bestMesh.quaternion);
+                vrDot.translateZ(0.003);
             }
+            vrDot.visible = vrPtrOn || vrJeiTabHot;
             vrLaser.position.copy(vrRayO);
             vrLaser.quaternion.copy(vrRayQuat[hand]);
             vrLaser.scale.set(1, 1, len);
             vrLaser.visible = true;
-            vrDot.visible = vrPtrOn;
         }
 
         // ---- page events ----
@@ -71500,8 +71650,8 @@ const texBackpack = createBackpackIconTexture();
                     } else {
                         // v3.89: a made-up click does not move the focus, so a
                         // text box is focused by hand (the VR keyboard then types in it)
-                        if (vrIsTextBox(el)) { vrSysKbMark(el); vrKbPinned = el; try { el.focus({ preventScroll: true }); } catch (e) { /* not focusable */ } } // v3.90: no headset keyboard; ours stays on this box
-                        else if (!el.closest || !el.closest('label')) vrKbPinned = null;
+                        // v3.91: a text box -> leave VR and type with the Quest keyboard
+                        if (vrIsTextBox(el)) { vrTypeTarget = el; try { el.focus({ preventScroll: true }); } catch (e) { /* not focusable */ } }
                         vrMouse(el, 'click', 0, shift);
                     }
                 } else if (button === 2) vrMouse(el, 'contextmenu', 2, shift);
@@ -71543,6 +71693,9 @@ const texBackpack = createBackpackIconTexture();
                 }
                 vrMenuAim.lx = vrPtrX; vrMenuAim.ly = vrPtrY;
             } else vrSendHover(null);
+            // v3.91: the JEI tab (trigger), or the left trigger anywhere, opens / shuts JEI
+            if (vrJeiTabHot && down(hand, 0)) { vrJeiToggle(); vrBuzz(hands[hand], 0.3, 15); }
+            if (hand !== 'left' && down('left', 0) && vrJeiAvailable()) { vrJeiToggle(); if (hands.left) vrBuzz(hands.left, 0.3, 15); }
             if (down(hand, 0)) { vrPtrPress(0, shift); vrBuzz(hands[hand], 0.25, 15); }
             if (up(hand, 0)) vrPtrRelease(shift);
             if (down(hand, 1)) { vrPtrPress(2, shift); vrBuzz(hands[hand], 0.25, 15); }
@@ -71619,6 +71772,7 @@ const texBackpack = createBackpackIconTexture();
         // focus: the box you clicked with the laser stays its target
         // (vrKbPinned) even if the browser never really focuses it.
         let vrKbPinned = null, vrSysKbOn = false;
+        const VR_KB_RETIRED = true; // v3.91
         const vrSysKbOrig = new Map();
         function vrSysKbMark(el) {
             if (!vrSysKbOn || !el || vrSysKbOrig.has(el)) return;
@@ -71806,6 +71960,9 @@ const texBackpack = createBackpackIconTexture();
         }
         // each menu frame: show / place / hide the keyboard for the focused box
         function vrKbFrame() {
+            // v3.91: the game's VR keyboard is retired (Jonah asked for the
+            // Quest's own instead - see vrNeedsKeyboard); it never shows
+            if (VR_KB_RETIRED) { vrKbMesh.visible = false; vrKbTarget = null; vrKbHot = -1; return; }
             // v3.90: the box clicked with the laser, or else the focused one
             // (chat focuses its box itself); the page focus is not needed
             if (vrKbPinned && !(document.contains(vrKbPinned) && vrKbPinned.offsetParent !== null)) vrKbPinned = null;
