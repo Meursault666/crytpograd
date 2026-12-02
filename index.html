@@ -3339,7 +3339,7 @@
                 </div></div>
             </div>
             <div id="ts-msg"></div>
-            <div id="ts-ver">Cryptograd v4.00</div>
+            <div id="ts-ver">Cryptograd v4.01</div>
             <script>
                 // v3.72: the version label followed the file name ("Cryptograd v3.72(...).html").
                 // v3.89 (Jonah: "it still says the wrong version number"): on GitHub the file is
@@ -3374,6 +3374,9 @@
                 // since then (up to WN_MAX); opening an older file never lowers it.
                 // A first-ever open (no key yet) shows just the current version.
                 var CRYPTOGRAD_UPDATES = [
+                    { v: '4.01', title: 'Shotgun pose in VR', notes: [
+                        'In VR the shotgun sits a little higher in your hands and tilts a little further forward.'
+                    ] },
                     { v: '4.00', title: 'You are Karl Marx in VR, tanks drive straight', notes: [
                         'In VR you have a body again: look down and you see Karl Marx\'s coat, waistcoat and shoes, and in a portal you can see all of yourself, beard and all. Your body turns with your head and walks when you walk.',
                         'Fixed: in VR, pushing the stick forward in a tank could spin you round in circles. The tank now drives where its stick says.',
@@ -70517,7 +70520,7 @@ const texBackpack = createBackpackIconTexture();
         const VR_POINT_ITEMS = {
             [BLOCK_TYPES.REVOLVER]: { len: 0.34, tilt: 0.5, raise: 0.035 }, // v3.95 (Jonah: "tilted forward a tad, and raised up slightly in the hand"): 0.35 -> 0.5 rad, and 3.5 cm up the gun's own up // v3.94 (Jonah: "the pistol should be tilted forward more"): muzzle 20 degrees below the pointer - the aim follows the barrel
             [BLOCK_TYPES.KALASHNIKOV]: { len: 0.88 },
-            [BLOCK_TYPES.SHOTGUN]: { len: 1.0, tilt: 0.6, raise: 0.04 }, // v4.00 (Jonah: "raised slightly in the hand and tilted forward more"): 0.35 -> 0.6 rad, + 4 cm up // v3.97 (Jonah: "tilted forward about 20 more degrees"); the aim follows the barrel
+            [BLOCK_TYPES.SHOTGUN]: { len: 1.0, tilt: 0.72, raise: 0.065 }, // v4.01 (Jonah: "raised slightly and tilted forward slightly"): 0.6 -> 0.72 rad, 4 -> 6.5 cm // v4.00 (Jonah: "raised slightly in the hand and tilted forward more"): 0.35 -> 0.6 rad, + 4 cm up // v3.97 (Jonah: "tilted forward about 20 more degrees"); the aim follows the barrel
             [BLOCK_TYPES.PORTAL_GUN]: { len: 0.55 },
             [BLOCK_TYPES.GRAVITY_GUN]: { len: 0.6 },
             [BLOCK_TYPES.GRAPPLING_HOOK]: { len: 0.42, grip: [0, 0, 0.10] }
