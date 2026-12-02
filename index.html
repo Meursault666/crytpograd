@@ -3339,16 +3339,20 @@
                 </div></div>
             </div>
             <div id="ts-msg"></div>
-            <div id="ts-ver">Cryptograd v3.72</div>
+            <div id="ts-ver">Cryptograd v3.89</div>
             <script>
-                // v3.72: the version label follows the file name ("Cryptograd v3.72(...).html"),
-                // so it no longer goes stale when a new version file is made. The text above is the fallback.
-                (function () {
+                // v3.72: the version label followed the file name ("Cryptograd v3.72(...).html").
+                // v3.89 (Jonah: "it still says the wrong version number"): on GitHub the file is
+                // index.html, so there is no number in the name and the old v3.72 fallback showed.
+                // Now the newest What's New entry (CRYPTOGRAD_UPDATES, just below - every version
+                // adds one) gives the number; the file name is only a backup.
+                document.addEventListener('DOMContentLoaded', function () {
                     try {
-                        var m = decodeURIComponent(location.pathname).match(/v(\d+\.\d+)/i);
-                        if (m) document.getElementById('ts-ver').textContent = 'Cryptograd v' + m[1];
+                        var v = (typeof CRYPTOGRAD_UPDATES !== 'undefined' && CRYPTOGRAD_UPDATES[0] && CRYPTOGRAD_UPDATES[0].v) || '';
+                        if (!v) { var m = decodeURIComponent(location.pathname).match(/v(\d+\.\d+)/i); if (m) v = m[1]; }
+                        if (v) document.getElementById('ts-ver').textContent = 'Cryptograd v' + v;
                     } catch (e) {}
-                })();
+                });
             </script>
             <div id="ts-where"></div>
             <!-- v3.85: "What's New" popup. Pops up once the first time each new version is
@@ -3370,6 +3374,13 @@
                 // since then (up to WN_MAX); opening an older file never lowers it.
                 // A first-ever open (no key yet) shows just the current version.
                 var CRYPTOGRAD_UPDATES = [
+                    { v: '3.89', title: 'Real hands, readable VR menus, and a VR keyboard', notes: [
+                        'In VR you now have proper hands (in your coat sleeves) instead of two black sticks. Your fingers curl when you pull the trigger and grip, and your thumb rests on the buttons.',
+                        'VR menus are fixed: they were zoomed in and cut off at the top and bottom. Now the floating screen shows just the menu, bigger, closer and sharper, with a solid background so the text is easy to read.',
+                        'Typing works inside VR: when a text box is selected (chat, signs, waypoint names, searches), a keyboard floats below the menu. Point and pull the trigger to press keys. Chat, signs and waypoints no longer kick you out of VR.',
+                        'Y closes the sign editor in VR.',
+                        'The title screen shows the right version number again (it showed v3.72 when played from GitHub).'
+                    ] },
                     { v: '3.88', title: 'Menus inside VR', notes: [
                         'In VR, menus now open on a big screen floating in front of you instead of kicking you out of VR: inventory, chests, crafting, JEI, furnaces, the pause menu, Options and the death screen.',
                         'Point with your right controller (a blue laser) and pull the trigger to click. The grip is a right-click. Hold B while clicking to Quick Move (Shift-click).',
@@ -70322,20 +70333,92 @@ const texBackpack = createBackpackIconTexture();
         // The right hand holds the game's own held-item model
         // (handToolGroup, moved over from the first-person arm while in VR).
         const vrHands = {}, vrRayPos = {}, vrRayQuat = {}, vrRayOk = { left: false, right: false };
+        // v3.89 (Jonah: "my hands aren't really hands, they're two little
+        // black sticks"): blocky hands in the player's own colours (the
+        // first-person arm's skin, white cuff and coat sleeve, so a morph
+        // recolours them too). Built in WebXR grip space: the controller
+        // handle runs along z (-z = the thumb / top end), +y goes back to
+        // the wrist, the knuckles are at -y and the back of the hand faces
+        // +x on the right hand, -x on the left. Each finger is two hinged
+        // bones that curl with the trigger (index) and grip (the other
+        // three); the thumb rests on the buttons when it touches them.
+        const vrFingers = { left: [], right: [] }, vrThumbs = {};
+        const vrCurl = { left: { i: 0.6, g: 0.85, t: 1 }, right: { i: 0.6, g: 0.85, t: 1 } };
         {
-            const handMat = new THREE.MeshLambertMaterial({ color: 0x2b2b31 });
-            const handGeo = new THREE.BoxGeometry(0.035, 0.03, 0.11);
+            const skin = armHand.material, cuffMat = armCuff.material, sleeveMat = armMat;
+            const box = (parent, mat, w, h, d, x, y, z) => {
+                const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+                m.position.set(x, y, z);
+                parent.add(m);
+                return m;
+            };
             for (const h of ['left', 'right']) {
+                const s = h === 'right' ? 1 : -1; // +x = the back of the hand on the right
                 const g = new THREE.Group();
-                const m = new THREE.Mesh(handGeo, handMat);
-                m.position.z = 0.02;
-                g.add(m);
+                box(g, skin, 0.028, 0.08, 0.084, s * 0.027, -0.002, 0);      // back of the hand
+                box(g, skin, 0.05, 0.038, 0.07, s * 0.006, 0.02, 0.004);     // heel of the palm
+                // the forearm leaves the fist between +y and +z (a held
+                // controller's handle is not square to the arm)
+                const arm = new THREE.Group();
+                arm.position.set(0, 0.03, 0.004);
+                arm.rotation.x = 0.6;
+                box(arm, skin, 0.046, 0.04, 0.058, s * 0.016, 0.022, 0);      // wrist
+                box(arm, cuffMat, 0.058, 0.022, 0.07, s * 0.016, 0.05, 0);    // white cuff
+                box(arm, sleeveMat, 0.064, 0.1, 0.076, s * 0.016, 0.109, 0);  // coat sleeve
+                g.add(arm);
+                // four fingers, index (front) to little finger (back)
+                const fz = [-0.03, -0.0095, 0.011, 0.0305], fl = [1, 1.06, 1, 0.82];
+                for (let k = 0; k < 4; k++) {
+                    const base = new THREE.Group();
+                    base.position.set(s * 0.028, -0.04, fz[k]);
+                    const L1 = 0.04 * fl[k], L2 = 0.034 * fl[k];
+                    box(base, skin, 0.019, L1 + 0.006, 0.018, 0, -L1 / 2, 0);
+                    const tip = new THREE.Group();
+                    tip.position.set(0, -L1, 0);
+                    box(tip, skin, 0.017, L2, 0.016, 0, -L2 / 2, 0);
+                    base.add(tip);
+                    g.add(base);
+                    vrFingers[h].push({ base, tip });
+                }
+                // thumb: from the palm side up to the top of the handle
+                const th = new THREE.Group();
+                th.position.set(s * -0.004, -0.006, -0.036);
+                box(th, skin, 0.021, 0.021, 0.036, 0, 0, -0.016);
+                const thTip = new THREE.Group();
+                thTip.position.set(0, 0, -0.034);
+                box(thTip, skin, 0.019, 0.019, 0.03, 0, 0, -0.013);
+                th.add(thTip);
+                g.add(th);
+                vrThumbs[h] = { base: th, tip: thTip, s };
                 g.visible = false;
                 vrRig.add(g);
                 vrHands[h] = g;
                 vrRayPos[h] = new THREE.Vector3();
                 vrRayQuat[h] = new THREE.Quaternion();
             }
+        }
+        // finger pose from the controller's buttons (0 trigger, 1 grip,
+        // 3 stick, 4 A/X, 5 B/Y; "touched" is the capacitive sensor)
+        function vrPoseHand(h, src) {
+            const b = (src && src.gamepad && src.gamepad.buttons) || [];
+            const val = (i) => (b[i] ? (b[i].value || (b[i].pressed ? 1 : 0)) : 0);
+            const touched = (i) => !!(b[i] && (b[i].touched || b[i].pressed));
+            const c = vrCurl[h];
+            let ti = Math.max(val(0), touched(0) ? 0.45 : 0.12);
+            let tg = Math.max(val(1), 0.18);
+            // the right hand closes round whatever it holds
+            if (h === 'right' && handToolGroup.parent === vrHold && handToolGroup.visible && handToolShownType) { tg = Math.max(tg, 0.92); ti = Math.max(ti, 0.7); }
+            const tt = (touched(3) || touched(4) || touched(5)) ? 1 : 0;
+            c.i += (ti - c.i) * 0.35; c.g += (tg - c.g) * 0.35; c.t += (tt - c.t) * 0.3;
+            const s = vrThumbs[h].s;
+            vrFingers[h].forEach((f, k) => {
+                const v = k === 0 ? c.i : c.g;
+                f.base.rotation.z = -s * (0.15 + 1.45 * v);
+                f.tip.rotation.z = -s * (0.1 + 1.6 * v);
+            });
+            const t = vrThumbs[h];
+            t.base.rotation.set(-0.15 - 0.35 * c.t, s * (0.25 + 0.4 * c.t), 0);
+            t.tip.rotation.set(-0.2 * c.t, s * 0.25 * c.t, 0);
         }
         // the held item: arm-space "up" (+y) points out of the fist (-z), tipped
         // forward a little like a held tool, at about real size
@@ -70476,6 +70559,7 @@ const texBackpack = createBackpackIconTexture();
                         vrHands[h].position.set(a.x, a.y, a.z);
                         vrHands[h].quaternion.set(b.x, b.y, b.z, b.w);
                         vrHands[h].visible = true;
+                        vrPoseHand(h, src); // v3.89: fingers follow the buttons
                     }
                     const rp = src.targetRaySpace ? vrFrame.getPose(src.targetRaySpace, ref) : null;
                     if (rp) {
@@ -70948,12 +71032,16 @@ const texBackpack = createBackpackIconTexture();
         // VR for the flat page.
         // ==========================================
         var vrMenuOn = false;
-        function vrNeedsKeyboard() { return isChatOpen || isSignEditOpen || isWaypointModalOpen || isTvOpen; }
+        // v3.89: typing happens on the VR keyboard now; only the TV's screen
+        // (a web page in a frame, which can't be drawn on the panel) still
+        // leaves VR for the flat page
+        function vrNeedsKeyboard() { return isTvOpen; }
         const vrPanelCanvas = document.createElement('canvas');
         vrPanelCanvas.width = vrPanelCanvas.height = 4;
         const vrPanelCtx = vrPanelCanvas.getContext('2d');
         const vrPanelTex = new THREE.CanvasTexture(vrPanelCanvas);
         vrPanelTex.minFilter = THREE.LinearMipmapLinearFilter;
+        try { vrPanelTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); } catch (e) { /* no anisotropic filtering */ } // v3.89: crisper text seen at an angle
         const vrPanel = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
             new THREE.MeshBasicMaterial({ map: vrPanelTex, transparent: true, depthTest: false, depthWrite: false, fog: false }));
         vrPanel.renderOrder = 9995;
@@ -70982,7 +71070,7 @@ const texBackpack = createBackpackIconTexture();
         // pointer state, in page pixels
         let vrPtrOn = false, vrPtrX = 0, vrPtrY = 0, vrPtrEl = null, vrPtrDownEl = null, vrPtrDownBtn = -1, vrPtrRange = null, vrWheelT = 0;
         const vrInvPanel = new THREE.Matrix4(), vrRayO = new THREE.Vector3(), vrRayD = new THREE.Vector3(), vrLo = new THREE.Vector3(), vrLd = new THREE.Vector3(), vrHit = new THREE.Vector3();
-        const VR_PANEL_DIST = 1.25;
+        const VR_PANEL_DIST = 1.1, VR_PANEL_PPM = 600; // v3.89: was 1.25 m and the whole window squeezed into 1.6 m
 
         function vrMenuOpen() {
             if (vrMenuOn) return;
@@ -71004,6 +71092,8 @@ const texBackpack = createBackpackIconTexture();
             vrPanel.visible = false;
             vrLaser.visible = false;
             vrDot.visible = false;
+            vrKbFrame(); // v3.89: hides the keyboard
+            vrCropKey = ''; vrCropBox = null;
         }
 
         // ---- the page -> SVG -> canvas -> texture ----
@@ -71082,12 +71172,97 @@ const texBackpack = createBackpackIconTexture();
             c.querySelectorAll('script, .hidden').forEach((n) => n.remove());
             return c;
         }
+        // v3.89: the in-game HUD (hotbar, minimap, crosshair, tints...) is
+        // left off the menu panel - VR draws its own HUD
+        const VR_SNAP_SKIP = new Set(['game-canvas', 'touch-ui', 'tv-layer', 'damage-flash', 'snd-mute', 'effects-hud', 'minimap-container', 'water-overlay', 'fire-overlay', 'crosshair', 'hud-bottom', 'sleep-fade']);
+        function vrSnapRoots() {
+            const roots = [];
+            for (const el of document.body.children) {
+                const tag = el.tagName;
+                if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'LINK' || VR_SNAP_SKIP.has(el.id)) continue;
+                if (el.id === 'chat-container' && !isChatOpen) continue;
+                const cs = getComputedStyle(el);
+                if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+                roots.push(el);
+            }
+            return roots;
+        }
+        // v3.89 (Jonah: "the menus look terrible and are cut off, and the
+        // text is so small"): the panel shows only the part of the page
+        // that has something on it - text, buttons, pictures, framed boxes,
+        // the VR keyboard - so a small menu fills the panel with big text
+        // instead of sitting small in the middle of the whole window.
+        // Content scrolled out of a list's box does not count. While the
+        // same screen stays open the box only grows, so the panel does not
+        // jump about as tooltips come and go.
+        let vrCropKey = '', vrCropBox = null;
+        function vrContentBox(roots, W, H) {
+            let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+            const area = W * H;
+            const VIEW = [0, 0, W, H];
+            const clips = new Map();
+            for (const root of roots) {
+                clips.set(root.parentElement, VIEW);
+                const all = [root, ...root.querySelectorAll('*')];
+                for (const el of all) {
+                    const pc = clips.get(el.parentElement) || VIEW;
+                    let clip = pc;
+                    if ((el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) && el.clientHeight > 0) {
+                        const cs = getComputedStyle(el);
+                        if (cs.overflowY !== 'visible' || cs.overflowX !== 'visible') {
+                            const r = el.getBoundingClientRect();
+                            clip = [Math.max(pc[0], r.left), Math.max(pc[1], r.top), Math.min(pc[2], r.right), Math.min(pc[3], r.bottom)];
+                        }
+                    }
+                    clips.set(el, clip);
+                    const r = el.getBoundingClientRect();
+                    if (r.width < 1 || r.height < 1) continue;
+                    const l = Math.max(clip[0], r.left), t = Math.max(clip[1], r.top), rr = Math.min(clip[2], r.right), b = Math.min(clip[3], r.bottom);
+                    if (rr - l < 1 || b - t < 1) continue;
+                    const tag = el.tagName;
+                    let content = tag === 'BUTTON' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'IMG' || tag === 'CANVAS' || tag === 'svg';
+                    if (!content) for (const n of el.childNodes) { if (n.nodeType === 3 && n.nodeValue.trim()) { content = true; break; } }
+                    if (!content) {
+                        const a = r.width * r.height;
+                        if (a > 600 && a < area * 0.8) {
+                            const cs = getComputedStyle(el);
+                            if (cs.opacity === '0') continue;
+                            const bg = cs.backgroundColor;
+                            content = cs.backgroundImage !== 'none' || (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none') || !(bg === 'transparent' || /,\s*0\)$/.test(bg));
+                        }
+                    }
+                    if (!content) continue;
+                    if (l < x0) x0 = l; if (t < y0) y0 = t; if (rr > x1) x1 = rr; if (b > y1) y1 = b;
+                }
+            }
+            if (!(x1 > x0 && y1 > y0)) return [0, 0, W, H];
+            // a margin, and at least a modest size (keeps the panel shape sane)
+            x0 -= 16; y0 -= 16; x1 += 16; y1 += 16;
+            const minW = Math.min(W, 460), minH = Math.min(H, 300);
+            if (x1 - x0 < minW) { const c = (x0 + x1) / 2; x0 = c - minW / 2; x1 = c + minW / 2; }
+            if (y1 - y0 < minH) { const c = (y0 + y1) / 2; y0 = c - minH / 2; y1 = c + minH / 2; }
+            if (x0 < 0) { x1 -= x0; x0 = 0; } if (x1 > W) { x0 -= x1 - W; x1 = W; }
+            if (y0 < 0) { y1 -= y0; y0 = 0; } if (y1 > H) { y0 -= y1 - H; y1 = H; }
+            x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0));
+            return [x0, y0, Math.min(W, Math.ceil(x1)) - x0, Math.min(H, Math.ceil(y1)) - y0];
+        }
+        let vrSnapCrop = [0, 0, 1, 1]; // the page box the panel shows: x, y, w, h
         function vrSnapshot() {
             const W = Math.round(window.innerWidth), H = Math.round(window.innerHeight);
             if (W < 200 || H < 150) return;
             const t0 = performance.now();
-            let svg;
+            let svg, crop;
             try {
+                const roots = vrSnapRoots();
+                // the content box; it only grows while the same screens stay up
+                const key = W + 'x' + H + '|' + roots.map((e) => e.id || e.tagName).join(',') + '|' + (document.activeElement ? document.activeElement.id : '');
+                let box = vrContentBox(roots, W, H);
+                if (key === vrCropKey && vrCropBox) {
+                    const a = vrCropBox, x0 = Math.min(a[0], box[0]), y0 = Math.min(a[1], box[1]);
+                    box = [x0, y0, Math.max(a[0] + a[2], box[0] + box[2]) - x0, Math.max(a[1] + a[3], box[1] + box[3]) - y0];
+                }
+                vrCropKey = key; vrCropBox = box;
+                crop = box;
                 const root = document.createElement('div');
                 root.className = 'vrsnap-root ' + document.documentElement.className;
                 const bw = document.createElement('div');
@@ -71095,17 +71270,15 @@ const texBackpack = createBackpackIconTexture();
                 const bcs = getComputedStyle(document.body);
                 bw.setAttribute('style', 'position:relative;width:' + W + 'px;height:' + H + 'px;overflow:hidden;margin:0;font-family:' + bcs.fontFamily.replace(/"/g, '\'') + ';color:' + bcs.color + ';font-size:' + bcs.fontSize + ';');
                 root.appendChild(bw);
-                for (const el of document.body.children) {
-                    const tag = el.tagName;
-                    if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'LINK' || el.id === 'game-canvas' || el.id === 'touch-ui') continue;
-                    const cs = getComputedStyle(el);
-                    if (cs.display === 'none' || cs.visibility === 'hidden') continue;
-                    bw.appendChild(vrSnapClone(el));
-                }
+                for (const el of roots) bw.appendChild(vrSnapClone(el));
                 const xml = new XMLSerializer().serializeToString(root);
                 const css = vrSnapCss().replace(/&/g, '&amp;').replace(/</g, '&lt;');
-                const S = Math.min(1.5, 2048 / Math.max(W, H)); // a little sharper than the page
-                svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + Math.round(W * S) + '" height="' + Math.round(H * S) + '" viewBox="0 0 ' + W + ' ' + H + '">'
+                // v3.89: the SVG is exactly the window's size. v3.88 drew it
+                // 1.5x bigger through a viewBox, but the page's vh / vw sizes
+                // then grew 1.5x as well and menus ran off the panel (cut
+                // off). The sharpness now comes from drawing the SVG bigger
+                // onto the canvas (an SVG picture is redrawn at that size).
+                svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '">'
                     + '<foreignObject x="0" y="0" width="' + W + '" height="' + H + '"><div xmlns="http://www.w3.org/1999/xhtml"><style>' + css + '</style>' + xml + '</div></foreignObject></svg>';
             } catch (e) {
                 console.warn('VR menu snapshot failed:', e);
@@ -71118,17 +71291,25 @@ const texBackpack = createBackpackIconTexture();
             const finish = () => { vrSnapBusy = false; const cost = performance.now() - t0; vrSnapLastT = performance.now(); vrSnapNextT = vrSnapLastT + Math.max(120, cost * 3); };
             img.onload = () => {
                 try {
-                    const cw = img.width || Math.round(W * 1.5), ch = img.height || Math.round(H * 1.5);
+                    // the crop, drawn about 2x for sharp text (at most 2560 px)
+                    const S = Math.max(1, Math.min(2, 2560 / Math.max(crop[2], crop[3])));
+                    const cw = Math.round(crop[2] * S), ch = Math.round(crop[3] * S);
                     if (vrPanelCanvas.width !== cw || vrPanelCanvas.height !== ch) {
                         vrPanelCanvas.width = cw; vrPanelCanvas.height = ch;
                         vrPanelTex.dispose();
                     }
                     vrPanelCtx.clearRect(0, 0, cw, ch);
-                    vrPanelCtx.fillStyle = 'rgba(8,10,14,0.55)'; // so text over the (missing) world stays readable
+                    vrPanelCtx.fillStyle = 'rgba(12,14,18,0.9)'; // a solid backing: the world behind no longer shows through the text
                     vrPanelCtx.fillRect(0, 0, cw, ch);
-                    vrPanelCtx.drawImage(img, 0, 0, cw, ch);
+                    vrPanelCtx.setTransform(S, 0, 0, S, -crop[0] * S, -crop[1] * S);
+                    vrPanelCtx.drawImage(img, 0, 0, W, H);
+                    vrPanelCtx.setTransform(1, 0, 0, 1, 0, 0);
+                    vrPanelCtx.strokeStyle = 'rgba(148,163,184,0.55)';
+                    vrPanelCtx.lineWidth = Math.max(2, Math.round(3 * S));
+                    vrPanelCtx.strokeRect(vrPanelCtx.lineWidth / 2, vrPanelCtx.lineWidth / 2, cw - vrPanelCtx.lineWidth, ch - vrPanelCtx.lineWidth);
                     vrPanelTex.needsUpdate = true;
                     vrSnapW = W; vrSnapH = H;
+                    vrSnapCrop = crop;
                     vrPanelReady = true;
                 } catch (e) { console.warn('VR menu draw failed:', e); }
                 finish();
@@ -71140,7 +71321,8 @@ const texBackpack = createBackpackIconTexture();
         // ---- the panel in the world ----
         function vrMenuFrame(delta) {
             if (!vrMenuOn) return;
-            if (vrSession && vrNeedsKeyboard()) { vrEndIfUnlocked(); return; } // typing: the flat page
+            if (vrSession && vrNeedsKeyboard()) { vrEndIfUnlocked(); return; } // the TV: the flat page
+            vrKbFrame(); // v3.89: the on-screen keyboard for a focused text box
             const now = performance.now();
             if (!vrSnapBusy && now >= vrSnapNextT && (vrSnapDirty || now - vrSnapLastT > 1000)) vrSnapshot();
             if (!vrHavePose) return;
@@ -71152,9 +71334,13 @@ const texBackpack = createBackpackIconTexture();
                 vrPanelYaw = vrWrapAngle(vrPanelYaw + diff * Math.min(1, delta * 4));
                 if (Math.abs(diff) < 0.05) vrPanelFollow = false;
             }
-            const W = vrSnapW || window.innerWidth, H = vrSnapH || window.innerHeight;
-            let pw = 1.6, ph = pw * H / Math.max(1, W);
-            if (ph > 1.1) { ph = 1.1; pw = ph * W / Math.max(1, H); }
+            // v3.89: a fixed text size - 600 page pixels per metre at 1.1 m
+            // (normal 14 px text is about 1.2 degrees tall, easy to read on a
+            // Quest 3) - unless that would be wider than 1.8 m / taller than
+            // 1.15 m, then the whole panel shrinks to fit your view
+            let pw = Math.max(1, vrSnapCrop[2]) / VR_PANEL_PPM, ph = Math.max(1, vrSnapCrop[3]) / VR_PANEL_PPM;
+            const fit = Math.min(1, 1.8 / pw, 1.15 / ph);
+            pw *= fit; ph *= fit;
             vrPanel.scale.set(pw, ph, 1);
             vrPanel.position.set(vrHeadPos.x - Math.sin(vrPanelYaw) * VR_PANEL_DIST, vrHeadPos.y - 0.08, vrHeadPos.z - Math.cos(vrPanelYaw) * VR_PANEL_DIST);
             vrPanel.rotation.set(0, vrPanelYaw, 0, 'YXZ');
@@ -71177,8 +71363,8 @@ const texBackpack = createBackpackIconTexture();
                 const x = vrLo.x + vrLd.x * t, y = vrLo.y + vrLd.y * t;
                 if (x >= -0.5 && x <= 0.5 && y >= -0.5 && y <= 0.5) {
                     vrPtrOn = true;
-                    vrPtrX = (x + 0.5) * vrSnapW;
-                    vrPtrY = (0.5 - y) * vrSnapH;
+                    vrPtrX = vrSnapCrop[0] + (x + 0.5) * vrSnapCrop[2]; // v3.89: within the shown crop
+                    vrPtrY = vrSnapCrop[1] + (0.5 - y) * vrSnapCrop[3];
                     len = t; // the ray direction is 1 m long, so t is in metres
                     vrHit.copy(vrRayO).addScaledVector(vrRayD, t);
                     vrDot.position.copy(vrHit);
@@ -71237,7 +71423,12 @@ const texBackpack = createBackpackIconTexture();
                     if (el.tagName === 'SELECT') {
                         // no drop-down list in VR: each click picks the next option
                         if (el.options.length) { el.selectedIndex = (el.selectedIndex + 1) % el.options.length; el.dispatchEvent(new Event('change', { bubbles: true })); }
-                    } else vrMouse(el, 'click', 0, shift);
+                    } else {
+                        // v3.89: a made-up click does not move the focus, so a
+                        // text box is focused by hand (the VR keyboard then types in it)
+                        if (vrIsTextBox(el)) { try { el.focus(); } catch (e) { /* not focusable */ } }
+                        vrMouse(el, 'click', 0, shift);
+                    }
                 } else if (button === 2) vrMouse(el, 'contextmenu', 2, shift);
             }
             vrPtrDownEl = null;
@@ -71262,7 +71453,13 @@ const texBackpack = createBackpackIconTexture();
             vrMenuAim(hand);
             if (!hand) return;
             const shift = !!cur.right[5];
-            if (vrPtrOn) {
+            // v3.89: pointing at the VR keyboard - the trigger presses a key
+            if (vrKbAim(hand)) {
+                vrPtrOn = false;
+                vrSendHover(null);
+                if (down(hand, 0)) { vrKbHitPress(); vrBuzz(hands[hand], 0.3, 12); }
+                if (up(hand, 0)) vrPtrRelease(shift);
+            } else if (vrPtrOn) {
                 const el = document.elementFromPoint(vrPtrX, vrPtrY);
                 vrSendHover(el);
                 if (el && (Math.abs(vrPtrX - vrMenuAim.lx) > 0.5 || Math.abs(vrPtrY - vrMenuAim.ly) > 0.5)) {
@@ -71282,11 +71479,233 @@ const texBackpack = createBackpackIconTexture();
             } else vrWheelT = 0;
             if (down('left', 4)) touchKeyDown('KeyE');
             if (down('left', 5)) {
-                if (isPauseMenuOpen) relockPointer();
+                if (isSignEditOpen) closeSignEditor(true); // v3.89: signs are edited in VR now
+                else if (isPauseMenuOpen) relockPointer();
                 else if (touchAnyScreenOpen()) touchCloseScreen();
             }
         }
         vrMenuAim.lx = -1; vrMenuAim.ly = -1;
+
+        // ==========================================
+        // v3.89 VR KEYBOARD (Jonah: "i can't use any kind of keyboard").
+        // While the menu panel is up and a text box has the focus (chat,
+        // sign lines, waypoint name / coordinates, JEI and recipe search,
+        // world names...), a keyboard floats below the menu panel, tipped
+        // up towards you, with what you are typing shown along its top.
+        // It is its own panel (drawn on a canvas), so it never covers the
+        // screen's other boxes. The laser presses its keys. Letters go
+        // straight into the box (with an 'input' event, so live searches
+        // update); Enter / Esc / Tab are sent as key presses to the box, so
+        // each screen's own handlers run (chat sends on Enter, a sign moves
+        // to the next line, Esc closes the sign). Chat, signs and waypoints
+        // no longer leave VR.
+        // ==========================================
+        function vrIsTextBox(el) {
+            if (!el || !el.tagName) return false;
+            if (el.tagName === 'TEXTAREA') return !el.disabled && !el.readOnly;
+            if (el.tagName !== 'INPUT') return false;
+            const t = (el.type || 'text').toLowerCase();
+            return !el.disabled && !el.readOnly && (t === 'text' || t === 'search' || t === 'number' || t === 'url' || t === 'email' || t === 'tel' || t === 'password');
+        }
+        const VR_KB_ROWS = {
+            abc: [['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'], ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'], ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', '-'], ['SHIFT', 'z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', 'BACK']],
+            sym: [['!', '@', '#', '$', '%', '^', '&', '*', '(', ')'], ['-', '_', '=', '+', '[', ']', '{', '}', ';', ':'], ['/', '\\', '|', '<', '>', '?', '"', '~', '`', "'"], ['SHIFT', ',', '.', '-', '/', '?', '!', ':', '"', 'BACK']]
+        };
+        const VR_KB_W = 1100, VR_KB_H = 520, VR_KB_TOP = 74; // canvas pixels; the typed-text strip is VR_KB_TOP high
+        const vrKbCanvas = document.createElement('canvas');
+        vrKbCanvas.width = VR_KB_W; vrKbCanvas.height = VR_KB_H;
+        const vrKbCtx = vrKbCanvas.getContext('2d');
+        const vrKbTex = new THREE.CanvasTexture(vrKbCanvas);
+        vrKbTex.minFilter = THREE.LinearFilter; vrKbTex.generateMipmaps = false;
+        const vrKbMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.88, 0.88 * VR_KB_H / VR_KB_W),
+            new THREE.MeshBasicMaterial({ map: vrKbTex, transparent: true, depthTest: false, depthWrite: false, fog: false }));
+        vrKbMesh.renderOrder = 9995;
+        vrKbMesh.frustumCulled = false;
+        vrKbMesh.visible = false;
+        vrRig.add(vrKbMesh);
+        let vrKbNumFor = null, vrKbNumStr = '';
+        let vrKbTarget = null, vrKbShift = false, vrKbSym = false, vrKbKeys = [], vrKbHot = -1, vrKbDown = -1, vrKbDownT = 0, vrKbSig = '', vrKbBlink = 0;
+        function vrKbLayout() {
+            const rows = VR_KB_ROWS[vrKbSym ? 'sym' : 'abc'].map((r) => r.slice());
+            rows.push(['ESC', 'SYM', ' ', 'TAB', 'ENTER']);
+            const unit = (k) => (k === ' ' ? 4.6 : (k.length > 1 ? 1.6 : 1));
+            const pad = 14, gap = 8, rowH = (VR_KB_H - VR_KB_TOP - pad - gap * (rows.length - 1) - pad) / rows.length;
+            vrKbKeys = [];
+            rows.forEach((row, ri) => {
+                const units = row.reduce((a, k) => a + unit(k), 0);
+                const kw = (VR_KB_W - pad * 2 - gap * (row.length - 1)) / units;
+                let x = pad;
+                const y = VR_KB_TOP + pad + ri * (rowH + gap);
+                for (const k of row) {
+                    const w = kw * unit(k);
+                    let label = k, ch = k;
+                    if (k === 'SHIFT') label = '⇧ Shift';
+                    else if (k === 'BACK') label = '⌫ Del';
+                    else if (k === 'ESC') label = 'Esc';
+                    else if (k === 'SYM') label = vrKbSym ? 'ABC' : '#+=';
+                    else if (k === ' ') label = 'space';
+                    else if (k === 'TAB') label = 'Tab';
+                    else if (k === 'ENTER') label = '⏎ Enter';
+                    else if (vrKbShift && !vrKbSym) { label = k.toUpperCase(); ch = label; }
+                    vrKbKeys.push({ k: ch, label, x, y, w, h: rowH });
+                    x += w + gap;
+                }
+            });
+            vrKbSig = '';
+        }
+        function vrKbDraw() {
+            const el = vrKbTarget;
+            const val = el ? (vrKbNumFor === el ? vrKbNumStr : String(el.value || '')) : '';
+            const caret = (performance.now() % 1000) < 550;
+            const sig = val + '|' + vrKbHot + '|' + vrKbDown + '|' + vrKbShift + '|' + vrKbSym + '|' + caret;
+            if (sig === vrKbSig) return;
+            vrKbSig = sig;
+            const g = vrKbCtx;
+            g.clearRect(0, 0, VR_KB_W, VR_KB_H);
+            g.fillStyle = 'rgba(17,24,39,0.96)';
+            g.fillRect(0, 0, VR_KB_W, VR_KB_H);
+            g.lineWidth = 4; g.strokeStyle = '#64748b';
+            g.strokeRect(2, 2, VR_KB_W - 4, VR_KB_H - 4);
+            // what you are typing (the end of it, if it is long)
+            g.fillStyle = '#030712';
+            g.fillRect(14, 12, VR_KB_W - 28, VR_KB_TOP - 18);
+            g.font = 'bold 34px monospace';
+            g.textBaseline = 'middle'; g.textAlign = 'left';
+            let shown = (el && (el.type || '').toLowerCase() === 'password') ? val.replace(/./g, '*') : val;
+            while (shown.length > 1 && g.measureText(shown + '_').width > VR_KB_W - 60) shown = shown.slice(1);
+            g.fillStyle = shown ? '#f9fafb' : '#6b7280';
+            const ty = 12 + (VR_KB_TOP - 18) / 2;
+            g.fillText(shown || (el && el.placeholder) || '', 28, ty);
+            if (caret) { g.fillStyle = '#60a5fa'; g.fillRect(28 + (shown ? g.measureText(shown).width : 0) + 2, ty - 18, 4, 36); }
+            // keys
+            vrKbKeys.forEach((key, i) => {
+                const on = (key.k === 'SHIFT' && vrKbShift) || (key.k === 'SYM' && vrKbSym);
+                let bg = '#374151', bd = '#4b5563', fg = '#f9fafb';
+                if (key.k === 'ENTER') { bg = '#166534'; bd = '#22c55e'; }
+                if (on) { bg = '#1d4ed8'; bd = '#60a5fa'; }
+                if (i === vrKbHot) { bg = on ? '#2563eb' : '#6b7280'; bd = '#f9fafb'; }
+                if (i === vrKbDown) { bg = '#e5e7eb'; fg = '#111827'; }
+                g.fillStyle = bg; g.fillRect(key.x, key.y, key.w, key.h);
+                g.lineWidth = 3; g.strokeStyle = bd; g.strokeRect(key.x + 1.5, key.y + 1.5, key.w - 3, key.h - 3);
+                g.fillStyle = fg; g.textAlign = 'center';
+                g.font = key.label.length > 1 ? 'bold 28px sans-serif' : 'bold 38px sans-serif';
+                g.fillText(key.label, key.x + key.w / 2, key.y + key.h / 2 + 1);
+            });
+            vrKbTex.needsUpdate = true;
+        }
+        function vrKbKey(el, key, code) {
+            const o = { key, code, bubbles: true, cancelable: true, view: window };
+            const ok = el.dispatchEvent(new KeyboardEvent('keydown', o));
+            el.dispatchEvent(new KeyboardEvent('keyup', o));
+            return ok;
+        }
+        function vrKbPress(k) {
+            const el = vrKbTarget;
+            if (k === 'SHIFT') { vrKbShift = !vrKbShift; vrKbLayout(); return; }
+            if (k === 'SYM') { vrKbSym = !vrKbSym; vrKbShift = false; vrKbLayout(); return; }
+            if (!el || !document.contains(el)) return;
+            if (document.activeElement !== el) { try { el.focus(); } catch (e) { /* ignore */ } }
+            if (k === 'ENTER') { vrKbKey(el, 'Enter', 'Enter'); vrSnapDirty = true; return; }
+            if (k === 'ESC') { vrKbKey(el, 'Escape', 'Escape'); vrSnapDirty = true; return; }
+            if (k === 'TAB') {
+                if (vrKbKey(el, 'Tab', 'Tab')) {
+                    // nobody handled Tab: on to the next text box of the same screen
+                    const scope = el.closest('[id$="-modal"], #blocker, #chat-container') || document.body;
+                    const boxes = [...scope.querySelectorAll('input, textarea')].filter((b) => vrIsTextBox(b) && b.offsetParent !== null);
+                    const i = boxes.indexOf(el);
+                    if (boxes.length > 1) boxes[(i + 1) % boxes.length].focus();
+                }
+                vrSnapDirty = true;
+                return;
+            }
+            const isNum = (el.type || '').toLowerCase() === 'number'; // no selection API on number boxes
+            if (isNum) {
+                // a number box throws away an unfinished "-" or "1.", so the
+                // typed text is kept here and handed over as it grows
+                let s = vrKbNumFor === el ? vrKbNumStr : String(el.value || '');
+                if (k === 'BACK') s = s.slice(0, -1);
+                else if (/^[0-9]$/.test(k) || (k === '-' && s === '') || (k === '.' && !s.includes('.'))) s += k;
+                else return;
+                vrKbNumFor = el; vrKbNumStr = s;
+                el.value = s;
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+                vrSnapDirty = true;
+                return;
+            }
+            const v = String(el.value || '');
+            const a = isNum ? v.length : (el.selectionStart == null ? v.length : el.selectionStart);
+            const b = isNum ? v.length : (el.selectionEnd == null ? v.length : el.selectionEnd);
+            let nv, at;
+            if (k === 'BACK') {
+                if (a !== b) { nv = v.slice(0, a) + v.slice(b); at = a; }
+                else if (a > 0) { nv = v.slice(0, a - 1) + v.slice(a); at = a - 1; }
+                else return;
+            } else {
+                if (isNum && !/^[0-9.\-]$/.test(k)) return;
+                if (el.maxLength > 0 && v.length - (b - a) + k.length > el.maxLength) return;
+                nv = v.slice(0, a) + k + v.slice(b); at = a + k.length;
+                if (vrKbShift && !vrKbSym) { vrKbShift = false; vrKbLayout(); } // one capital, like a phone
+            }
+            el.value = nv;
+            if (!isNum) { try { el.setSelectionRange(at, at); } catch (e) { /* ignore */ } }
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+            vrSnapDirty = true;
+        }
+        // the laser against the keyboard: true when it points at it (and
+        // places the laser / dot there); vrKbHot = the key under it
+        const vrKbInv = new THREE.Matrix4();
+        function vrKbAim(hand) {
+            if (!vrKbMesh.visible || !hand || !vrRayOk[hand]) { if (vrKbHot !== -1) vrKbHot = -1; return false; }
+            vrRayO.copy(vrRayPos[hand]);
+            vrRayD.set(0, 0, -1).applyQuaternion(vrRayQuat[hand]);
+            vrKbInv.copy(vrKbMesh.matrix).invert();
+            vrLo.copy(vrRayO).applyMatrix4(vrKbInv);
+            vrLd.copy(vrRayO).add(vrRayD).applyMatrix4(vrKbInv).sub(vrLo);
+            const pw = 0.88, ph = 0.88 * VR_KB_H / VR_KB_W;
+            let hit = false;
+            if (vrLd.z < -1e-6 && vrLo.z > 0) {
+                const t = -vrLo.z / vrLd.z;
+                const x = vrLo.x + vrLd.x * t, y = vrLo.y + vrLd.y * t;
+                if (Math.abs(x) <= pw / 2 && Math.abs(y) <= ph / 2) {
+                    hit = true;
+                    const cx = (x / pw + 0.5) * VR_KB_W, cy = (0.5 - y / ph) * VR_KB_H;
+                    vrKbHot = vrKbKeys.findIndex((k) => cx >= k.x - 4 && cx <= k.x + k.w + 4 && cy >= k.y - 4 && cy <= k.y + k.h + 4);
+                    vrHit.copy(vrRayO).addScaledVector(vrRayD, t);
+                    vrDot.position.copy(vrHit);
+                    vrDot.quaternion.copy(vrKbMesh.quaternion);
+                    vrDot.translateZ(0.003);
+                    vrDot.visible = true;
+                    vrLaser.position.copy(vrRayO);
+                    vrLaser.quaternion.copy(vrRayQuat[hand]);
+                    vrLaser.scale.set(1, 1, t);
+                    vrLaser.visible = true;
+                }
+            }
+            if (!hit) vrKbHot = -1;
+            return hit;
+        }
+        function vrKbHitPress() {
+            if (vrKbHot < 0 || !vrKbKeys[vrKbHot]) return;
+            vrKbDown = vrKbHot; vrKbDownT = performance.now();
+            vrKbPress(vrKbKeys[vrKbHot].k);
+        }
+        // each menu frame: show / place / hide the keyboard for the focused box
+        function vrKbFrame() {
+            const a = document.activeElement;
+            const want = vrMenuOn && vrIsTextBox(a) && a.offsetParent !== null;
+            if (!want) { vrKbMesh.visible = false; vrKbTarget = null; vrKbHot = -1; return; }
+            if (vrKbTarget !== a) { vrKbTarget = a; vrKbShift = false; vrKbSym = false; vrKbNumFor = null; vrKbLayout(); }
+            if (vrKbDown >= 0 && performance.now() - vrKbDownT > 130) vrKbDown = -1;
+            vrKbDraw();
+            if (!vrHavePose || !vrPanelReady) { vrKbMesh.visible = false; return; }
+            // below the menu panel, nearer, tipped up to face you
+            const ph = vrPanel.scale.y;
+            const d = 0.72, yaw = vrPanelYaw;
+            vrKbMesh.position.set(vrHeadPos.x - Math.sin(yaw) * d, Math.min(vrHeadPos.y - 0.42, vrPanel.position.y - ph / 2 - 0.05), vrHeadPos.z - Math.cos(yaw) * d);
+            vrKbMesh.rotation.set(-0.62, yaw, 0, 'YXZ');
+            vrKbMesh.updateMatrix();
+            vrKbMesh.visible = true;
+        }
 
         // ---- turning VR mode on / off (Settings) ----
         function applyVrControls() {
