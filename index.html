@@ -3339,7 +3339,7 @@
                 </div></div>
             </div>
             <div id="ts-msg"></div>
-            <div id="ts-ver">Cryptograd v3.91</div>
+            <div id="ts-ver">Cryptograd v3.92</div>
             <script>
                 // v3.72: the version label followed the file name ("Cryptograd v3.72(...).html").
                 // v3.89 (Jonah: "it still says the wrong version number"): on GitHub the file is
@@ -3374,6 +3374,11 @@
                 // since then (up to WN_MAX); opening an older file never lowers it.
                 // A first-ever open (no key yet) shows just the current version.
                 var CRYPTOGRAD_UPDATES = [
+                    { v: '3.92', title: 'The VR keyboard is back, and fixed', notes: [
+                        'Typing stays inside VR again: click a text box with the laser (or open chat or a sign) and the game\'s keyboard appears below the menu. Point at the keys and pull the trigger.',
+                        'Fixed: the Quest\'s own keyboard kept popping up and taking over the controllers, so nothing could be typed. In VR the game no longer lets a text box take the focus, so the Quest keyboard never opens.',
+                        'Enter sends chat and moves to the next sign line, Esc closes, and Tab moves to the next box. Letters are added at the end of the text.'
+                    ] },
                     { v: '3.91', title: 'JEI gets its own VR panel, typing uses the Quest keyboard', notes: [
                         'In VR, JEI is now its own panel to the right of the menu, angled towards you. It starts shut: point at the JEI tab on the menu\'s right edge and pull the trigger (or pull the LEFT trigger) to open or shut it.',
                         'With JEI out of the way, the inventory, crafting and chest screens are bigger and no longer squashed or pushed to one side.',
@@ -71063,7 +71068,10 @@ const texBackpack = createBackpackIconTexture();
         // Closing the screen / Back to Game goes back into VR.
         var vrJeiOpen = false; // v3.91: the JEI list's panel (toggled in VR)
         let vrTypeTarget = null; // the text box clicked with the laser
-        function vrNeedsKeyboard() { return isTvOpen || isChatOpen || isSignEditOpen || !!vrTypeTarget; }
+        // v3.92: undone - the game's VR keyboard is back (see vrKbNoFocus),
+        // so only the TV (a web page that can't be drawn on the panel)
+        // still leaves VR
+        function vrNeedsKeyboard() { return isTvOpen; }
         const vrPanelCanvas = document.createElement('canvas');
         vrPanelCanvas.width = vrPanelCanvas.height = 4;
         const vrPanelCtx = vrPanelCanvas.getContext('2d');
@@ -71218,6 +71226,7 @@ const texBackpack = createBackpackIconTexture();
             if (!vrSnapObserver) vrSnapObserver = new MutationObserver(() => { vrSnapDirty = true; });
             try { vrSnapObserver.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true }); } catch (e) { /* redraws once a second instead */ }
             vrTypeTarget = null;
+            vrSysKbBlock(true); // v3.92: on again (inputmode="none" as a second guard)
         }
         function vrMenuClose() {
             if (!vrMenuOn) return;
@@ -71650,8 +71659,9 @@ const texBackpack = createBackpackIconTexture();
                     } else {
                         // v3.89: a made-up click does not move the focus, so a
                         // text box is focused by hand (the VR keyboard then types in it)
-                        // v3.91: a text box -> leave VR and type with the Quest keyboard
-                        if (vrIsTextBox(el)) { vrTypeTarget = el; try { el.focus({ preventScroll: true }); } catch (e) { /* not focusable */ } }
+                        // v3.92: a text box becomes the VR keyboard's target - never
+                        // focused, so the Quest's own keyboard stays away
+                        if (vrIsTextBox(el)) { vrKbPinned = el; vrSysKbMark(el); }
                         vrMouse(el, 'click', 0, shift);
                     }
                 } else if (button === 2) vrMouse(el, 'contextmenu', 2, shift);
@@ -71772,7 +71782,26 @@ const texBackpack = createBackpackIconTexture();
         // focus: the box you clicked with the laser stays its target
         // (vrKbPinned) even if the browser never really focuses it.
         let vrKbPinned = null, vrSysKbOn = false;
-        const VR_KB_RETIRED = true; // v3.91
+        const VR_KB_RETIRED = false; // v3.91 retired it; v3.92 brought it back (Jonah: "bring it back and fix it")
+        // v3.92: the likely reason the VR keyboard never typed - focusing a
+        // text box (a laser click, chat opening, a sign) called up the
+        // Quest's own keyboard, which can't work inside VR and takes the
+        // controllers away from the page while it is up. So in VR no text
+        // box is ever focused: anything that focuses one is undone at once
+        // and that box becomes the VR keyboard's target instead. The game's
+        // keyboard types into it directly, and Enter / Esc / Tab are sent to
+        // the box itself (every screen listens on its own box, not on the
+        // page focus).
+        function vrKbNoFocus(e) {
+            if (!vrSession) return;
+            const el = e.target;
+            if (!vrIsTextBox(el)) return;
+            vrKbPinned = el;
+            vrSysKbMark(el);
+            try { el.blur(); } catch (err) { /* ignore */ }
+            vrSnapDirty = true;
+        }
+        document.addEventListener('focusin', vrKbNoFocus, true);
         const vrSysKbOrig = new Map();
         function vrSysKbMark(el) {
             if (!vrSysKbOn || !el || vrSysKbOrig.has(el)) return;
@@ -71873,7 +71902,7 @@ const texBackpack = createBackpackIconTexture();
             if (k === 'SYM') { vrKbSym = !vrKbSym; vrKbShift = false; vrKbLayout(); return; }
             if (!el || !document.contains(el)) return;
             vrSysKbMark(el); // v3.90
-            if (document.activeElement !== el) { try { el.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+            // v3.92: the box is never focused in VR (see vrKbNoFocus)
             if (k === 'ENTER') { vrKbKey(el, 'Enter', 'Enter'); vrSnapDirty = true; return; }
             if (k === 'ESC') { vrKbKey(el, 'Escape', 'Escape'); vrSnapDirty = true; return; }
             if (k === 'TAB') {
@@ -71882,7 +71911,7 @@ const texBackpack = createBackpackIconTexture();
                     const scope = el.closest('[id$="-modal"], #blocker, #chat-container') || document.body;
                     const boxes = [...scope.querySelectorAll('input, textarea')].filter((b) => vrIsTextBox(b) && b.offsetParent !== null);
                     const i = boxes.indexOf(el);
-                    if (boxes.length > 1) { const nb = boxes[(i + 1) % boxes.length]; vrSysKbMark(nb); vrKbPinned = nb; nb.focus({ preventScroll: true }); }
+                    if (boxes.length > 1) { const nb = boxes[(i + 1) % boxes.length]; vrSysKbMark(nb); vrKbPinned = nb; } // v3.92: no focus
                 }
                 vrSnapDirty = true;
                 return;
@@ -71902,8 +71931,8 @@ const texBackpack = createBackpackIconTexture();
                 return;
             }
             const v = String(el.value || '');
-            const a = isNum ? v.length : (el.selectionStart == null ? v.length : el.selectionStart);
-            const b = isNum ? v.length : (el.selectionEnd == null ? v.length : el.selectionEnd);
+            // v3.92: the box has no focus (so no caret of its own): type at the end
+            const a = v.length, b = v.length;
             let nv, at;
             if (k === 'BACK') {
                 if (a !== b) { nv = v.slice(0, a) + v.slice(b); at = a; }
@@ -71968,6 +71997,13 @@ const texBackpack = createBackpackIconTexture();
             if (vrKbPinned && !(document.contains(vrKbPinned) && vrKbPinned.offsetParent !== null)) vrKbPinned = null;
             let a = vrKbPinned;
             if (!a) { const f = document.activeElement; if (vrIsTextBox(f) && f.offsetParent !== null) a = f; }
+            // v3.92: chat and the sign editor type straight away, even if the
+            // browser never let their box take the focus in VR
+            if (!a && (isChatOpen || isSignEditOpen)) {
+                const scope = isChatOpen ? document.getElementById('chat-container') : signModalEl;
+                const box = scope ? [...scope.querySelectorAll('input, textarea')].find((b) => vrIsTextBox(b) && b.offsetParent !== null) : null;
+                if (box) { vrKbPinned = box; a = box; }
+            }
             const want = vrMenuOn && !!a;
             if (!want) { vrKbMesh.visible = false; vrKbTarget = null; vrKbHot = -1; return; }
             vrSysKbMark(a);
@@ -75185,7 +75221,7 @@ const texBackpack = createBackpackIconTexture();
             communeShowGrids(communeView === 'stores');
             if (chestTitleEl) chestTitleEl.textContent = communeView === 'hall' ? 'Commune Hall' : 'Commune Stores';
             const sig = communePanelSignature(tg);
-            const typing = document.activeElement && document.activeElement.id === 'colony-name' && communePanelEl.contains(document.activeElement);
+            const typing = (document.activeElement && document.activeElement.id === 'colony-name' && communePanelEl.contains(document.activeElement)) || (vrKbTarget && vrKbTarget.id === 'colony-name'); // v3.92: + the VR keyboard (no focus in VR)
             if ((force || sig !== communePanelSig) && !typing) {
                 communePanelSig = sig;
                 communePanelEl.innerHTML = communeView === 'hall' ? communePanelHtml() : communeStoresBarHtml();
@@ -77160,7 +77196,7 @@ const texBackpack = createBackpackIconTexture();
             if (chestGridEl) chestGridEl.style.display = 'none';
             if (chestStorageGridEl && chestStorageGridEl.parentElement) chestStorageGridEl.parentElement.style.display = '';
             const sig = 'st|' + key + '|' + st.mode + '|' + st.dest + '|' + st.dwell + '|' + st.loadFilter.join(',') + '|' + st.unloadFilter.join(',') + '|' + stationTrainSig(key) + '|' + stationStates.size;
-            const typing = document.activeElement && document.activeElement.id === 'st-name' && communePanelEl.contains(document.activeElement);
+            const typing = (document.activeElement && document.activeElement.id === 'st-name' && communePanelEl.contains(document.activeElement)) || (vrKbTarget && vrKbTarget.id === 'st-name'); // v3.92: + the VR keyboard
             if ((force || sig !== communePanelSig) && !typing) { communePanelSig = sig; communePanelEl.innerHTML = stationPanelHtml(key, st); return; }
             const tr = document.getElementById('st-train');
             if (tr) tr.textContent = stationTrainText(key);
