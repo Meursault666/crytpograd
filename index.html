@@ -3339,7 +3339,7 @@
                 </div></div>
             </div>
             <div id="ts-msg"></div>
-            <div id="ts-ver">Cryptograd v3.92</div>
+            <div id="ts-ver">Cryptograd v3.93</div>
             <script>
                 // v3.72: the version label followed the file name ("Cryptograd v3.72(...).html").
                 // v3.89 (Jonah: "it still says the wrong version number"): on GitHub the file is
@@ -3374,6 +3374,12 @@
                 // since then (up to WN_MAX); opening an older file never lowers it.
                 // A first-ever open (no key yet) shows just the current version.
                 var CRYPTOGRAD_UPDATES = [
+                    { v: '3.93', title: 'Aim with your hand in VR, real-size guns, steady JEI', notes: [
+                        'In VR you now aim with your right hand instead of your head: mining, placing, hitting and shooting all go where the right controller points. The crosshair follows your hand. The stick still walks you where you are looking.',
+                        'Guns and the grappling hook are full size in your hand (the shotgun is about a metre long), held by their grip, and their barrel points where you aim. Other held items are a bit bigger too.',
+                        'Fixed: pointing at items in the VR JEI panel made the menu jump around, so you couldn\'t click anything. The item name popup no longer changes the menu\'s size.',
+                        'The VR menu no longer swings round to follow your head while your laser is on it, and with JEI open you can look further right before it moves.'
+                    ] },
                     { v: '3.92', title: 'The VR keyboard is back, and fixed', notes: [
                         'Typing stays inside VR again: click a text box with the laser (or open chat or a sign) and the game\'s keyboard appears below the menu. Point at the keys and pull the trigger.',
                         'Fixed: the Quest\'s own keyboard kept popping up and taking over the controllers, so nothing could be typed. In VR the game no longer lets a text box take the focus, so the Quest keyboard never opens.',
@@ -70457,8 +70463,33 @@ const texBackpack = createBackpackIconTexture();
         // in VR each one is measured and scaled to about real size: tools /
         // items ~0.45 m long with the bottom fifth in your fist, blocks a
         // 0.14 m cube sitting in the palm
+        // v3.93 (Jonah: "the hand model for a lot of items is too small,
+        // specifically the gun and the hookwire"): the 3D pointing items were
+        // shrunk by the "chunky item, 4 cm thick" rule meant for torches, and
+        // held at the tool tilt. Now they are straightened (barrel along -z,
+        // their first-person tilt undone), the grip (GUN_HOLD) goes in your
+        // fist, they are their real length, and the barrel points where your
+        // laser points. Other items are a bit bigger too.
+        const VR_POINT_ITEMS = {
+            [BLOCK_TYPES.REVOLVER]: { len: 0.34 },
+            [BLOCK_TYPES.KALASHNIKOV]: { len: 0.88 },
+            [BLOCK_TYPES.SHOTGUN]: { len: 1.0 },
+            [BLOCK_TYPES.PORTAL_GUN]: { len: 0.55 },
+            [BLOCK_TYPES.GRAVITY_GUN]: { len: 0.6 },
+            [BLOCK_TYPES.GRAPPLING_HOOK]: { len: 0.42, grip: [0, 0, 0.10] }
+        };
+        let vrHeldPoint = false;
+        const vrHoldQ = new THREE.Quaternion();
         function vrFitHeld() {
             vrHeldFor = handToolShownType;
+            const pt = VR_POINT_ITEMS[handToolShownType];
+            vrHeldPoint = !!pt;
+            if (pt) {
+                const root = handToolGroup.children[0], gun = root && root.children[0];
+                const grip = pt.grip || (GUN_HOLD[handToolShownType] && GUN_HOLD[handToolShownType].grip) || [0, 0, 0];
+                if (root) { root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.scale.setScalar(1); }
+                if (gun) { gun.rotation.set(0, 0, 0); gun.position.set(-grip[0], -grip[1], -grip[2]); }
+            }
             handToolGroup.position.set(0, 0, 0);
             handToolGroup.rotation.set(0, 0, 0);
             handToolGroup.scale.setScalar(1);
@@ -70475,10 +70506,14 @@ const texBackpack = createBackpackIconTexture();
             if (vrBoxA.isEmpty()) { vrHold.scale.setScalar(0.42); return; }
             const sx = vrBoxA.max.x - vrBoxA.min.x, sy = vrBoxA.max.y - vrBoxA.min.y, sz = vrBoxA.max.z - vrBoxA.min.z;
             const size = Math.max(sx, sy, sz, 0.001);
+            if (pt) { // v3.93: real length, grip already at the origin (the fist)
+                vrHold.scale.setScalar(pt.len / Math.max(sz, 0.001));
+                return;
+            }
             const isBlock = !hasItemModel(handToolShownType);
             const thin = Math.max(Math.min(sx, sy, sz), 0.001);
             // flat tools reach 0.45 m; chunky items (torches...) stop at 4 cm thick
-            vrHold.scale.setScalar(isBlock ? 0.14 / size : Math.min(0.45 / size, 0.04 / thin));
+            vrHold.scale.setScalar(isBlock ? 0.17 / size : Math.min(0.52 / size, 0.06 / thin)); // v3.93: a bit bigger (was 0.14 / 0.45 / 0.04)
             const cx = (vrBoxA.min.x + vrBoxA.max.x) / 2, cz = (vrBoxA.min.z + vrBoxA.max.z) / 2;
             const grabY = isBlock ? (vrBoxA.min.y + vrBoxA.max.y) / 2 : vrBoxA.min.y + sy * 0.2;
             handToolGroup.position.set(-cx, -grabY, -cz);
@@ -70492,6 +70527,8 @@ const texBackpack = createBackpackIconTexture();
                 handToolGroup.position.copy(HAND_TOOL_POS);
                 handToolGroup.rotation.copy(HAND_TOOL_ROT);
                 handToolGroup.scale.copy(HAND_TOOL_SCALE);
+                // v3.93: a gun straightened for VR gets its first-person tilt back
+                if (vrHeldPoint) { vrHeldPoint = false; handToolShownType = -1; syncHandTool(); }
             }
         }
         // comfort vignette: dark edges while the stick moves or smooth-turns you
@@ -70533,7 +70570,7 @@ const texBackpack = createBackpackIconTexture();
             m.visible = false;
             return m;
         })();
-        vrCam.add(vrCross);
+        vrRig.add(vrCross); // v3.93: in the room, along the hand's aim (placed in vrPlaceHud)
         const vrHudCanvas = document.createElement('canvas');
         vrHudCanvas.width = 1024; vrHudCanvas.height = 512;
         const vrHudCtx = vrHudCanvas.getContext('2d');
@@ -70552,6 +70589,7 @@ const texBackpack = createBackpackIconTexture();
         const vrHeadOrigin = new THREE.Vector3();
         const vrYawQ = new THREE.Quaternion(), vrLastSet = new THREE.Quaternion(), vrTmpV = new THREE.Vector3();
         const vrE1 = new THREE.Euler(0, 0, 0, 'YXZ'), vrE2 = new THREE.Euler(0, 0, 0, 'YXZ');
+        const vrE3 = new THREE.Euler(0, 0, 0, 'YXZ'), vrAimQ = new THREE.Quaternion(), vrCrossDir = new THREE.Vector3(); // v3.93: hand aim
         const VR_UP = new THREE.Vector3(0, 1, 0);
         let vrYaw = 0, vrHavePose = false, vrHaveSet = false, vrNeedYawInit = true, vrOriginSet = false;
         let vrHudYaw = 0, vrHudFollow = true, vrHudTimer = 0, vrHudSig = '';
@@ -70608,7 +70646,20 @@ const texBackpack = createBackpackIconTexture();
                 vrYaw += vrE1.y - vrE2.y;
             }
             vrYawQ.setFromAxisAngle(VR_UP, vrYaw);
-            camera.quaternion.copy(vrYawQ).multiply(vrHeadQuat);
+            // v3.93 (Jonah: "the head tracker should be switched to the hand,
+            // otherwise shooting a gun won't work as well"): the game aims
+            // (mining, placing, attacking, shooting, the crosshair) along the
+            // right controller's pointer, without its roll. The headset view
+            // is drawn from vrCam, so this doesn't turn what you see. The
+            // head is the fallback when the right hand isn't tracked. Walking
+            // stays relative to where you look (see vrPollInput).
+            vrAimQ.copy(vrHeadQuat);
+            if (vrRayOk.right) {
+                vrE3.setFromQuaternion(vrRayQuat.right, 'YXZ');
+                vrE3.z = 0;
+                vrAimQ.setFromEuler(vrE3);
+            }
+            camera.quaternion.copy(vrYawQ).multiply(vrAimQ);
             camera.updateMatrixWorld();
             vrLastSet.copy(camera.quaternion);
             vrHaveSet = true;
@@ -70636,7 +70687,11 @@ const texBackpack = createBackpackIconTexture();
             // v3.87: the held item swings while the trigger mines / attacks
             if (vrHeldFor !== handToolShownType && handToolGroup.parent === vrHold) vrFitHeld();
             if (touchMouseHeld[0] && controls.isLocked) vrSwingT += delta * 12; else vrSwingT = 0;
-            vrHold.rotation.x = VR_HOLD_PITCH + (vrSwingT > 0 ? Math.sin(vrSwingT) * 0.35 : 0);
+            if (vrHeldPoint && vrRayOk.right) {
+                // v3.93: a gun / the hook points exactly where the laser would
+                vrHoldQ.copy(vrHands.right.quaternion).invert().multiply(vrRayQuat.right);
+                vrHold.quaternion.copy(vrHoldQ);
+            } else vrHold.rotation.set(VR_HOLD_PITCH + (vrSwingT > 0 ? Math.sin(vrSwingT) * 0.35 : 0), 0, 0);
             // v3.87: comfort vignette - stronger for sprinting and smooth turning
             let vigTarget = 0;
             if (gameSettings.vrVignette && controls.isLocked && !isDead) {
@@ -70662,6 +70717,11 @@ const texBackpack = createBackpackIconTexture();
             vrHud.visible = show;
             vrCross.visible = show && !isSleeping;
             if (!show) return;
+            // v3.93: the crosshair floats 1.5 m out along the aim (the right
+            // hand's pointer, or the head), facing your eyes
+            vrCrossDir.set(0, 0, -1).applyQuaternion(vrAimQ);
+            vrCross.position.copy(vrHeadPos).addScaledVector(vrCrossDir, 1.5);
+            vrCross.quaternion.copy(vrHeadQuat);
             // the HUD sits low in front of you and swings round lazily when
             // you look well away from it
             vrE1.setFromQuaternion(vrHeadQuat, 'YXZ');
@@ -70890,7 +70950,17 @@ const texBackpack = createBackpackIconTexture();
             }
             if (L) {
                 const ax = L.gamepad.axes;
-                const lx = ax.length >= 4 ? ax[2] : (ax[0] || 0), ly = ax.length >= 4 ? ax[3] : (ax[1] || 0);
+                let lx = ax.length >= 4 ? ax[2] : (ax[0] || 0), ly = ax.length >= 4 ? ax[3] : (ax[1] || 0);
+                // v3.93: the game now faces where the right hand points, but the
+                // stick still walks you relative to where you LOOK - turn it by
+                // the head-to-hand yaw difference
+                if (vrRayOk.right) {
+                    vrE1.setFromQuaternion(vrHeadQuat, 'YXZ');
+                    vrE2.setFromQuaternion(vrRayQuat.right, 'YXZ');
+                    const d = vrE1.y - vrE2.y, c = Math.cos(d), s = Math.sin(d);
+                    const x2 = lx * c + ly * s, y2 = -lx * s + ly * c;
+                    lx = x2; ly = y2;
+                }
                 const mag = Math.min(1, Math.hypot(lx, ly));
                 const nx = mag > 0 ? lx / mag : 0, ny = mag > 0 ? ly / mag : 0;
                 const on = mag > 0.25;
@@ -71407,7 +71477,13 @@ const texBackpack = createBackpackIconTexture();
                 const roots = vrSnapRoots();
                 vrFitScreens(roots, W, H); // v3.90: big screens shrink to fit the window
                 // v3.91: the JEI list goes on its own panel, not in the main crop
-                const mainRoots = roots.filter((e) => e.id !== 'jei-panel');
+                // v3.93 (Jonah: "whenever i try to click on something in jei,
+                // the menu keeps moving"): the item tooltip no longer counts
+                // for the menu's size. Pointing at a JEI item showed it, the
+                // menu panel grew to take it in, which slid the JEI panel
+                // sideways under the laser - another item, another tooltip,
+                // over and over. It is still drawn, on whichever panel it is over.
+                const mainRoots = roots.filter((e) => e.id !== 'jei-panel' && e.id !== 'item-tooltip');
                 const jeiEl = roots.find((e) => e.id === 'jei-panel');
                 if (jeiEl) { const r = jeiEl.getBoundingClientRect(); jcrop = [Math.max(0, Math.floor(r.left)), Math.max(0, Math.floor(r.top)), Math.min(W, Math.ceil(r.right)) - Math.max(0, Math.floor(r.left)), Math.min(H, Math.ceil(r.bottom)) - Math.max(0, Math.floor(r.top))]; }
                 if (jcrop && (jcrop[2] < 10 || jcrop[3] < 10)) jcrop = null;
@@ -71504,7 +71580,14 @@ const texBackpack = createBackpackIconTexture();
             vrE1.setFromQuaternion(vrHeadQuat, 'YXZ');
             if (!vrPanelPlaced) { vrPanelYaw = vrE1.y; vrPanelPlaced = true; vrPanelFollow = false; }
             const diff = vrWrapAngle(vrE1.y - vrPanelYaw);
-            if (Math.abs(diff) > 1.0) vrPanelFollow = true;
+            // v3.93: the menu only swings round to follow your head when you
+            // look well away from it - not while the laser is on a panel, and
+            // with JEI open you may look further right (turning right makes
+            // diff negative) before it moves
+            const aiming = vrPtrOn || vrJeiTabHot;
+            const rightLimit = vrJeiPanel.visible ? 1.8 : 1.0;
+            if (!aiming && (diff > 1.0 || diff < -rightLimit)) vrPanelFollow = true;
+            else if (aiming) vrPanelFollow = false; // the laser found a panel: hold still
             if (vrPanelFollow) {
                 vrPanelYaw = vrWrapAngle(vrPanelYaw + diff * Math.min(1, delta * 4));
                 if (Math.abs(diff) < 0.05) vrPanelFollow = false;
