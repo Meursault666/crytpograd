@@ -3339,7 +3339,7 @@
                 </div></div>
             </div>
             <div id="ts-msg"></div>
-            <div id="ts-ver">Cryptograd v3.97</div>
+            <div id="ts-ver">Cryptograd v3.98</div>
             <script>
                 // v3.72: the version label followed the file name ("Cryptograd v3.72(...).html").
                 // v3.89 (Jonah: "it still says the wrong version number"): on GitHub the file is
@@ -3374,6 +3374,9 @@
                 // since then (up to WN_MAX); opening an older file never lowers it.
                 // A first-ever open (no key yet) shows just the current version.
                 var CRYPTOGRAD_UPDATES = [
+                    { v: '3.98', title: 'Telescope chunks go away faster in VR', notes: [
+                        'In VR the far-off land the telescope loads now disappears less than a second after you lower the telescope (it used to hang around for 4 seconds past your normal view).'
+                    ] },
                     { v: '3.97', title: 'Shotgun tilted forward in VR', notes: [
                         'In VR the shotgun now tilts 20 degrees further forward in your hands. Your shots and the crosshair follow the barrel, so it still hits what it points at.'
                     ] },
@@ -82510,7 +82513,11 @@ const texBackpack = createBackpackIconTexture();
                 if (show) el.style.opacity = String(Math.min(1, telescopeK * 1.4));
             }
             if (looking) {
-                scopeLinger = SCOPE_LINGER_S;
+                // v3.98 (Jonah: "in vr, the telescope chunks that load should
+                // fade faster"): in VR the far chunks are dropped 0.75 s after
+                // you lower the telescope (4 s on a flat screen) - in the
+                // headset they show past your normal view in the meantime
+                scopeLinger = vrSession ? 0.75 : SCOPE_LINGER_S;
                 const fwd = new THREE.Vector3();
                 camera.getWorldDirection(fwd);
                 const fl = Math.hypot(fwd.x, fwd.z);
