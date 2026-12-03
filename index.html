@@ -3383,6 +3383,11 @@
                 // since then (up to WN_MAX); opening an older file never lowers it.
                 // A first-ever open (no key yet) shows just the current version.
                 var CRYPTOGRAD_UPDATES = [
+                    { v: '4.08', title: 'Prettier jellyfish that really sting', notes: [
+                        'Jellyfish have a whole new look: a smooth flared bell with a paler inner bell, a ring of glowing rim lights, four clover-shaped hearts in a contrasting colour, and long tentacles and frilly arms that ripple and flare out with every pulse. They come in five colour pairs.',
+                        'Jellyfish can sting you again: touching the bell or the tentacles hanging under it now counts, not just swimming right through its middle.',
+                        'A sting crackles: little electric arcs jump from the jellyfish to you, sparks burst where it touched, and the jellyfish flashes.'
+                    ] },
                     { v: '4.07', title: 'Sounds with a place, rowing, a new squid', notes: [
                         'Sounds now come from where they happen: a cow, a cryptid, a machine or an explosion far away sounds far away - quieter, duller, and from the left or right. Your own footsteps and clicks stay as they were.',
                         'You really row your boat now: both oars swing in their oarlocks and your arms pull them through the water, with a splash at each stroke. A or D on their own row one oar forward and one back to spin the boat.',
@@ -31211,7 +31216,7 @@ const texBackpack = createBackpackIconTexture();
                 // v4.04: the aquatic update's sea life (v4.05: with their dev eggs)
                 src('mob', 'Sea Turtle', 'TURTLE_SPAWN_EGG', 0, [['SEAGRASS', 0, 2]], 'Warm coastal shallows (2-10 deep, the hot climate). Glides slowly and comes up to the surface for air every half-minute or so. Peaceful; 30 HP. ' + L),
                 src('mob', 'Stingray', 'STINGRAY_SPAWN_EGG', 0, [], 'Glides low over sea floors 2-12 deep, now and then rising to skim just under the surface. No item drops. Hit one and it turns on you: it swims in close, arches its tail over its back and whips the barb forward (2 damage if you are right in front of it). Swim right on top of one and it stings you too. 12 HP.'),
-                src('mob', 'Jellyfish', 'JELLYFISH_SPAWN_EGG', 0, [], 'Drifts in blooms of 3-6 in water at least 7 deep, pulsing up and sinking back. Glows at dusk and night. Touching one stings (1 damage). No item drops. 4 HP.'),
+                src('mob', 'Jellyfish', 'JELLYFISH_SPAWN_EGG', 0, [], 'Drifts in blooms of 3-6 in water at least 7 deep, pulsing up and sinking back. Glows at dusk and night. Touching its bell or tentacles stings (1 damage, with a crackle of sparks). Comes in five colours. No item drops. 4 HP.'),
                 src('mob', 'Crab', 'CRAB_SPAWN_EGG', 0, [['RAW_CRAB', 1, 1]], 'Beaches and shallow sea floors. Scuttles sideways away when you come near. Can be shot with arrows, guns and thrown rocks. Killed while burning: Cooked Crab. ' + L),
                 src('mob', 'Starfish', 'STARFISH_SPAWN_EGG', 0, [['STARFISH', 1, 1]], 'Lies still on beaches and shallow sea floors. One punch picks it up.'),
                 src('mob', 'Skinwalker', 'SKINWALKER_SPAWN_EGG', 0, [['SKINWALKER_SHARD', 2, 2]], 'Haunts the ghost church.'),
@@ -33287,7 +33292,7 @@ const texBackpack = createBackpackIconTexture();
             if (SEA_SPECIES[species]) { // v4.04: the sea creatures' own parts and health
                 f.sea = true; f.hp = SEA_SPECIES[species].hp; f.speed = 0.6; f.stingCd = 0; f.angryT = 0;
                 f.flippers = built.flippers || null; f.head = built.head || null; f.wings = built.wings || null; f.tail = built.tail || null;
-                f.bellPivot = built.bellPivot || null; f.arms = built.arms || null; f.glowMats = built.glowMats || null;
+                f.bellPivot = built.bellPivot || null; f.arms = built.arms || null; f.glowMats = built.glowMats || null; f.reach = built.reach || 0; // v4.08: how far its tentacles hang
                 f.hx = Math.sin(yaw); f.hy = 0; f.hz = Math.cos(yaw);
             }
             built.group.position.set(x, y, z);
@@ -41405,55 +41410,200 @@ const texBackpack = createBackpackIconTexture();
         // and night, eight trailing tentacles and four frilly oral arms.
         // Its transparent parts draw before the water (renderOrder -1), so
         // the sea tints them instead of them shining over the surface
-        const JELLY_TINTS = [0xd890d8, 0x8ab8f0, 0xf0a0b8, 0x9af0dc];
+        // v4.08 (Jonah: "redesign them to make them look more pretty"):
+        // a smooth flared bell (a lathe, not a half ball) with a paler
+        // inner bell, a ring of glowing rim lights, four clover-shaped
+        // gonads in a contrasting colour, ten tentacles and four frilly
+        // oral arms that bend in three joints, so a wave rolls down them
+        // and they flare out on every pulse. Each jelly gets a matched
+        // palette. The geometry is shared by every jellyfish
+        const JELLY_PALETTES = [
+            { bell: 0xc8a8f4, inner: 0xf2e4ff, accent: 0xff86d4, glow: 0xc890ff }, // lavender / pink
+            { bell: 0x8cd2ff, inner: 0xdcf4ff, accent: 0xa77cff, glow: 0x66dcff }, // sky / violet (moon jelly)
+            { bell: 0xffaacb, inner: 0xffe4ef, accent: 0xffd27a, glow: 0xff8ab8 }, // rose / gold
+            { bell: 0x94f2da, inner: 0xe2fff7, accent: 0x6cb6ff, glow: 0x5cffd6 }, // mint / blue
+            { bell: 0xffc996, inner: 0xfff1de, accent: 0xff6a4a, glow: 0xffaa5a }  // peach / coral (sea nettle)
+        ];
+        let jellyGeoCache = null;
+        function jellyGeos() {
+            if (jellyGeoCache) return jellyGeoCache;
+            // the bell's outline, crown to the flared lip
+            const prof = [[0.001, 0.31], [0.08, 0.305], [0.16, 0.28], [0.23, 0.23], [0.285, 0.16], [0.32, 0.08], [0.338, 0.01], [0.35, -0.04], [0.37, -0.075]];
+            const bell = new THREE.LatheGeometry(prof.map(p => new THREE.Vector2(p[0], p[1])), 24);
+            const inner = new THREE.LatheGeometry(prof.slice(0, 7).map(p => new THREE.Vector2(p[0] * 0.8, p[1] * 0.78 - 0.01)), 18);
+            // the rim lights: 16 tiny gems merged into one mesh
+            const gem = new THREE.OctahedronGeometry(0.022, 0);
+            const gp = gem.attributes.position.array;
+            const rimPos = new Float32Array(gp.length * 16);
+            for (let k = 0; k < 16; k++) {
+                const a = k / 16 * Math.PI * 2, ox = Math.cos(a) * 0.36, oz = Math.sin(a) * 0.36;
+                for (let v = 0; v < gp.length; v += 3) {
+                    rimPos[k * gp.length + v] = gp[v] + ox;
+                    rimPos[k * gp.length + v + 1] = gp[v + 1] - 0.065;
+                    rimPos[k * gp.length + v + 2] = gp[v + 2] + oz;
+                }
+            }
+            const rim = new THREE.BufferGeometry();
+            rim.setAttribute('position', new THREE.BufferAttribute(rimPos, 3));
+            rim.computeVertexNormals();
+            const gonad = new THREE.TorusGeometry(0.07, 0.017, 5, 14, Math.PI * 1.5);
+            const core = new THREE.SphereGeometry(0.12, 10, 6);
+            // a soft round glow (a sprite, so it has no hard edge)
+            const hc = document.createElement('canvas');
+            hc.width = hc.height = 64;
+            const hx = hc.getContext('2d');
+            const grad = hx.createRadialGradient(32, 32, 0, 32, 32, 32);
+            grad.addColorStop(0, 'rgba(255,255,255,1)');
+            grad.addColorStop(0.35, 'rgba(255,255,255,0.45)');
+            grad.addColorStop(1, 'rgba(255,255,255,0)');
+            hx.fillStyle = grad;
+            hx.fillRect(0, 0, 64, 64);
+            const halo = new THREE.CanvasTexture(hc);
+            // a tentacle segment and a ribbon segment, top at the origin
+            const tent = new THREE.CylinderGeometry(0.013, 0.009, 1, 5, 1); tent.translate(0, -0.5, 0);
+            const ribbon = new THREE.BoxGeometry(0.075, 1, 0.012); ribbon.translate(0, -0.5, 0);
+            jellyGeoCache = { bell, inner, rim, gonad, core, halo, tent, ribbon };
+            return jellyGeoCache;
+        }
         function buildJellyfishModel() {
+            const G = jellyGeos();
             const group = new THREE.Group();
-            const tint = JELLY_TINTS[Math.floor(Math.random() * JELLY_TINTS.length)];
-            const bellMat = new THREE.MeshLambertMaterial({ color: tint, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide });
-            const armMat = new THREE.MeshLambertMaterial({ color: tint, transparent: true, opacity: 0.42, depthWrite: false });
-            const glowMat = new THREE.MeshBasicMaterial({ color: tint, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
-            const haloMat = new THREE.MeshBasicMaterial({ color: tint, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+            const pal = JELLY_PALETTES[Math.floor(Math.random() * JELLY_PALETTES.length)];
+            const bellMat = new THREE.MeshLambertMaterial({ color: pal.bell, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide });
+            const innerMat = new THREE.MeshLambertMaterial({ color: pal.inner, emissive: pal.glow, emissiveIntensity: 0.18, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide });
+            const gonadMat = new THREE.MeshBasicMaterial({ color: pal.accent, transparent: true, opacity: 0.7, depthWrite: false });
+            const glowMat = new THREE.MeshBasicMaterial({ color: pal.glow, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+            const haloMat = new THREE.SpriteMaterial({ map: G.halo, color: pal.glow, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+            const rimMat = new THREE.MeshBasicMaterial({ color: pal.glow, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false });
+            // the tentacles fade out toward their tips, tinted toward the accent
+            const tentMats = [0.5, 0.36, 0.22].map((op, k) => new THREE.MeshLambertMaterial({ color: new THREE.Color(pal.bell).lerp(new THREE.Color(pal.accent), k * 0.3), transparent: true, opacity: op, depthWrite: false }));
+            const ribbonMat = new THREE.MeshLambertMaterial({ color: pal.inner, emissive: pal.accent, emissiveIntensity: 0.15, transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide });
             const bellPivot = new THREE.Group();
             group.add(bellPivot);
-            const bell = new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2), bellMat);
-            bellPivot.add(bell);
-            const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.32, 0.05, 14, 1, true), bellMat);
-            rim.position.y = -0.02;
-            bellPivot.add(rim);
-            const core = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 6), glowMat);
-            core.position.y = 0.09;
+            bellPivot.add(new THREE.Mesh(G.bell, bellMat));
+            bellPivot.add(new THREE.Mesh(G.inner, innerMat));
+            bellPivot.add(new THREE.Mesh(G.rim, rimMat));
+            for (let k = 0; k < 4; k++) {
+                const gm = new THREE.Mesh(G.gonad, gonadMat);
+                gm.rotation.x = -Math.PI / 2;
+                gm.rotation.z = k * Math.PI / 2 + Math.PI * 0.5;
+                gm.position.set(Math.cos(k * Math.PI / 2) * 0.085, 0.12, Math.sin(k * Math.PI / 2) * 0.085);
+                bellPivot.add(gm);
+            }
+            const core = new THREE.Mesh(G.core, glowMat);
+            core.position.y = 0.12;
             bellPivot.add(core);
-            const halo = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 8), haloMat);
-            halo.position.y = 0.02;
+            const halo = new THREE.Sprite(haloMat);
+            halo.scale.set(1.5, 1.5, 1.5);
+            halo.position.y = 0.05;
+            halo.renderOrder = -1;
             group.add(halo);
+            // a chain of three joints hanging from (ox, oy, oz), facing out at angle a
             const arms = [];
-            for (let k = 0; k < 8; k++) {
-                const a = k / 8 * Math.PI * 2;
+            let reach = 0;
+            const chain = (ox, oy, oz, a, lens, geo, mats, oral) => {
                 const pv = new THREE.Group();
-                pv.position.set(Math.cos(a) * 0.24, -0.03, Math.sin(a) * 0.24);
+                pv.position.set(ox, oy, oz);
+                pv.rotation.y = Math.PI / 2 - a; // local +z points away from the middle
                 group.add(pv);
-                const len = 0.5 + Math.random() * 0.4;
-                const m = new THREE.Mesh(new THREE.BoxGeometry(0.022, len, 0.022), armMat);
-                m.position.y = -len / 2;
-                pv.add(m);
-                pv.userData.ph = Math.random() * 6;
-                arms.push(pv);
+                const swing = new THREE.Group();
+                pv.add(swing);
+                const joints = [];
+                let parent = swing;
+                for (let k = 0; k < lens.length; k++) {
+                    const j = new THREE.Group();
+                    if (k > 0) j.position.y = -lens[k - 1];
+                    parent.add(j);
+                    const m = new THREE.Mesh(geo, mats[Math.min(k, mats.length - 1)]);
+                    m.scale.y = lens[k];
+                    j.add(m);
+                    joints.push(j);
+                    parent = j;
+                }
+                arms.push({ swing, joints, ph: Math.random() * 6, oral });
+                return lens.reduce((s, l) => s + l, 0);
+            };
+            for (let k = 0; k < 10; k++) {
+                const a = (k + Math.random() * 0.3) / 10 * Math.PI * 2;
+                const L = 0.75 + Math.random() * 0.4;
+                reach = Math.max(reach, chain(Math.cos(a) * 0.33, -0.06, Math.sin(a) * 0.33, a, [L * 0.38, L * 0.34, L * 0.28], G.tent, tentMats, false));
             }
             for (let k = 0; k < 4; k++) {
-                const pv = new THREE.Group();
-                pv.position.set(0, -0.02, 0);
-                pv.rotation.y = k * Math.PI / 4;
-                group.add(pv);
-                const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.42, 0.015), armMat);
-                m.position.y = -0.22;
-                pv.add(m);
-                pv.userData.ph = Math.random() * 6;
-                pv.userData.oral = true;
-                arms.push(pv);
+                const a = k * Math.PI / 2 + Math.PI / 4;
+                const L = 0.5 + Math.random() * 0.15;
+                chain(Math.cos(a) * 0.08, -0.02, Math.sin(a) * 0.08, a, [L * 0.36, L * 0.34, L * 0.3], G.ribbon, [ribbonMat], true);
             }
             group.traverse(o => { if (o.isMesh) o.renderOrder = -1; });
             scene.add(group);
-            return { group, bellPivot, arms, glowMats: [glowMat, haloMat], mats: [bellMat] };
+            return { group, bellPivot, arms, reach, glowMats: [glowMat, haloMat, rimMat, gonadMat], mats: [bellMat] };
+        }
+        // v4.08 (Jonah: "when they shock you, it should have like a little
+        // spark animation"): crackling arcs from the jelly to you, a burst
+        // of electric sparks where it touched, a few in front of your eyes,
+        // and the jelly itself flashes
+        const jellyArcs = [];
+        function jellyArcPoints(line, x0, y0, z0, x1, y1, z1) {
+            const pos = line.geometry.attributes.position;
+            const n = pos.count;
+            for (let k = 0; k < n; k++) {
+                const t = k / (n - 1), jit = (k === 0 || k === n - 1) ? 0 : 0.13;
+                pos.setXYZ(k, x0 + (x1 - x0) * t + (Math.random() - 0.5) * jit, y0 + (y1 - y0) * t + (Math.random() - 0.5) * jit, z0 + (z1 - z0) * t + (Math.random() - 0.5) * jit);
+            }
+            pos.needsUpdate = true;
+        }
+        function jellyShockFx(f, px, pcy, pz) {
+            // the touching point: from the jelly toward your middle
+            let dx = px - f.x, dy = pcy - (f.y - 0.25), dz = pz - f.z;
+            const d = Math.hypot(dx, dy, dz) || 1;
+            dx /= d; dy /= d; dz /= d;
+            const reachTo = Math.min(d, 0.55);
+            const cx = f.x + dx * reachTo, cy = f.y - 0.25 + dy * reachTo, cz = f.z + dz * reachTo;
+            for (let k = 0; k < 14; k++) {
+                const sp = 1.2 + Math.random() * 2.2;
+                let vx = Math.random() - 0.5, vy = Math.random() - 0.5, vz = Math.random() - 0.5;
+                const vl = Math.hypot(vx, vy, vz) || 1;
+                spawnFx('spark', cx, cy, cz, { size: 0.07 + Math.random() * 0.07, life: 0.18 + Math.random() * 0.25, vx: vx / vl * sp, vy: vy / vl * sp, vz: vz / vl * sp, grow: -0.6, additive: true });
+            }
+            // a few right in front of your eyes, so you always see the zap
+            const dir = new THREE.Vector3();
+            camera.getWorldDirection(dir);
+            for (let k = 0; k < 5; k++) {
+                const ex = camera.position.x + dir.x * 0.55 + (Math.random() - 0.5) * 0.35;
+                const ey = camera.position.y + dir.y * 0.55 - 0.08 + (Math.random() - 0.5) * 0.25;
+                const ez = camera.position.z + dir.z * 0.55 + (Math.random() - 0.5) * 0.35;
+                spawnFx('spark', ex, ey, ez, { size: 0.035 + Math.random() * 0.03, life: 0.15 + Math.random() * 0.15, vx: (Math.random() - 0.5) * 1.2, vy: (Math.random() - 0.5) * 1.2, vz: (Math.random() - 0.5) * 1.2, grow: -0.5, additive: true });
+            }
+            // two or three jagged arcs, from the bell's rim to the touch point
+            const col = (f.glowMats && f.glowMats[0]) ? f.glowMats[0].color.clone().lerp(new THREE.Color(0xffffff), 0.55) : new THREE.Color(0xdff4ff);
+            const nArcs = 2 + (Math.random() < 0.5 ? 1 : 0);
+            for (let k = 0; k < nArcs; k++) {
+                const g = new THREE.BufferGeometry();
+                g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(8 * 3), 3));
+                const mat = new THREE.LineBasicMaterial({ color: k === 0 ? 0xffffff : col, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false });
+                const line = new THREE.Line(g, mat);
+                line.renderOrder = 4;
+                line.frustumCulled = false;
+                const a = Math.random() * Math.PI * 2;
+                const arc = { line, age: 0, life: 0.3 + Math.random() * 0.15, rejag: 0,
+                    x0: f.x + Math.cos(a) * 0.3, y0: f.y - 0.07 - Math.random() * 0.4, z0: f.z + Math.sin(a) * 0.3,
+                    x1: cx + (Math.random() - 0.5) * 0.2, y1: cy + (Math.random() - 0.5) * 0.2, z1: cz + (Math.random() - 0.5) * 0.2 };
+                jellyArcPoints(line, arc.x0, arc.y0, arc.z0, arc.x1, arc.y1, arc.z1);
+                scene.add(line);
+                jellyArcs.push(arc);
+            }
+            while (jellyArcs.length > 12) { const o = jellyArcs.shift(); scene.remove(o.line); o.line.geometry.dispose(); o.line.material.dispose(); }
+            f.shockT = 0.5;
+        }
+        function updateJellyArcs(delta) {
+            for (let i = jellyArcs.length - 1; i >= 0; i--) {
+                const a = jellyArcs[i];
+                a.age += delta;
+                if (a.age >= a.life) { scene.remove(a.line); a.line.geometry.dispose(); a.line.material.dispose(); jellyArcs.splice(i, 1); continue; }
+                // re-jag ~25 times a second so it crackles, and flicker
+                a.rejag -= delta;
+                if (a.rejag <= 0) { a.rejag = 0.04; jellyArcPoints(a.line, a.x0, a.y0, a.z0, a.x1, a.y1, a.z1); }
+                a.line.material.opacity = (1 - a.age / a.life) * (Math.random() < 0.2 ? 0.25 : 1);
+            }
         }
         function buildSeaCreatureModel(species) {
             if (species === 'turtle') return buildSeaTurtleModel();
@@ -41690,21 +41840,43 @@ const texBackpack = createBackpackIconTexture();
                 // the bell squeezes on the pulse; the arms trail and wave
                 const sq = 1 - pk * 0.22;
                 f.bellPivot.scale.set(sq, 1 + pk * 0.18, sq);
+                // v4.08: three-jointed arms - a wave rolls down each one,
+                // the tentacles flare out on the squeeze and their tips
+                // whip back in after it
                 for (const a of f.arms) {
-                    a.rotation.x = Math.sin(f.t * 1.7 + a.userData.ph) * (a.userData.oral ? 0.15 : 0.28) + pk * 0.2;
-                    a.rotation.z = Math.cos(f.t * 1.3 + a.userData.ph) * 0.22;
+                    const amp = a.oral ? 0.16 : 0.24;
+                    a.swing.rotation.x = (a.oral ? -(0.22 + pk * 0.12) : -(0.1 + pk * 0.45)) + Math.sin(f.t * 1.5 + a.ph) * amp * 0.5;
+                    a.swing.rotation.z = Math.cos(f.t * 1.2 + a.ph) * 0.12;
+                    for (let k = 1; k < a.joints.length; k++) {
+                        const j = a.joints[k];
+                        j.rotation.x = Math.sin(f.t * 1.9 + a.ph - k * 0.9) * amp + (a.oral ? 0 : pk * 0.22 * k);
+                        j.rotation.z = Math.cos(f.t * 1.5 + a.ph - k * 0.8) * amp * 0.6;
+                    }
                 }
                 const g = seaNightGlow();
                 const flick = 0.85 + 0.15 * Math.sin(f.t * 2.3 + f.driftYaw);
-                f.glowMats[0].opacity = (0.08 + 0.62 * g) * flick;
-                f.glowMats[1].opacity = 0.12 * g * flick;
-                // it stings what touches it
+                // v4.08: just after it stings, it flashes and flickers
+                if (f.shockT > 0) f.shockT -= delta;
+                const zap = f.shockT > 0 ? (f.shockT / 0.5) * (Math.random() < 0.3 ? 0.3 : 1) : 0;
+                f.glowMats[0].opacity = Math.min(1, (0.1 + 0.62 * g) * flick + zap * 0.8);
+                f.glowMats[1].opacity = Math.min(0.9, (0.05 + 0.4 * g) * flick + pk * 0.06 + zap * 0.6);
+                f.glowMats[2].opacity = Math.min(1, (0.35 + 0.6 * g) * (0.75 + 0.25 * Math.sin(f.t * 3.1 + f.driftYaw * 2)) + zap);
+                f.glowMats[3].opacity = Math.min(1, 0.62 + 0.3 * g + zap * 0.4);
+                // it stings what touches it. v4.08 (Jonah: "they can't seem
+                // to hurt me"): it only counted your body's middle coming
+                // within 0.6 of the jelly's centre, so brushing its bell or
+                // tentacles never stung. Now any part of you, feet to head,
+                // touching the bell or the tentacles hanging under it counts
                 if (playerInSea && f.stingCd <= 0 && !isDead && !godModeEnabled) {
-                    const hx = f.x - px, hz = f.z - pz, vyd = f.y - pcy; // v4.07: your body's middle
-                    if (hx * hx + hz * hz < 0.6 * 0.6 && vyd > -1.1 && vyd < 1.1) {
+                    const hx = f.x - px, hz = f.z - pz;
+                    const feetY = py - EYE_HEIGHT, headY = feetY + PLAYER_HEIGHT;
+                    const reachR = 0.42 + PLAYER_RADIUS; // the bell, and the tentacles fanning out
+                    const topY = f.y + 0.33, botY = f.y - (f.reach || 0.9);
+                    if (hx * hx + hz * hz < reachR * reachR && headY > botY && feetY < topY) {
                         f.stingCd = 1.2;
                         takeDamage(1, 'You were stung by a Jellyfish.', { x: f.x, z: f.z });
                         aquaSoundAt(f.x, f.y, f.z, 'jellyfishSting', 0.7, 1, 'hit', 0.4, 1.6);
+                        jellyShockFx(f, px, pcy, pz);
                     }
                 }
                 f.group.position.set(f.x, f.y, f.z);
@@ -56621,7 +56793,17 @@ const texBackpack = createBackpackIconTexture();
                 ".wyw.",
                 "..w..",
                 "....."
-            ], { w: '#fffbe0', y: '#ffe066' })
+            ], { w: '#fffbe0', y: '#ffe066' }),
+            // v4.08: a jellyfish's electric spark
+            spark: fxCanvasTex([
+                "...b...",
+                "...c...",
+                "b.cwc.b",
+                ".cwwwc.",
+                "b.cwc.b",
+                "...c...",
+                "...b..."
+            ], { w: '#ffffff', c: '#bff2ff', b: '#6ad0ff' })
         };
         const fxFlatGeo = (() => { const p = new THREE.PlaneGeometry(1, 1); p.rotateX(-Math.PI / 2); return p; })();
         const fxParticles = [];
@@ -56633,6 +56815,7 @@ const texBackpack = createBackpackIconTexture();
             const mat = flat
                 ? new THREE.MeshBasicMaterial({ map: FX_TEX[kind], transparent: true, depthWrite: false, opacity: o.opacity || 0.9 })
                 : new THREE.SpriteMaterial({ map: FX_TEX[kind], transparent: true, depthWrite: false, opacity: o.opacity || 1 });
+            if (o.additive) mat.blending = THREE.AdditiveBlending; // v4.08: glowing sparks
             const obj = flat ? new THREE.Mesh(fxFlatGeo, mat) : new THREE.Sprite(mat);
             if (flat) obj.rotation.y = Math.random() * Math.PI * 2;
             obj.position.set(x, y, z);
@@ -56648,6 +56831,7 @@ const texBackpack = createBackpackIconTexture();
             });
         }
         function updateFx(delta) {
+            updateJellyArcs(delta); // v4.08
             for (let i = fxParticles.length - 1; i >= 0; i--) {
                 const p = fxParticles[i];
                 p.age += delta;
