@@ -3385,6 +3385,12 @@
                 // since then (up to WN_MAX); opening an older file never lowers it.
                 // A first-ever open (no key yet) shows just the current version.
                 var CRYPTOGRAD_UPDATES = [
+                    { v: '4.11', title: 'VR rod, Kalashnikov and ammo', notes: [
+                        'In VR the fishing rod stands upright in your hand with the line hanging below it, instead of lying sideways off to the right.',
+                        'In VR the Kalashnikov is tilted about 15 degrees forward. Your aim follows the barrel.',
+                        'Ammo held in VR (revolver and rifle rounds, shotgun shells) is now cartridge-sized instead of bigger than the gun.',
+                        'The butterfly net is back to its proper size in VR.'
+                    ] },
                     { v: '4.10', title: 'VR held items and XP', notes: [
                         'In VR the fishing rod is about a third smaller and sits in your hand by its handle, instead of floating in front of it.',
                         'Blocks held in VR (chests, dirt, anything cube-shaped) sit in your fingers against your palm, instead of around the middle of your hand.',
@@ -72786,7 +72792,7 @@ const texBackpack = createBackpackIconTexture();
         // laser points. Other items are a bit bigger too.
         const VR_POINT_ITEMS = {
             [BLOCK_TYPES.REVOLVER]: { len: 0.34, tilt: 0.5, raise: 0.035 }, // v3.95 (Jonah: "tilted forward a tad, and raised up slightly in the hand"): 0.35 -> 0.5 rad, and 3.5 cm up the gun's own up // v3.94 (Jonah: "the pistol should be tilted forward more"): muzzle 20 degrees below the pointer - the aim follows the barrel
-            [BLOCK_TYPES.KALASHNIKOV]: { len: 0.88 },
+            [BLOCK_TYPES.KALASHNIKOV]: { len: 0.88, tilt: 0.26 }, // v4.11 (Jonah: "tilted forward like 15 degrees"); the aim follows the barrel
             [BLOCK_TYPES.SHOTGUN]: { len: 1.0, tilt: 0.72, raise: 0.1 }, // v4.02 (Jonah: "moved slightly up, the hand is kind of clipping through the gun"): 6.5 -> 10 cm // v4.01 (Jonah: "raised slightly and tilted forward slightly"): 0.6 -> 0.72 rad, 4 -> 6.5 cm // v4.00 (Jonah: "raised slightly in the hand and tilted forward more"): 0.35 -> 0.6 rad, + 4 cm up // v3.97 (Jonah: "tilted forward about 20 more degrees"); the aim follows the barrel
             [BLOCK_TYPES.PORTAL_GUN]: { len: 0.55 },
             [BLOCK_TYPES.GRAVITY_GUN]: { len: 0.6 },
@@ -72794,7 +72800,13 @@ const texBackpack = createBackpackIconTexture();
         };
         // v4.09: real lengths (longest side, metres) for 3D held models
         const VR_HELD_LEN = {
-            [BLOCK_TYPES.FISHING_ROD]: 0.64, [BLOCK_TYPES.BOW]: 0.7, // v4.10 (Jonah: "the fishing rod is way too big ... about 33 percent smaller"): 0.95 -> 0.64 [BLOCK_TYPES.BUTTERFLY_NET]: 0.85,
+            [BLOCK_TYPES.FISHING_ROD]: 0.64, // v4.10 (Jonah: "the fishing rod is way too big ... about 33 percent smaller"): 0.95 -> 0.64
+            [BLOCK_TYPES.BOW]: 0.7, [BLOCK_TYPES.BUTTERFLY_NET]: 0.85, // v4.11: v4.10's rod comment swallowed the net's entry
+            // v4.11 (Jonah: "the ammunition looks huge in your hand, it's bigger
+            // than the gun"): flat items get the 52 cm flat-item size below, so
+            // the cartridges get their own small real sizes
+            [BLOCK_TYPES.REVOLVER_ROUND]: 0.07, [BLOCK_TYPES.RIFLE_ROUND]: 0.09, [BLOCK_TYPES.SHOTGUN_SHELL]: 0.08,
+            [BLOCK_TYPES.MORTAR_ROUND]: 0.3,
             [BLOCK_TYPES.TORCH]: 0.32, [BLOCK_TYPES.HANG_GLIDER]: 0.55, [BLOCK_TYPES.WATERING_CAN]: 0.32,
             [BLOCK_TYPES.BOAT]: 0.4, [BLOCK_TYPES.TANK]: 0.32, [BLOCK_TYPES.HANDCART]: 0.26,
             [BLOCK_TYPES.LOCOMOTIVE]: 0.3, [BLOCK_TYPES.CARGO_CARRIAGE]: 0.28, [BLOCK_TYPES.BED]: 0.3
@@ -72825,7 +72837,12 @@ const texBackpack = createBackpackIconTexture();
             const rodHolder = handToolShownType === BLOCK_TYPES.FISHING_ROD && handToolGroup.children[0] && handToolGroup.children[0].userData.rodFull
                 ? handToolGroup.children[0].userData.rodFull.parent : null;
             if (rodHolder) {
-                rodHolder.rotation.set(0, 0, 0);
+                // v4.11 (Jonah: "the fishing rod is sideways, facing to the
+                // right"): with no turn the flat sprite lay sideways, its line
+                // and hook out past the back of the hand (+x). A quarter turn
+                // round the rod's own axis stands the sprite up, line hanging
+                // below the rod (sprite +x -> -z, down/forward under the hold pitch)
+                rodHolder.rotation.set(0, Math.PI / 2, 0);
                 rodHolder.position.set(0, 0, 0);
                 vrHeldRebuild = true;
             }
