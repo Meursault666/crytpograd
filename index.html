@@ -3385,6 +3385,12 @@
                 // since then (up to WN_MAX); opening an older file never lowers it.
                 // A first-ever open (no key yet) shows just the current version.
                 var CRYPTOGRAD_UPDATES = [
+                    { v: '4.12', title: 'Underwater fog, VR net and gun fixes', notes: [
+                        'Under water the world fades into thick blue fog after about 20 blocks, darker at night. In VR your view also gets a blue wash, deeper at the edges.',
+                        'In VR the butterfly net is the right way up: hoop at the top, handle in your fist.',
+                        'In VR the Kalashnikov tilts further forward (about 27 degrees).',
+                        'In VR bullets now come out of the end of the gun instead of from your face.'
+                    ] },
                     { v: '4.11', title: 'VR rod, Kalashnikov and ammo', notes: [
                         'In VR the fishing rod stands upright in your hand with the line hanging below it, instead of lying sideways off to the right.',
                         'In VR the Kalashnikov is tilted about 15 degrees forward. Your aim follows the barrel.',
@@ -51384,6 +51390,8 @@ const texBackpack = createBackpackIconTexture();
         }
         let drownDamageTimer = 0;
         let isHeadInWater = false;
+        let underwaterK = 0; // v4.12: 0..1, eased - the underwater fog / VR tint
+        const UNDERWATER_FOG = new THREE.Color(0x1f5a94), UNDERWATER_FOG_TMP = new THREE.Color();
         const oxygenBarEl = document.getElementById('oxygen-bar');
 
         const BUBBLE_FULL_SVG = `<svg viewBox="0 0 16 16" class="w-full h-full drop-shadow">
@@ -52895,6 +52903,18 @@ const texBackpack = createBackpackIconTexture();
             // chunks show (the base density keeps easing as before)
             fogBaseDensity += (fogTarget - fogBaseDensity) * 0.03;
             scene.fog.density = telescopeFogDensity(fogBaseDensity);
+            // v4.12 (Jonah: "when you are underwater, it should look more like
+            // you are underwater"): with your head under water, a thick blue
+            // fog (about 20 blocks of murky sight, darker at night) and a sky
+            // that matches it. Eased in and out over ~0.2 s
+            underwaterK += ((isHeadInWater ? 1 : 0) - underwaterK) * 0.2;
+            if (underwaterK < 0.01 && !isHeadInWater) underwaterK = 0;
+            if (underwaterK > 0) {
+                UNDERWATER_FOG_TMP.copy(UNDERWATER_FOG).multiplyScalar(0.3 + 0.7 * dayness);
+                scene.fog.color.lerp(UNDERWATER_FOG_TMP, underwaterK);
+                scene.background.lerp(UNDERWATER_FOG_TMP, underwaterK);
+                scene.fog.density += (0.075 - scene.fog.density) * underwaterK;
+            }
 
             // Sun disc: warm orange at the horizon, pale yellow-white up high,
             // slightly larger at the horizon, and fades out as it sinks below it
@@ -53992,6 +54012,11 @@ const texBackpack = createBackpackIconTexture();
             const b = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.22), GUN_MATS.flash);
             b.position.set(0, y, z - 0.07);
             gun.add(b);
+            // v4.12: marks the muzzle, so VR shots leave the barrel
+            const mk = new THREE.Object3D();
+            mk.position.set(0, y, z);
+            mk.userData.isMuzzle = true;
+            gun.add(mk);
         }
         function buildRevolverModel() {
             const root = new THREE.Group();
@@ -57243,6 +57268,7 @@ const texBackpack = createBackpackIconTexture();
             playSound(g.perShell ? 'gunPump' : 'gunReloadEnd', 0.7);
         }
         const _gunDir = new THREE.Vector3();
+        const _gunMuzzleV = new THREE.Vector3(); // v4.12
         const _gunEuler = new THREE.Euler(0, 0, 0, 'YXZ');
         const _gunRight = new THREE.Vector3(), _gunUp = new THREE.Vector3(); // v3.70: the shotgun's cone
         const bulletGeo = new THREE.BoxGeometry(0.035, 0.035, 0.9); // a short bright tracer, long along +z
@@ -57263,6 +57289,16 @@ const texBackpack = createBackpackIconTexture();
             gunCooldown = (gunCooldown < 0 && gunCooldown > -0.05 ? gunCooldown : 0) + g.rof; // keeps full auto on its beat
             const spread = (gunAiming ? g.aimSpread : g.spread) + gunBloom;
             const pellets = g.pellets || 1; // v3.70: a shotgun shell is 8 pellets, each its own bullet
+            // v4.12 (Jonah: in VR "it looks like the bullets are being shot out
+            // of your face rather than the end of the gun"): shots started
+            // half a block ahead of the camera, which in VR is your head. With
+            // the gun in your VR hand they now start at its muzzle
+            let fromMuzzle = false;
+            if (vrSession && handToolGroup.parent === vrHold) {
+                let mk = null;
+                handToolGroup.traverse((o) => { if (!mk && o.userData && o.userData.isMuzzle) mk = o; });
+                if (mk) { mk.updateWorldMatrix(true, false); mk.getWorldPosition(_gunMuzzleV); fromMuzzle = true; }
+            }
             for (let pi = 0; pi < pellets; pi++) {
                 camera.getWorldDirection(_gunDir);
                 if (pellets > 1) {
@@ -57277,9 +57313,9 @@ const texBackpack = createBackpackIconTexture();
                     _gunDir.z += (Math.random() - 0.5) * 2 * spread;
                 }
                 _gunDir.normalize();
-                const px = camera.position.x + _gunDir.x * 0.5;
-                const py = camera.position.y + _gunDir.y * 0.5 - 0.08;
-                const pz = camera.position.z + _gunDir.z * 0.5;
+                const px = fromMuzzle ? _gunMuzzleV.x : camera.position.x + _gunDir.x * 0.5;
+                const py = fromMuzzle ? _gunMuzzleV.y : camera.position.y + _gunDir.y * 0.5 - 0.08;
+                const pz = fromMuzzle ? _gunMuzzleV.z : camera.position.z + _gunDir.z * 0.5;
                 const mesh = new THREE.Mesh(bulletGeo, bulletMat);
                 if (pellets > 1) mesh.scale.set(0.8, 0.8, 0.45); // shorter tracers for the shot
                 mesh.position.set(px, py, pz);
@@ -72792,7 +72828,7 @@ const texBackpack = createBackpackIconTexture();
         // laser points. Other items are a bit bigger too.
         const VR_POINT_ITEMS = {
             [BLOCK_TYPES.REVOLVER]: { len: 0.34, tilt: 0.5, raise: 0.035 }, // v3.95 (Jonah: "tilted forward a tad, and raised up slightly in the hand"): 0.35 -> 0.5 rad, and 3.5 cm up the gun's own up // v3.94 (Jonah: "the pistol should be tilted forward more"): muzzle 20 degrees below the pointer - the aim follows the barrel
-            [BLOCK_TYPES.KALASHNIKOV]: { len: 0.88, tilt: 0.26 }, // v4.11 (Jonah: "tilted forward like 15 degrees"); the aim follows the barrel
+            [BLOCK_TYPES.KALASHNIKOV]: { len: 0.88, tilt: 0.48 }, // v4.12 (Jonah: "still needs to be tilted forward more"): 15 -> 27.5 deg // v4.11 (Jonah: "tilted forward like 15 degrees"); the aim follows the barrel
             [BLOCK_TYPES.SHOTGUN]: { len: 1.0, tilt: 0.72, raise: 0.1 }, // v4.02 (Jonah: "moved slightly up, the hand is kind of clipping through the gun"): 6.5 -> 10 cm // v4.01 (Jonah: "raised slightly and tilted forward slightly"): 0.6 -> 0.72 rad, 4 -> 6.5 cm // v4.00 (Jonah: "raised slightly in the hand and tilted forward more"): 0.35 -> 0.6 rad, + 4 cm up // v3.97 (Jonah: "tilted forward about 20 more degrees"); the aim follows the barrel
             [BLOCK_TYPES.PORTAL_GUN]: { len: 0.55 },
             [BLOCK_TYPES.GRAVITY_GUN]: { len: 0.6 },
@@ -72844,6 +72880,17 @@ const texBackpack = createBackpackIconTexture();
                 // below the rod (sprite +x -> -z, down/forward under the hold pitch)
                 rodHolder.rotation.set(0, Math.PI / 2, 0);
                 rodHolder.position.set(0, 0, 0);
+                vrHeldRebuild = true;
+            }
+            // v4.12 (Jonah: "the bug net is upside down"): the net is built
+            // lying along +z (handle at -z, hoop and bag at +z), and the hold
+            // pitch sends item +z back toward the wrist. A quarter turn round x
+            // stands it along +y like the rod (+z -> +y): hoop out of the top
+            // of the fist, the handle end in it
+            const netRoot = handToolShownType === BLOCK_TYPES.BUTTERFLY_NET ? handToolGroup.children[0] : null;
+            if (netRoot) {
+                netRoot.rotation.set(-Math.PI / 2, 0, 0);
+                netRoot.position.set(0, 0, 0);
                 vrHeldRebuild = true;
             }
             if (pt) {
@@ -72903,6 +72950,9 @@ const texBackpack = createBackpackIconTexture();
             const cx = (vrBoxA.min.x + vrBoxA.max.x) / 2, cz = (vrBoxA.min.z + vrBoxA.max.z) / 2;
             const grabY = isBlock ? (vrBoxA.min.y + vrBoxA.max.y) / 2 : vrBoxA.min.y + sy * 0.2;
             handToolGroup.position.set(-cx, -grabY, -cz);
+            // v4.12: the net's handle (built at y -0.08, now z +0.08) goes in the
+            // fist, not the middle of the hoop's box
+            if (netRoot) { handToolGroup.position.x = 0; handToolGroup.position.z = -0.08; }
             if (isBlock) vrHoldExtra.copy(VR_BLOCK_OFFSET); // v4.10: in the fingers, not round the fist
         }
         function vrTakeHandTool(on) {
@@ -72963,6 +73013,29 @@ const texBackpack = createBackpackIconTexture();
         })();
         vrCam.add(vrHurtVig);
         let vrHurtK = 0;
+        // v4.12 (Jonah: underwater should look like it in VR): the flat
+        // game's blue #water-overlay is HTML, which the headset never shows.
+        // A blue-green wash over the view, deeper at the edges, while your
+        // head is under water (with the underwater fog in updateDayNightCycle)
+        const vrWaterTint = (() => {
+            const c = document.createElement('canvas');
+            c.width = c.height = 256;
+            const g = c.getContext('2d');
+            const grd = g.createRadialGradient(128, 128, 20, 128, 128, 128);
+            grd.addColorStop(0, 'rgba(30,110,200,0.28)');
+            grd.addColorStop(0.6, 'rgba(20,80,160,0.45)');
+            grd.addColorStop(1, 'rgba(8,40,95,0.8)');
+            g.fillStyle = grd;
+            g.fillRect(0, 0, 256, 256);
+            const m = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.7),
+                new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false }));
+            m.position.set(0, 0, -0.51);
+            m.renderOrder = 9989; // under the comfort vignette and hurt flash
+            m.frustumCulled = false;
+            m.visible = false;
+            return m;
+        })();
+        vrCam.add(vrWaterTint);
         function vrOnHurt(amount) {
             if (!vrSession) return;
             vrHurtK = Math.min(1, Math.max(vrHurtK, 0.65 + amount * 0.08));
@@ -73497,6 +73570,8 @@ const texBackpack = createBackpackIconTexture();
             vrVig.visible = vrVigK > 0;
             // v4.09: the hurt flash fades over about half a second
             if (vrHurtK > 0) vrHurtK = Math.max(0, vrHurtK - delta * 2.2);
+            vrWaterTint.material.opacity = underwaterK; // v4.12
+            vrWaterTint.visible = underwaterK > 0;
             vrHurtVig.material.opacity = vrHurtK;
             vrHurtVig.visible = vrHurtK > 0;
             vrCam.far = camera.far;
