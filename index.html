@@ -3385,6 +3385,11 @@
                 // since then (up to WN_MAX); opening an older file never lowers it.
                 // A first-ever open (no key yet) shows just the current version.
                 var CRYPTOGRAD_UPDATES = [
+                    { v: '4.10', title: 'VR held items and XP', notes: [
+                        'In VR the fishing rod is about a third smaller and sits in your hand by its handle, instead of floating in front of it.',
+                        'Blocks held in VR (chests, dirt, anything cube-shaped) sit in your fingers against your palm, instead of around the middle of your hand.',
+                        'Your XP level and XP bar now show in the VR HUD, above the hotbar.'
+                    ] },
                     { v: '4.09', title: 'Map button, JEI on phones, VR hurt and air', notes: [
                         'The pause menu has a Map button, so you can open the world map in VR (or anywhere without an M key).',
                         'JEI works on phones: with your inventory or another item screen open, tap the JEI button on the left to slide the item list over the right half of the screen. Tap an item to see its recipes.',
@@ -72789,17 +72794,41 @@ const texBackpack = createBackpackIconTexture();
         };
         // v4.09: real lengths (longest side, metres) for 3D held models
         const VR_HELD_LEN = {
-            [BLOCK_TYPES.FISHING_ROD]: 0.95, [BLOCK_TYPES.BOW]: 0.7, [BLOCK_TYPES.BUTTERFLY_NET]: 0.85,
+            [BLOCK_TYPES.FISHING_ROD]: 0.64, [BLOCK_TYPES.BOW]: 0.7, // v4.10 (Jonah: "the fishing rod is way too big ... about 33 percent smaller"): 0.95 -> 0.64 [BLOCK_TYPES.BUTTERFLY_NET]: 0.85,
             [BLOCK_TYPES.TORCH]: 0.32, [BLOCK_TYPES.HANG_GLIDER]: 0.55, [BLOCK_TYPES.WATERING_CAN]: 0.32,
             [BLOCK_TYPES.BOAT]: 0.4, [BLOCK_TYPES.TANK]: 0.32, [BLOCK_TYPES.HANDCART]: 0.26,
             [BLOCK_TYPES.LOCOMOTIVE]: 0.3, [BLOCK_TYPES.CARGO_CARRIAGE]: 0.28, [BLOCK_TYPES.BED]: 0.3
         };
         let vrHeldPoint = false;
         const vrHoldQ = new THREE.Quaternion();
+        // v4.10 (Jonah: a held chest "is in the middle of your hand. it
+        // should look like you are holding the block"): blocks were centred
+        // on the grip, so the fist sat inside the cube. They now sit against
+        // the palm side (-x in right-hand grip space) and toward the
+        // knuckles (-y), so the curled fingers close round one edge.
+        const VR_BLOCK_OFFSET = new THREE.Vector3(-0.075, -0.035, -0.01);
+        const vrHoldExtra = new THREE.Vector3();
+        // v4.10: the rod's first-person holder is straightened in VR; the
+        // model is rebuilt when VR ends (like a straightened gun)
+        let vrHeldRebuild = false;
+        const vrGripV = new THREE.Vector3();
         function vrFitHeld() {
             vrHeldFor = handToolShownType;
+            vrHoldExtra.set(0, 0, 0);
             const pt = VR_POINT_ITEMS[handToolShownType];
             vrHeldPoint = !!pt;
+            // v4.10 (Jonah: the rod is "floating in front of the hand instead
+            // of in the hand"): the rod is a diagonal sprite turned 45 deg in a
+            // tilted holder, so the bounding-box middle used below was far
+            // from the cork handle. Undo the holder's first-person tilt (the
+            // rod then runs straight up its +y) and grab the handle itself
+            const rodHolder = handToolShownType === BLOCK_TYPES.FISHING_ROD && handToolGroup.children[0] && handToolGroup.children[0].userData.rodFull
+                ? handToolGroup.children[0].userData.rodFull.parent : null;
+            if (rodHolder) {
+                rodHolder.rotation.set(0, 0, 0);
+                rodHolder.position.set(0, 0, 0);
+                vrHeldRebuild = true;
+            }
             if (pt) {
                 const root = handToolGroup.children[0], gun = root && root.children[0];
                 const grip = pt.grip || (GUN_HOLD[handToolShownType] && GUN_HOLD[handToolShownType].grip) || [0, 0, 0];
@@ -72846,9 +72875,18 @@ const texBackpack = createBackpackIconTexture();
                 if (aspect < 1.7) isBlock = true; // held in the palm like a block
             } else scale = Math.min(0.52 / size, 0.06 / thin); // v3.93: a bit bigger (was 0.14 / 0.45 / 0.04)
             vrHold.scale.setScalar(scale);
+            if (rodHolder) {
+                // the cork handle: sprite pixel (1.5, 13.5) = (-0.375, -0.375),
+                // turned 45 deg = (0, -0.53), + the sprite's 0.45 lift
+                vrGripV.set(0, -0.08, 0);
+                rodHolder.localToWorld(vrGripV).applyMatrix4(vrInvM);
+                handToolGroup.position.set(-vrGripV.x, -vrGripV.y, -vrGripV.z);
+                return;
+            }
             const cx = (vrBoxA.min.x + vrBoxA.max.x) / 2, cz = (vrBoxA.min.z + vrBoxA.max.z) / 2;
             const grabY = isBlock ? (vrBoxA.min.y + vrBoxA.max.y) / 2 : vrBoxA.min.y + sy * 0.2;
             handToolGroup.position.set(-cx, -grabY, -cz);
+            if (isBlock) vrHoldExtra.copy(VR_BLOCK_OFFSET); // v4.10: in the fingers, not round the fist
         }
         function vrTakeHandTool(on) {
             if (on) {
@@ -72860,7 +72898,7 @@ const texBackpack = createBackpackIconTexture();
                 handToolGroup.rotation.copy(HAND_TOOL_ROT);
                 handToolGroup.scale.copy(HAND_TOOL_SCALE);
                 // v3.93: a gun straightened for VR gets its first-person tilt back
-                if (vrHeldPoint) { vrHeldPoint = false; handToolShownType = -1; syncHandTool(); }
+                if (vrHeldPoint || vrHeldRebuild) { vrHeldPoint = false; vrHeldRebuild = false; vrHoldExtra.set(0, 0, 0); handToolShownType = -1; syncHandTool(); }
             }
         }
         // comfort vignette: dark edges while the stick moves or smooth-turns you
@@ -73427,7 +73465,7 @@ const texBackpack = createBackpackIconTexture();
                 vrHold.position.set(0, (pt && pt.raise) || 0, 0).applyQuaternion(vrHoldQ).add(VR_HOLD_POS);
             } else {
                 vrHold.rotation.set(VR_HOLD_PITCH + (vrSwingT > 0 ? Math.sin(vrSwingT) * 0.35 : 0), 0, 0);
-                vrHold.position.copy(VR_HOLD_POS);
+                vrHold.position.copy(VR_HOLD_POS).add(vrHoldExtra); // v4.10: + a held block's palm offset
             }
             // v3.87: comfort vignette - stronger for sprinting and smooth turning
             let vigTarget = 0;
@@ -73554,7 +73592,7 @@ const texBackpack = createBackpackIconTexture();
             // the bubbles were only the flat page's HTML row
             const airShown = playerAir < MAX_AIR || (isHeadInWater && !morphBreathesWater());
             const airBubbles = airShown ? Math.ceil((playerAir / MAX_AIR) * 10) : -1;
-            let sig = selectedHotbarIndex + '|' + playerHealth + '/' + MAX_HEALTH + '/' + playerAbsorption + '|' + playerHunger + '|' + airBubbles + '|' + vrIconsLoaded + '|';
+            let sig = selectedHotbarIndex + '|' + playerHealth + '/' + MAX_HEALTH + '/' + playerAbsorption + '|' + playerHunger + '|' + airBubbles + '|' + vrIconsLoaded + '|' + xpPoints + '|';
             for (const s of hotbarSlots) sig += s.type + ':' + s.count + ':' + (s.count > 0 && s.type !== 0 && toolDurabilityMax(s.type) > 0 ? slotDurability(s) : '') + ',';
             for (const l of chat) sig += '|' + l.at;
             if (sig === vrHudSig) return;
@@ -73642,6 +73680,23 @@ const texBackpack = createBackpackIconTexture();
             // hotbar
             g.imageSmoothingEnabled = false;
             const nSlots = Math.min(9, hotbarSlots.length), slotX0 = Math.round((W - nSlots * 100 + 4) / 2);
+            // v4.10 (Jonah: "exp levels don't show in vr"): the flat game's
+            // green XP bar over the hotbar, with the level number on it
+            {
+                const lvl = xpLevel();
+                const into = xpPoints - totalXpForLevel(lvl), span = xpToNextLevel(lvl);
+                const bx = slotX0, bw = nSlots * 100 - 4, by = 327;
+                g.fillStyle = 'rgba(0,0,0,0.65)';
+                g.fillRect(bx, by, bw, 9);
+                g.fillStyle = '#7ee83d';
+                g.fillRect(bx + 1, by + 1, Math.max(0, Math.min(1, span > 0 ? into / span : 0)) * (bw - 2), 7);
+                g.font = 'bold 28px sans-serif';
+                g.textAlign = 'center';
+                g.lineWidth = 6; g.strokeStyle = '#1a3305';
+                g.strokeText(String(lvl), W / 2, by - 6);
+                g.fillStyle = '#7ee83d';
+                g.fillText(String(lvl), W / 2, by - 6);
+            }
             for (let i = 0; i < nSlots; i++) {
                 const x = slotX0 + i * 100, y = 340, s = hotbarSlots[i];
                 g.fillStyle = 'rgba(20,20,24,0.78)';
