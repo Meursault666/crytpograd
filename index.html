@@ -1099,6 +1099,8 @@
         #tc-quick { position: fixed; top: calc(60px + env(safe-area-inset-top, 0px)); left: calc(8px + env(safe-area-inset-left, 0px)); z-index: 80; width: 44px; height: 56px; display: none; }
         #tc-quick svg { width: 24px; height: 24px; }
         #tc-quick .tc-lbl { font-size: 11px; }
+        /* v4.09: opens JEI on a phone */
+        #tc-jei { position: fixed; top: calc(124px + env(safe-area-inset-top, 0px)); left: calc(8px + env(safe-area-inset-left, 0px)); z-index: 80; width: 44px; height: 44px; display: none; font: bold 13px sans-serif; color: #fff; align-items: center; justify-content: center; }
         /* the chest / backpack grids were capped at 38% of the screen height
            and squashed to a strip on a phone: show them whole and let the
            screen scroll instead */
@@ -3383,6 +3385,15 @@
                 // since then (up to WN_MAX); opening an older file never lowers it.
                 // A first-ever open (no key yet) shows just the current version.
                 var CRYPTOGRAD_UPDATES = [
+                    { v: '4.09', title: 'Map button, JEI on phones, VR hurt and air', notes: [
+                        'The pause menu has a Map button, so you can open the world map in VR (or anywhere without an M key).',
+                        'JEI works on phones: with your inventory or another item screen open, tap the JEI button on the left to slide the item list over the right half of the screen. Tap an item to see its recipes.',
+                        'In VR you can see when you get hurt: the edges of your view flash red and both controllers rumble.',
+                        'In VR your air bubbles show above the hunger bar while you\'re under water.',
+                        'Animal and mob labels (name and health) only show on the one you\'re looking right at, instead of over everything nearby.',
+                        'No more footstep thuds while you fly in creative.',
+                        'In VR, 3D things in your hand are real size: the fishing rod, bow, butterfly net, glider and boat were tiny, and machines, logs and chests were little 6 cm cubes.'
+                    ] },
                     { v: '4.08', title: 'Prettier jellyfish that really sting', notes: [
                         'Jellyfish have a whole new look: a smooth flared bell with a paler inner bell, a ring of glowing rim lights, four clover-shaped hearts in a contrasting colour, and long tentacles and frilly arms that ripple and flare out with every pulse. They come in five colour pairs.',
                         'Jellyfish can sting you again: touching the bell or the tentacles hanging under it now counts, not just swimming right through its middle.',
@@ -3674,6 +3685,8 @@
                     <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                     <span id="resume-text">Start Game</span>
                 </button>
+                <!-- v4.09: the world map, for VR and anyone without an M key -->
+                <button id="pause-map-button" type="button" class="pm-only w-full py-2.5 px-3 cursor-pointer">🗺️ Map</button>
                 <!-- v3.63: back to the title screen (saves first) -->
                 <button id="quit-title-button" type="button" class="pm-only w-full py-2.5 px-3 cursor-pointer">Save and Quit to Title</button>
 
@@ -31402,7 +31415,10 @@ const texBackpack = createBackpackIconTexture();
             if (!jeiPanelEl || !jeiPanelShown) return;
             const items = jeiFilteredItems();
             const rows = Math.max(1, Math.floor((jeiGridEl.clientHeight + 3) / 41));
-            const per = rows * 7;
+            // v4.09: as many columns as fit (7 in the full 300 px panel, fewer on a phone)
+            const cols = Math.max(3, Math.min(7, Math.floor((jeiGridEl.clientWidth - 16 + 3) / 41)));
+            if (jeiGridEl.dataset.cols !== String(cols)) { jeiGridEl.dataset.cols = String(cols); jeiGridEl.style.gridTemplateColumns = 'repeat(' + cols + ',38px)'; }
+            const per = rows * cols;
             const pages = Math.max(1, Math.ceil(items.length / per));
             if (jeiPage >= pages) jeiPage = pages - 1;
             if (jeiPage < 0) jeiPage = 0;
@@ -31461,18 +31477,34 @@ const texBackpack = createBackpackIconTexture();
         function jeiHostOpen() {
             return isInventoryOpen || isChestOpen || isFurnaceOpen || isBackpackOpen || isRefinerOpen || isPowerOpen || isTabletOpen || isCondenserOpen || isEnchantOpen || isAnvilOpen || isPipeOpen;
         }
+        // v4.09 (Jonah: "is there a way to access jei in mobile?"): it only
+        // ever showed on screens 900+ px wide, so phones never got it. On a
+        // narrower screen a JEI button (under QUICK, left side) now opens it
+        // as a panel over the right half of the screen; it steps aside while
+        // a recipe is open so the recipe can be read
+        let jeiMobileOpen = false;
+        let jeiNarrowShown = null;
+        window.addEventListener('resize', () => { jeiNarrowShown = null; }); // re-size the phone panel after turning the phone
         setInterval(() => {
             if (!jeiPanelEl) return;
             const host = jeiHostOpen() && !isDead;
             if (!host && usesModalEl && !usesModalEl.classList.contains('hidden')) closeUses();
+            const wide = window.innerWidth >= 900;
+            const usesUp = usesModalEl && !usesModalEl.classList.contains('hidden');
             // v3.91: in VR the JEI list is its own panel, shown only when you
             // open it (the JEI tab beside the menu, or the left trigger)
-            const want = host && window.innerWidth >= 900 && !(vrSession && vrMenuOn && !vrJeiOpen);
+            const want = host && (wide || (jeiMobileOpen && !usesUp)) && !(vrSession && vrMenuOn && !vrJeiOpen);
+            const narrow = want && !wide;
+            if (narrow !== jeiNarrowShown) {
+                jeiNarrowShown = narrow;
+                jeiPanelEl.style.width = narrow ? Math.max(170, Math.min(300, Math.floor(window.innerWidth * 0.5))) + 'px' : '300px';
+                if (want) { jeiListSig = ''; setTimeout(() => renderJeiPanel(true), 0); }
+            }
             if (want !== jeiPanelShown) {
                 jeiPanelShown = want;
                 jeiPanelEl.classList.toggle('hidden', !want);
                 jeiPanelEl.classList.toggle('flex', want);
-                document.body.classList.toggle('jei-on', want);
+                document.body.classList.toggle('jei-on', want && wide); // v4.09: on a phone it lies over the screen instead of squeezing it
                 if (want) {
                     if (jeiCheatBtn) jeiCheatBtn.classList.toggle('hidden', !devModeEnabled);
                     jeiListSig = '';
@@ -39166,6 +39198,7 @@ const texBackpack = createBackpackIconTexture();
         const MOB_LABEL_H = { sheep: 1.35, cow: 1.5, pig: 1.05, chicken: 0.85, polarbear: 1.6, brownbear: 1.65 };
         const mobLabelMap = new Map();   // mob object -> { sprite, ctx, tex, key, lastHp, x, y, z, scale }
         const mobDmgPops = [];           // { sprite, tex, t, x, y, z, vx, vz }
+        const mobLookDir = new THREE.Vector3(); // v4.09: where you're aiming, for the one label you look at
         // [mob, name, maxHp, label height above its feet, hostile, damage scale]
         function mobLabelEntries() {
             const out = [];
@@ -39273,7 +39306,24 @@ const texBackpack = createBackpackIconTexture();
             }
             const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
             const seen = new Set();
-            for (const [m, name, maxHp, h, hostile, scale] of mobLabelEntries()) {
+            // v4.09 (Jonah: "the label above an animal should only appear if
+            // you are looking right at it"): only the nearest mob your aim
+            // passes through (its body, feet to label height, give or take a
+            // little) shows its label; it stays up 0.35 s after you look away
+            // so it doesn't flicker. In VR the aim is the right hand's
+            const entries = mobLabelEntries();
+            camera.getWorldDirection(mobLookDir);
+            let lookMob = null, lookT = Infinity;
+            for (const e of entries) {
+                const m = e[0], h = e[3];
+                const vx = m.x - cx, vy = m.y + h * 0.5 - cy, vz = m.z - cz;
+                const t = vx * mobLookDir.x + vy * mobLookDir.y + vz * mobLookDir.z;
+                if (t <= 0 || t > MOB_LABEL_RANGE || t >= lookT) continue;
+                const px = vx - mobLookDir.x * t, py = vy - mobLookDir.y * t, pz = vz - mobLookDir.z * t;
+                const r = Math.max(0.45, h * 0.5) + 0.15;
+                if (px * px + py * py + pz * pz < r * r) { lookMob = m; lookT = t; }
+            }
+            for (const [m, name, maxHp, h, hostile, scale] of entries) {
                 const d = Math.hypot(m.x - cx, m.y - cy, m.z - cz);
                 if (d > MOB_TRACK_RANGE) continue;
                 seen.add(m);
@@ -39283,10 +39333,12 @@ const texBackpack = createBackpackIconTexture();
                 L.x = m.x; L.y = m.y + h; L.z = m.z; L.scale = scale;
                 if (L.lastHp !== null && hp < L.lastHp - 0.04) mobDmgPop(m.x, m.y + h * 0.8, m.z, L.lastHp - hp, hp <= 0);
                 L.lastHp = hp;
+                if (m === lookMob) L.lookT = 0.35; else L.lookT = (L.lookT || 0) - delta; // v4.09
                 // hidden while it lurks out of sight (a wader under the pitch,
-                // anything whose model is hidden), or too far, or switched off
+                // anything whose model is hidden), or too far, or switched off,
+                // or (v4.09) you aren't looking at it
                 const hidden = !mobLabelsEnabled || d > MOB_LABEL_RANGE || isDead || (m.group && !m.group.visible) ||
-                    (m.kind === 'wader' && m.state === 'idle');
+                    (m.kind === 'wader' && m.state === 'idle') || !(L.lookT > 0);
                 L.sprite.visible = !hidden;
                 if (hidden) continue;
                 const key = name + '|' + Math.round(hp * 10) + '|' + maxHp + '|' + (hostile ? 1 : 0);
@@ -48629,6 +48681,7 @@ const texBackpack = createBackpackIconTexture();
             // Screen flash vignette
             damageFlashEl.style.opacity = '1';
             damageFlashTimer = 0.28;
+            vrOnHurt(amount); // v4.09: the headset gets its own red flash and a rumble
             // Hurt cam (v2.67): the view rolls with the hit
             hurtCamTime = HURT_CAM_DURATION;
             hurtCamSide = Math.random() < 0.5 ? -1 : 1;
@@ -64483,6 +64536,21 @@ const texBackpack = createBackpackIconTexture();
         resumeButton.addEventListener('click', () => {
             relockPointer();
         });
+        // v4.09 (Jonah: "is there a way to open the map in vr?"): a Map
+        // button on the pause menu. It hides the menu, then opens the map
+        // the same way M does; closing the map goes back to the game
+        (function () {
+            const mb = document.getElementById('pause-map-button');
+            if (!mb) return;
+            mb.addEventListener('click', () => {
+                if (isDead || !hasStartedGame) return;
+                isPauseMenuOpen = false;
+                pauseMenuRequested = false;
+                blocker.style.opacity = '0';
+                blocker.style.display = 'none';
+                openBigMap();
+            });
+        })();
 
         // Tab-pause plumbing (v0.94): the pause menu only opens
         // when Tab asked for it. A browser-initiated unlock (Escape
@@ -72312,6 +72380,22 @@ const texBackpack = createBackpackIconTexture();
         touchQuickBtn.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); tcBuzz(); }, { passive: false });
         touchQuickBtn.addEventListener('touchend', (e) => { e.preventDefault(); e.stopPropagation(); setQuickMove(!tcQuickMove); playSound('place'); }, { passive: false });
         touchQuickBtn.addEventListener('click', () => setQuickMove(!tcQuickMove));
+        // v4.09: the JEI button (phones; wide screens always show JEI)
+        const touchJeiBtn = document.createElement('div');
+        touchJeiBtn.id = 'tc-jei';
+        touchJeiBtn.className = 'tc-btn';
+        touchJeiBtn.title = 'JEI: item list and recipes';
+        touchJeiBtn.textContent = 'JEI';
+        document.body.appendChild(touchJeiBtn);
+        function toggleMobileJei() {
+            jeiMobileOpen = !jeiMobileOpen;
+            touchJeiBtn.classList.toggle('tc-on', jeiMobileOpen);
+            playSound('place');
+        }
+        touchJeiBtn.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); tcBuzz(); }, { passive: false });
+        touchJeiBtn.addEventListener('touchend', (e) => { e.preventDefault(); e.stopPropagation(); toggleMobileJei(); }, { passive: false });
+        touchJeiBtn.addEventListener('click', toggleMobileJei);
+        let tcLastJei = false;
         let slotHoldTimer = null, slotHoldId = null, slotHoldX = 0, slotHoldY = 0, slotHoldFired = false;
         // A touch on an item screen that a hold may right-click: not the map
         // canvas (drag to pan), text boxes, sliders or the screen's buttons
@@ -72465,7 +72549,7 @@ const texBackpack = createBackpackIconTexture();
             }
             document.documentElement.classList.toggle('tc-on', touchControlsActive);
             touchRoot.style.display = touchControlsActive ? 'block' : 'none';
-            if (!touchControlsActive) { touchCloseBtn.style.display = 'none'; touchQuickBtn.style.display = 'none'; setQuickMove(false); }
+            if (!touchControlsActive) { touchCloseBtn.style.display = 'none'; touchQuickBtn.style.display = 'none'; setQuickMove(false); touchJeiBtn.style.display = 'none'; tcLastJei = false; if (jeiMobileOpen) toggleMobileJei(); }
             updateTouchSettingUI();
         }
         const touchToggleBtn = document.getElementById('toggle-touch-btn');
@@ -72529,6 +72613,8 @@ const texBackpack = createBackpackIconTexture();
             if (showClose !== tcLastClose) { tcLastClose = showClose; touchCloseBtn.style.display = showClose ? 'flex' : 'none'; }
             const showQuick = showClose && (isInventoryOpen || isCraftingOpen || isChestOpen || isBackpackOpen || isFurnaceOpen || isRefinerOpen || isCondenserOpen || isAnvilOpen || isEnchantOpen);
             if (showQuick !== tcLastQuick) { tcLastQuick = showQuick; touchQuickBtn.style.display = showQuick ? 'flex' : 'none'; if (!showQuick) setQuickMove(false); }
+            const showJei = showClose && jeiHostOpen() && window.innerWidth < 900; // v4.09
+            if (showJei !== tcLastJei) { tcLastJei = showJei; touchJeiBtn.style.display = showJei ? 'flex' : 'none'; }
             const sneaking = !!isCrouching;
             if (sneaking !== tcLastSneak && tcSneakEl) { tcLastSneak = sneaking; tcSneakEl.classList.toggle('tc-on', sneaking); }
             if (!isSprinting && tcStickEl.classList.contains('tc-sprint')) tcStickEl.classList.remove('tc-sprint');
@@ -72701,6 +72787,13 @@ const texBackpack = createBackpackIconTexture();
             [BLOCK_TYPES.GRAVITY_GUN]: { len: 0.6 },
             [BLOCK_TYPES.GRAPPLING_HOOK]: { len: 0.42, grip: [0, 0, 0.10] }
         };
+        // v4.09: real lengths (longest side, metres) for 3D held models
+        const VR_HELD_LEN = {
+            [BLOCK_TYPES.FISHING_ROD]: 0.95, [BLOCK_TYPES.BOW]: 0.7, [BLOCK_TYPES.BUTTERFLY_NET]: 0.85,
+            [BLOCK_TYPES.TORCH]: 0.32, [BLOCK_TYPES.HANG_GLIDER]: 0.55, [BLOCK_TYPES.WATERING_CAN]: 0.32,
+            [BLOCK_TYPES.BOAT]: 0.4, [BLOCK_TYPES.TANK]: 0.32, [BLOCK_TYPES.HANDCART]: 0.26,
+            [BLOCK_TYPES.LOCOMOTIVE]: 0.3, [BLOCK_TYPES.CARGO_CARRIAGE]: 0.28, [BLOCK_TYPES.BED]: 0.3
+        };
         let vrHeldPoint = false;
         const vrHoldQ = new THREE.Quaternion();
         function vrFitHeld() {
@@ -72733,10 +72826,26 @@ const texBackpack = createBackpackIconTexture();
                 vrHold.scale.setScalar(pt.len / Math.max(sz, 0.001));
                 return;
             }
-            const isBlock = !hasItemModel(handToolShownType);
+            let isBlock = !hasItemModel(handToolShownType);
             const thin = Math.max(Math.min(sx, sy, sz), 0.001);
-            // flat tools reach 0.45 m; chunky items (torches...) stop at 4 cm thick
-            vrHold.scale.setScalar(isBlock ? 0.17 / size : Math.min(0.52 / size, 0.06 / thin)); // v3.93: a bit bigger (was 0.14 / 0.45 / 0.04)
+            const aspect = size / thin;
+            // v4.09 (Jonah: "the fishing rod is tiny in vr, a lot of hand
+            // models look really small"): the "at most 6 cm thick" cap below
+            // was meant for flat pixel items, but it also shrank every real 3D
+            // model - the fishing rod to 11 cm, the bow to 9 cm, the net, boat
+            // and glider to ~14 cm, and block-shaped models (logs, machines,
+            // huts) to 6 cm cubes. Flat items (long and thin: aspect 4+) keep
+            // the old rule; 3D models get a real length - from VR_HELD_LEN, or
+            // 17 cm for a cube-ish model, growing with how long it is
+            let scale;
+            const realLen = VR_HELD_LEN[handToolShownType];
+            if (isBlock) scale = 0.17 / size;
+            else if (realLen) scale = realLen / size;
+            else if (aspect < 4) {
+                scale = Math.min(0.4, 0.12 + 0.05 * aspect) / size;
+                if (aspect < 1.7) isBlock = true; // held in the palm like a block
+            } else scale = Math.min(0.52 / size, 0.06 / thin); // v3.93: a bit bigger (was 0.14 / 0.45 / 0.04)
+            vrHold.scale.setScalar(scale);
             const cx = (vrBoxA.min.x + vrBoxA.max.x) / 2, cz = (vrBoxA.min.z + vrBoxA.max.z) / 2;
             const grabY = isBlock ? (vrBoxA.min.y + vrBoxA.max.y) / 2 : vrBoxA.min.y + sy * 0.2;
             handToolGroup.position.set(-cx, -grabY, -cz);
@@ -72775,6 +72884,35 @@ const texBackpack = createBackpackIconTexture();
         })();
         vrCam.add(vrVig);
         let vrVigK = 0, vrSmoothTurning = 0;
+        // v4.09 (Jonah: "when you get hit in vr, it should look like it"):
+        // the flat game's red damage flash is an HTML overlay, which the
+        // headset never shows. In VR a hit now flashes red edges (and a
+        // faint red over everything) that fade out, and both controllers rumble
+        const vrHurtVig = (() => {
+            const c = document.createElement('canvas');
+            c.width = c.height = 256;
+            const g = c.getContext('2d');
+            const grd = g.createRadialGradient(128, 128, 30, 128, 128, 128);
+            grd.addColorStop(0, 'rgba(200,0,0,0.16)');
+            grd.addColorStop(0.55, 'rgba(190,0,0,0.45)');
+            grd.addColorStop(1, 'rgba(150,0,0,0.92)');
+            g.fillStyle = grd;
+            g.fillRect(0, 0, 256, 256);
+            const m = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.7),
+                new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false }));
+            m.position.set(0, 0, -0.49);
+            m.renderOrder = 9991; // over the comfort vignette, under the HUD
+            m.frustumCulled = false;
+            m.visible = false;
+            return m;
+        })();
+        vrCam.add(vrHurtVig);
+        let vrHurtK = 0;
+        function vrOnHurt(amount) {
+            if (!vrSession) return;
+            vrHurtK = Math.min(1, Math.max(vrHurtK, 0.65 + amount * 0.08));
+            for (const src of vrSession.inputSources) if (src && src.gamepad) vrBuzz(src, Math.min(1, 0.5 + amount * 0.1), 120);
+        }
         const vrCross = (() => {
             const c = document.createElement('canvas');
             c.width = c.height = 64;
@@ -73302,6 +73440,10 @@ const texBackpack = createBackpackIconTexture();
             if (vrVigK < 0.01 && vigTarget === 0) vrVigK = 0;
             vrVig.material.opacity = vrVigK;
             vrVig.visible = vrVigK > 0;
+            // v4.09: the hurt flash fades over about half a second
+            if (vrHurtK > 0) vrHurtK = Math.max(0, vrHurtK - delta * 2.2);
+            vrHurtVig.material.opacity = vrHurtK;
+            vrHurtVig.visible = vrHurtK > 0;
             vrCam.far = camera.far;
             vrScopeFrame(); // v3.94: the telescope's eyepiece view
             vrTankFrame(delta); // v3.94: the tank's periscope
@@ -73408,7 +73550,11 @@ const texBackpack = createBackpackIconTexture();
             for (let i = chatLines.length - 1; i >= 0 && chat.length < 5; i--) {
                 if (now - chatLines[i].at < CHAT_FADE_MS) chat.unshift(chatLines[i]); else break;
             }
-            let sig = selectedHotbarIndex + '|' + playerHealth + '/' + MAX_HEALTH + '/' + playerAbsorption + '|' + playerHunger + '|' + vrIconsLoaded + '|';
+            // v4.09 (Jonah: "air bubbles don't show in vr when im drowning"):
+            // the bubbles were only the flat page's HTML row
+            const airShown = playerAir < MAX_AIR || (isHeadInWater && !morphBreathesWater());
+            const airBubbles = airShown ? Math.ceil((playerAir / MAX_AIR) * 10) : -1;
+            let sig = selectedHotbarIndex + '|' + playerHealth + '/' + MAX_HEALTH + '/' + playerAbsorption + '|' + playerHunger + '|' + airBubbles + '|' + vrIconsLoaded + '|';
             for (const s of hotbarSlots) sig += s.type + ':' + s.count + ':' + (s.count > 0 && s.type !== 0 && toolDurabilityMax(s.type) > 0 ? slotDurability(s) : '') + ',';
             for (const l of chat) sig += '|' + l.at;
             if (sig === vrHudSig) return;
@@ -73438,12 +73584,39 @@ const texBackpack = createBackpackIconTexture();
                 const info = regOf(sel.type).info;
                 const name = info ? info.name : '';
                 if (name) {
+                    // v4.09: moves left while the air bubbles take the right side
+                    const nx = airShown ? 300 : W / 2;
                     g.font = 'bold 28px sans-serif';
                     g.textAlign = 'center';
                     g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,0.8)';
-                    g.strokeText(name, W / 2, 268);
+                    g.strokeText(name, nx, 268);
                     g.fillStyle = '#ffffff';
-                    g.fillText(name, W / 2, 268);
+                    g.fillText(name, nx, 268);
+                }
+            }
+            // v4.09: air bubbles, right-aligned over the hunger bar, emptying
+            // from the left like the flat game's row; the last two go red-rimmed
+            if (airShown) {
+                const crit = airBubbles <= 2;
+                for (let i = 0; i < 10; i++) {
+                    const x = 962 - (10 - i) * 38 + 21, y = 270;
+                    if (i < airBubbles) {
+                        const gr = g.createRadialGradient(x - 4, y - 4, 2, x, y, 14);
+                        gr.addColorStop(0, '#e0f7ff');
+                        gr.addColorStop(0.5, '#7dd3fc');
+                        gr.addColorStop(1, '#0284c7');
+                        g.fillStyle = gr;
+                        g.beginPath(); g.arc(x, y, 13, 0, Math.PI * 2); g.fill();
+                        g.lineWidth = 2.5; g.strokeStyle = crit ? '#ef4444' : 'rgba(255,255,255,0.85)';
+                        g.stroke();
+                        g.fillStyle = 'rgba(255,255,255,0.9)';
+                        g.beginPath(); g.arc(x - 4, y - 5, 3.5, 0, Math.PI * 2); g.fill();
+                    } else {
+                        g.setLineDash([4, 4]);
+                        g.lineWidth = 2; g.strokeStyle = 'rgba(56,189,248,0.45)';
+                        g.beginPath(); g.arc(x, y, 11, 0, Math.PI * 2); g.stroke();
+                        g.setLineDash([]);
+                    }
                 }
             }
             // hearts (left) and hunger (right)
@@ -82377,8 +82550,12 @@ const texBackpack = createBackpackIconTexture();
                 }
 
                 // Footstep sound cadence
+                // v4.09 (Jonah: "whenever i fly in creative, there is like a
+                // walking or thud sound"): flight never clears isGrounded
+                // (`if (!isFlying) isGrounded = false`), so steps - a dull
+                // thud with air underfoot - played the whole time you flew
                 const horizontalSpeed = Math.hypot(velocity.x, velocity.z);
-                if (isGrounded && horizontalSpeed > 1.2) {
+                if (isGrounded && !isFlying && !isNoClip && horizontalSpeed > 1.2) {
                     stepTimer += delta * (horizontalSpeed * 0.7);
                     if (stepTimer > 2.0) {
                         // v2.83: footsteps sound like the block underfoot
