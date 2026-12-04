@@ -3395,6 +3395,11 @@
                 // since then (up to WN_MAX); opening an older file never lowers it.
                 // A first-ever open (no key yet) shows just the current version.
                 var CRYPTOGRAD_UPDATES = [
+                    { v: '4.25', title: 'The Lunokhod and Golden Hearts in VR', notes: [
+                        'New: the Lunokhod Rover, the Soviet answer to the moon buggy - a silver tub on eight wire wheels, its round lid tipped open with solar cells inside, camera eyes, antennas and an open seat on top for you. Craft it from an Iron Block, 8 Iron Ingots, 2 Solar Panels, 4 Copper Ingots and 2 Lunar Crystals.',
+                        'Drive it with W/S (or the left stick), turn on the spot with A/D. It runs on batteries the solar lid charges in daylight under open sky - always on the Moon. In the low gravity it hops off crests and floats over craters.',
+                        'Golden-apple hearts now show in VR: a row of gold hearts just above your red ones, with the held item\'s name moving aside so nothing overlaps.'
+                    ] },
                     { v: '4.24', title: 'Launch Lever, Rattling Flights and the Engine Roar', notes: [
                         'In VR the rocket launches with a real lever: grip the red knob beside the window and push it down. The trigger and A no longer launch, so you can\'t launch by accident. The knob glows when the rocket is ready.',
                         'Climbing into a rocket in VR turns you to face the window.',
@@ -13836,7 +13841,7 @@
             COOP_STORE: 412, ARMOURY: 413, LABOUR_VOUCHER: 414,
             FLUID_TANK: 415, FLUID_PUMP: 416, IRON_FLUID_PIPE: 417, GOLD_FLUID_PIPE: 418, DIAMOND_FLUID_PIPE: 419, EMERALD_FLUID_PIPE: 420,
             LAVA_GENERATOR: 421, PAINTING: 422, ITEM_FRAME: 423, SICKLE: 424, COMMUNIST_MANIFESTO: 425, TELESCOPE: 426, INSTANT_CAMERA: 427, POLAROID_PHOTO: 428, GRAPPLING_HOOK: 429, ROPE_LADDER: 430, SEARCHLIGHT: 431,
-            FRACTURED_BEDROCK: 432, ASH_BLOCK: 433, CRACKED_OBSIDIAN: 434, BRIMSTONE: 435, SALT_PILLAR: 436, SCORCHED_IRON: 437, BLACK_RIME: 438, SULFUR_LANTERN: 439, PITCH: 440, PITCH_FLOW: 441, RIFT_COMPASS: 442, CINDER_BONE: 443, IMP_HORN: 444, PITCH_GLOB: 445, RIME_SHARD: 446, CINDER_CHARM: 447, HOUND_SPAWN_EGG: 448, IMP_SPAWN_EGG: 449, WADER_SPAWN_EGG: 450, SHADE_SPAWN_EGG: 451, WARDEN_SPAWN_EGG: 452, GALLOWS_WOOD: 453, EMBER_BLOOM: 454, CINDERWEED: 455, EMBER_QUARTZ: 456, EMBER_SHARD: 457, ENTOMBED_SOUL: 458, LOST_SOUL: 459, FROST_LILY: 460, RIME_LANTERN: 461, GALLOWS_SAPLING: 462, RIME_DRAUGHT: 463, SHOTGUN: 464, SHOTGUN_SHELL: 465, KELP: 466, CORAL_RED: 467, CORAL_YELLOW: 468, CORAL_BLUE: 469, CORAL_PINK: 470, STONE_WAND: 471, IRON_WAND: 472, DIAMOND_WAND: 473, EMERALD_WAND: 474, SEAGRASS: 475, CORAL_BLOCK_RED: 476, CORAL_BLOCK_YELLOW: 477, CORAL_BLOCK_BLUE: 478, CORAL_BLOCK_PINK: 479, SEA_SPONGE: 480, THERMAL_VENT: 481, RAW_CRAB: 482, COOKED_CRAB: 483, STARFISH: 484, TURTLE_SPAWN_EGG: 485, STINGRAY_SPAWN_EGG: 486, JELLYFISH_SPAWN_EGG: 487, CRAB_SPAWN_EGG: 488, STARFISH_SPAWN_EGG: 489, BAITFISH_SPAWN_EGG: 490, REGOLITH: 491, LUNAR_CRYSTAL_ORE: 492, LUNAR_CRYSTAL: 493, LUNAR_LAMP: 494, LAUNCH_POD: 495, COSMONAUT_HELMET: 496, LUNAR_PICKAXE: 497, LUNAR_AXE: 498, LUNAR_SHOVEL: 499, LUNAR_SWORD: 500, COSMONAUT_SPAWN_EGG: 501, CRAWLER_SPAWN_EGG: 502, LAUNCH_PAD_EDGE: 503, ROCKET: 504, ROCKET_ENGINE: 505, ROCKET_FUEL_TANK: 506, ROCKET_NOSE_CONE: 507, ROCKET_FINS: 508, COSMONAUT_SUIT: 509, COSMONAUT_LEGGINGS: 510, COSMONAUT_BOOTS: 511, OIL: 512, OIL_FLOW: 513, OIL_BUCKET: 514, IRON_OIL_BUCKET: 515, FUEL_BUCKET: 516, IRON_FUEL_BUCKET: 517, OIL_REFINERY: 518, FLAG_WHITE: 519, FLAG_YELLOW: 520, FLAG_BLUE: 521, FLAG_BLACK: 522, FLAG_BROWN: 523, FLAG_RED: 524, FLAG_ORANGE: 525, FLAG_PINK: 526, FLAG_PURPLE: 527, FLAG_GREEN: 528, FLAG_CYAN: 529, FLAG_LIME: 530, FLAG_LIGHT_BLUE: 531, FLAG_GRAY: 532 // v4.17: crude oil, its buckets, rocket fuel, the oil refinery and the flags (FLAG_WHITE..FLAG_GRAY in dye order - isFlagType relies on it) // v4.15: the rocket, its launch pad and the rest of the spacesuit // v4.14: the Moon // v4.05: the sea creatures' dev eggs // v4.04: the aquatic update // v3.75: Building Wands-style wands // v3.72: ocean kelp and coral // v3.70: the pump shotgun and its shells // v3.67: the gallows tree's sapling, the frost lily draught // v3.66: Hell's trees, ember quartz, Cocytus' souls and lilies // v3.65: Hell's creatures (drops, the Cinder Charm, dev eggs) // v3.59: the Rift Compass // v3.58: the Hell dimension's blocks and its boiling pitch // v3.55: cryptid hunting gear (camera + photos, grappling hook, rope ladder, watchtower searchlight) // v3.54: the telescope (zooms in and loads far chunks where you look) // v3.52: the commune guide book // v3.51: Minecraft's item frame, and the sickle (more seeds from grass) // v3.50: Minecraft's painting, with real Soviet posters // v3.49: burns lava into RF // v3.48: fluid tank, liquid pump, fluid pipes // v3.45: the Cooperative Store and People's Armoury huts, and labour vouchers // v3.44: the Soviet tank, its four parts and its shells // v3.43: frag and sticky grenades // v3.42: the revolver, the Kalashnikov and their cartridges // v3.39: the TV (a VoxelOS web browser on a screen) // v3.37: the gravity gun (iChun's Gravity Gun mod) and Minecraft's sign // v3.33: the portal gun set (iChun's Portal Gun mod) // v3.32: a rail that stops trains and trades cargo // v3.16: Minecraft's bookshelf and bell // v3.15: brown bears and great white sharks // v3.13: gunpowder + TNT, waystones, mushroom caves // v3.04: guards and cooks // v3.03: communes // v3.00: weather, the snowy tundra, polar bears // v2.98: trains // v2.97: Thermal-style RF furnace, Minecraft hay bale // v2.89: Pam's-style apple tree; the 3 fruit stages are hanging blocks, never items
+            FRACTURED_BEDROCK: 432, ASH_BLOCK: 433, CRACKED_OBSIDIAN: 434, BRIMSTONE: 435, SALT_PILLAR: 436, SCORCHED_IRON: 437, BLACK_RIME: 438, SULFUR_LANTERN: 439, PITCH: 440, PITCH_FLOW: 441, RIFT_COMPASS: 442, CINDER_BONE: 443, IMP_HORN: 444, PITCH_GLOB: 445, RIME_SHARD: 446, CINDER_CHARM: 447, HOUND_SPAWN_EGG: 448, IMP_SPAWN_EGG: 449, WADER_SPAWN_EGG: 450, SHADE_SPAWN_EGG: 451, WARDEN_SPAWN_EGG: 452, GALLOWS_WOOD: 453, EMBER_BLOOM: 454, CINDERWEED: 455, EMBER_QUARTZ: 456, EMBER_SHARD: 457, ENTOMBED_SOUL: 458, LOST_SOUL: 459, FROST_LILY: 460, RIME_LANTERN: 461, GALLOWS_SAPLING: 462, RIME_DRAUGHT: 463, SHOTGUN: 464, SHOTGUN_SHELL: 465, KELP: 466, CORAL_RED: 467, CORAL_YELLOW: 468, CORAL_BLUE: 469, CORAL_PINK: 470, STONE_WAND: 471, IRON_WAND: 472, DIAMOND_WAND: 473, EMERALD_WAND: 474, SEAGRASS: 475, CORAL_BLOCK_RED: 476, CORAL_BLOCK_YELLOW: 477, CORAL_BLOCK_BLUE: 478, CORAL_BLOCK_PINK: 479, SEA_SPONGE: 480, THERMAL_VENT: 481, RAW_CRAB: 482, COOKED_CRAB: 483, STARFISH: 484, TURTLE_SPAWN_EGG: 485, STINGRAY_SPAWN_EGG: 486, JELLYFISH_SPAWN_EGG: 487, CRAB_SPAWN_EGG: 488, STARFISH_SPAWN_EGG: 489, BAITFISH_SPAWN_EGG: 490, REGOLITH: 491, LUNAR_CRYSTAL_ORE: 492, LUNAR_CRYSTAL: 493, LUNAR_LAMP: 494, LAUNCH_POD: 495, COSMONAUT_HELMET: 496, LUNAR_PICKAXE: 497, LUNAR_AXE: 498, LUNAR_SHOVEL: 499, LUNAR_SWORD: 500, COSMONAUT_SPAWN_EGG: 501, CRAWLER_SPAWN_EGG: 502, LAUNCH_PAD_EDGE: 503, ROCKET: 504, ROCKET_ENGINE: 505, ROCKET_FUEL_TANK: 506, ROCKET_NOSE_CONE: 507, ROCKET_FINS: 508, COSMONAUT_SUIT: 509, COSMONAUT_LEGGINGS: 510, COSMONAUT_BOOTS: 511, OIL: 512, OIL_FLOW: 513, OIL_BUCKET: 514, IRON_OIL_BUCKET: 515, FUEL_BUCKET: 516, IRON_FUEL_BUCKET: 517, OIL_REFINERY: 518, FLAG_WHITE: 519, FLAG_YELLOW: 520, FLAG_BLUE: 521, FLAG_BLACK: 522, FLAG_BROWN: 523, FLAG_RED: 524, FLAG_ORANGE: 525, FLAG_PINK: 526, FLAG_PURPLE: 527, FLAG_GREEN: 528, FLAG_CYAN: 529, FLAG_LIME: 530, FLAG_LIGHT_BLUE: 531, FLAG_GRAY: 532, LUNOKHOD: 533 // v4.25: the Lunokhod Moon rover // v4.17: crude oil, its buckets, rocket fuel, the oil refinery and the flags (FLAG_WHITE..FLAG_GRAY in dye order - isFlagType relies on it) // v4.15: the rocket, its launch pad and the rest of the spacesuit // v4.14: the Moon // v4.05: the sea creatures' dev eggs // v4.04: the aquatic update // v3.75: Building Wands-style wands // v3.72: ocean kelp and coral // v3.70: the pump shotgun and its shells // v3.67: the gallows tree's sapling, the frost lily draught // v3.66: Hell's trees, ember quartz, Cocytus' souls and lilies // v3.65: Hell's creatures (drops, the Cinder Charm, dev eggs) // v3.59: the Rift Compass // v3.58: the Hell dimension's blocks and its boiling pitch // v3.55: cryptid hunting gear (camera + photos, grappling hook, rope ladder, watchtower searchlight) // v3.54: the telescope (zooms in and loads far chunks where you look) // v3.52: the commune guide book // v3.51: Minecraft's item frame, and the sickle (more seeds from grass) // v3.50: Minecraft's painting, with real Soviet posters // v3.49: burns lava into RF // v3.48: fluid tank, liquid pump, fluid pipes // v3.45: the Cooperative Store and People's Armoury huts, and labour vouchers // v3.44: the Soviet tank, its four parts and its shells // v3.43: frag and sticky grenades // v3.42: the revolver, the Kalashnikov and their cartridges // v3.39: the TV (a VoxelOS web browser on a screen) // v3.37: the gravity gun (iChun's Gravity Gun mod) and Minecraft's sign // v3.33: the portal gun set (iChun's Portal Gun mod) // v3.32: a rail that stops trains and trades cargo // v3.16: Minecraft's bookshelf and bell // v3.15: brown bears and great white sharks // v3.13: gunpowder + TNT, waystones, mushroom caves // v3.04: guards and cooks // v3.03: communes // v3.00: weather, the snowy tundra, polar bears // v2.98: trains // v2.97: Thermal-style RF furnace, Minecraft hay bale // v2.89: Pam's-style apple tree; the 3 fruit stages are hanging blocks, never items
         };
 
         // ==========================================
@@ -19645,6 +19650,9 @@
         const texCosmonautSuit = pixelArtTexture(MOON_ITEM_ART.cosmonautSuit);
         const texCosmonautLeggings = pixelArtTexture(MOON_ITEM_ART.cosmonautLeggings);
         const texCosmonautBoots = pixelArtTexture(MOON_ITEM_ART.cosmonautBoots);
+        // v4.25: the Lunokhod - tub body, open solar lid, eight wire wheels
+        MOON_ITEM_ART.lunokhod = { rows: ["...............b", "...a..........bb", "..aaa........bbk", "...m........bbk.", "...m....s..bbk..", "...m..sss.bbk...", ".rrrrrrrrrrrrk..", ".egggRggggggggd.", "..ggggggggggdd..", "...dddddddddd...", "kkkkkkkkkkkkkkk.", "www.www.www.www.", "whw.whw.whw.whw.", "www.www.www.www.", "................", "................"], pal: { a: '#d8dce0', m: '#6a6e74', b: '#22336a', k: '#2a2c30', s: '#c8302a', r: '#e8eaec', g: '#b8bcc0', d: '#80848a', R: '#d42a20', e: '#101820', w: '#9aa0a8', h: '#3a3e44' } };
+        const texLunokhodItem = pixelArtTexture(MOON_ITEM_ART.lunokhod);
         const texRocketItem = pixelArtTexture(MOON_ITEM_ART.rocket);
         const texRocketEngine = pixelArtTexture(MOON_ITEM_ART.rocketEngine);
         const texRocketFuelTank = pixelArtTexture(MOON_ITEM_ART.rocketFuelTank);
@@ -24264,6 +24272,7 @@ const texBackpack = createBackpackIconTexture();
             [BLOCK_TYPES.TANK_ENGINE]: new THREE.MeshLambertMaterial({ color: 0x6c7172 }), // v3.44
             [BLOCK_TYPES.TANK_TURRET]: new THREE.MeshLambertMaterial({ color: 0x4a5a2f }), // v3.44
             [BLOCK_TYPES.TANK]: new THREE.MeshLambertMaterial({ color: 0x4a5a2f }), // v3.44
+            [BLOCK_TYPES.LUNOKHOD]: new THREE.MeshLambertMaterial({ color: 0xb8bcc0 }), // v4.25
             [BLOCK_TYPES.MORTAR_ROUND]: new THREE.MeshLambertMaterial({ color: 0x4e5a30 }), // v3.44
             [BLOCK_TYPES.LABOUR_VOUCHER]: new THREE.MeshLambertMaterial({ color: 0xefe3c2 }), // v3.45
             [BLOCK_TYPES.HANDCART]: new THREE.MeshLambertMaterial({ color: 0xa27a48 }),
@@ -24886,6 +24895,7 @@ const texBackpack = createBackpackIconTexture();
             [BLOCK_TYPES.TANK_ENGINE]: { name: 'Tank Engine', icon: texTankEngine.canvasUrl, dropType: BLOCK_TYPES.TANK_ENGINE }, // v3.44
             [BLOCK_TYPES.TANK_TURRET]: { name: 'Tank Turret', icon: texTankTurret.canvasUrl, dropType: BLOCK_TYPES.TANK_TURRET }, // v3.44
             [BLOCK_TYPES.TANK]: { name: 'Soviet Tank', icon: texTankItem.canvasUrl, dropType: BLOCK_TYPES.TANK }, // v3.44
+            [BLOCK_TYPES.LUNOKHOD]: { name: 'Lunokhod Rover', icon: texLunokhodItem.canvasUrl, dropType: BLOCK_TYPES.LUNOKHOD }, // v4.25
             [BLOCK_TYPES.MORTAR_ROUND]: { name: 'Mortar Round', icon: texMortarRound.canvasUrl, dropType: BLOCK_TYPES.MORTAR_ROUND }, // v3.44
             [BLOCK_TYPES.LABOUR_VOUCHER]: { name: 'Labour Voucher', icon: texLabourVoucher.canvasUrl, dropType: BLOCK_TYPES.LABOUR_VOUCHER }, // v3.45
             [BLOCK_TYPES.SIGN]: { name: 'Sign', icon: texSign.canvasUrl, dropType: BLOCK_TYPES.SIGN }, // v3.37
@@ -27106,6 +27116,12 @@ const texBackpack = createBackpackIconTexture();
                 name: 'Vostok Rocket',
                 result: { type: BLOCK_TYPES.ROCKET, count: 1 },
                 ingredients: [{ type: BLOCK_TYPES.ROCKET_NOSE_CONE, count: 1 }, { type: BLOCK_TYPES.ROCKET_FUEL_TANK, count: 2 }, { type: BLOCK_TYPES.ROCKET_ENGINE, count: 1 }, { type: BLOCK_TYPES.ROCKET_FINS, count: 1 }]
+            },
+            {
+                id: 'craft-lunokhod', // v4.25: the Soviet Moon rover - a magnesium tub on eight wire wheels, its lid lined with solar cells
+                name: 'Lunokhod Rover',
+                result: { type: BLOCK_TYPES.LUNOKHOD, count: 1 },
+                ingredients: [{ type: BLOCK_TYPES.IRON_BLOCK, count: 1 }, { type: BLOCK_TYPES.IRON_INGOT, count: 8 }, { type: BLOCK_TYPES.SOLAR_PANEL, count: 2 }, { type: BLOCK_TYPES.COPPER_INGOT, count: 4 }, { type: BLOCK_TYPES.LUNAR_CRYSTAL, count: 2 }]
             },
             {
                 id: 'craft-cosmonaut-helmet', // v4.15: a glass fishbowl on a steel neck ring
@@ -32126,6 +32142,7 @@ const texBackpack = createBackpackIconTexture();
             // v4.14: the Moon
             // v4.15: the Launch Pad, the rocket and its parts
             if (type === T.LAUNCH_POD || type === T.LAUNCH_PAD_EDGE) notes.push('A flat 3 x 3 launch pad (half a block high): one item lays all nine plates, centred on the spot you aim at - it needs a clear 3 x 3. The middle plate has the target and red landing lights (light 6); the rim is hazard stripes. Break any piece and the whole pad comes up as one item. Set a Vostok Rocket on it to launch. 2 Iron Blocks + 6 Stone Bricks + 2 Yellow Dye + 1 Quartz Lamp.');
+            if (type === T.LUNOKHOD) notes.push('The Soviet Moon rover (v4.25): a tub on eight wire wheels with a seat on top for one cosmonaut. Right-click a block to set it down, right-click it to climb on, SHIFT (B in VR) climbs off. W/S (left stick) drive at up to 8 blocks/s, A/D turn it on the spot. No fuel - it runs on batteries that the solar cells in its open lid charge under open sky in daylight (always on the Moon, never in Hell): fast while parked, slowly while driving. A full charge lasts about 3 minutes of driving in the dark. In the Moon\'s low gravity it hops off crests and floats over dips. It climbs one-block steps. Its seat is open, so on the Moon keep your helmet on. Sneak + right-click with an empty hand packs it up (it keeps its charge); hitting it knocks it loose. Iron Block + 8 Iron Ingots + 2 Solar Panels + 4 Copper Ingots + 2 Lunar Crystals.');
             if (type === T.ROCKET) notes.push('Your way to the Moon (v4.15). Right-click a Launch Pad to stand it on the pad\'s middle (it also stands on plain ground, but only launches from a pad). Right-click it to climb in; SPACE launches (in VR: grip the red lever by the window and push it down - v4.24) (it needs open sky above); SHIFT climbs out once it\'s on the ground. You watch from outside as it lifts off, the sky turns black and the stars come out - then it comes down on the Moon where you were, braking on its engine. To come home, build a Launch Pad on the Moon, pack the rocket up (sneak + right-click with an empty hand), set it on that pad and launch: you fall back to the pad you left from, rocket and all, and the landing never hurts. Inside, the capsule has air. v4.17: it runs on Rocket Fuel - it holds 6 buckets and every launch burns 3, so a full tank is a round trip. Right-click it with a Rocket Fuel Bucket to pour one in (sneak + right-click with an empty bucket draws one back out); a packed-up rocket keeps its fuel. Every abandoned Soviet base on the Moon has some fuel in its stores chest. Nose Cone + 2 Fuel Tanks + Engine + Fins.');
             // v4.17: oil, the refinery, rocket fuel, flags
             if (type === T.OIL || type === T.OIL_FLOW) notes.push('Crude oil seeps up in pools in deserts and dry plains (now and then elsewhere), and lies in pockets underground between y 18 and 78. It flows like runny lava (1 level a block, 7 blocks from a source) but it is cold - it never burns anything - floats on water, and slows you to half speed. Scoop a source with any bucket (wooden or iron), or pump it with a Liquid Pump into a Fluid Tank or straight into an Oil Refinery.');
@@ -44321,6 +44338,7 @@ const texBackpack = createBackpackIconTexture();
             ridingBoat = null;
             if (b.isRocket) { rocketExitPlayer(b); return; } // v4.15
             if (b.isTank) { tankTriggerHeld = false; tankExitPlayer(b); velocity.set(0, 0, 0); playSound('place', 0.8, 0.6); return; } // v3.44
+            if (b.isRover) { roverExitPlayer(b); velocity.set(0, 0, 0); playSound('place', 0.7, 0.8); return; } // v4.25
             // Step out to the boat's right side; physics
             // settles you from there (shore or a swim)
             const rx = Math.cos(b.yaw), rz = -Math.sin(b.yaw);
@@ -45264,6 +45282,490 @@ const texBackpack = createBackpackIconTexture();
             for (const s of list) {
                 if (!s || typeof s.x !== 'number' || typeof s.y !== 'number' || typeof s.z !== 'number') continue;
                 spawnTank(s.x, s.y, s.z, s.yaw || 0, { hp: s.hp, fuel: s.fuel, burn: s.burn, turretYaw: s.turretYaw });
+            }
+        }
+
+        // ==========================================
+        // v4.25 THE LUNOKHOD (Jonah: "can we also add the cosmonaut
+        // equivalent to a moon buggy?"). The Soviet Moon rover: a
+        // magnesium tub on eight wire-mesh wheels, its round lid hinged
+        // open at the back with solar cells on the inside, TV-camera eyes
+        // at the front, a cone antenna and a pencil-beam dish, an isotope
+        // heater and the little trailing odometer wheel. This one carries a
+        // cosmonaut: an open seat on top of the tub. It rides the boat seat
+        // (ridingBoat with isRover; ridingRover() returns it). W/S drive,
+        // A/D skid-steer on the spot like the real one, the view turns with
+        // it. No fuel: a battery (t.charge, 0..ROVER_BATTERY) that the solar
+        // lid fills under open sky in daylight (always on the Moon), fast
+        // when parked, slowly while driving. It climbs one-block steps and,
+        // in the Moon's low gravity, hops off crests and floats over dips.
+        // Sneak + right-click with an empty hand packs it up (it keeps its
+        // charge); hits knock it loose. Open seat: on the Moon you still
+        // need your helmet.
+        // ==========================================
+        const ROVER_HALF_W = 1.0, ROVER_HALF_L = 1.3;
+        const ROVER_EYE = 2.04, ROVER_SEAT_Z = -0.2;   // your eye above its wheels' ground; the seat's spot along it
+        const ROVER_MAX_SPEED = 8, ROVER_REVERSE_SPEED = 3.5, ROVER_ACCEL = 5, ROVER_TURN = 1.5;
+        const ROVER_HP = 20, ROVER_BATTERY = 100, ROVER_DRAIN = 0.55, ROVER_CHARGE_PARKED = 2.0, ROVER_CHARGE_DRIVING = 0.35;
+        const roverList = [];
+        const _roverDir = new THREE.Vector3(), _roverEuler = new THREE.Euler(0, 0, 0, 'YXZ');
+        function ridingRover() { return (ridingBoat && ridingBoat.isRover) ? ridingBoat : null; }
+
+        // ---- The model (+z is the front; +x is the driver's LEFT) ----
+        let roverMatCache = null;
+        function roverMats() {
+            if (roverMatCache) return roverMatCache;
+            const lm = (c) => new THREE.MeshLambertMaterial({ color: c });
+            // the solar cells inside the lid: dark blue cells in a silver grid
+            const sc = document.createElement('canvas');
+            sc.width = 128; sc.height = 128;
+            const sg = sc.getContext('2d');
+            sg.fillStyle = '#c8ccd0'; sg.fillRect(0, 0, 128, 128);
+            for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
+                sg.fillStyle = (i + j) % 3 === 0 ? '#1d2f6e' : '#22367a';
+                sg.fillRect(i * 16 + 1, j * 16 + 1, 14, 14);
+                sg.fillStyle = 'rgba(140,170,255,0.25)'; sg.fillRect(i * 16 + 2, j * 16 + 2, 5, 2);
+            }
+            const solarTex = new THREE.CanvasTexture(sc);
+            // the sides: a red star, СССР and ЛУНОХОД
+            const dc = document.createElement('canvas');
+            dc.width = 128; dc.height = 64;
+            const dg = dc.getContext('2d');
+            dg.beginPath();
+            for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 8 : 20; dg.lineTo(24 + Math.cos(a) * rr, 30 + Math.sin(a) * rr); }
+            dg.closePath(); dg.fillStyle = '#c4161c'; dg.fill();
+            dg.fillStyle = '#b0121a'; dg.font = 'bold 26px Arial, sans-serif'; dg.textBaseline = 'middle'; dg.fillText('СССР', 48, 24);
+            dg.fillStyle = '#2a2c30'; dg.font = 'bold 13px Arial, sans-serif'; dg.fillText('ЛУНОХОД', 49, 48);
+            const decalTex = new THREE.CanvasTexture(dc);
+            roverMatCache = {
+                tub: lm(0xb4b8bc), deck: lm(0x6a6e74), frame: lm(0x3a3d42), lidOut: lm(0xd8dadc),
+                gold: lm(0xc9a23a), tyre: lm(0x858b91), rim: lm(0xc0c4c8), hub: lm(0x2e3136), grouser: lm(0x5e6368),
+                seat: lm(0x8a2a20), red: lm(0xc8302a), lens: new THREE.MeshBasicMaterial({ color: 0x0a1018 }),
+                solar: new THREE.MeshLambertMaterial({ map: solarTex, side: THREE.DoubleSide }),
+                decal: new THREE.MeshLambertMaterial({ map: decalTex, transparent: true, alphaTest: 0.1 })
+            };
+            return roverMatCache;
+        }
+        function buildRoverModel() {
+            const M = roverMats();
+            const root = new THREE.Group();   // turned to its heading
+            const body = new THREE.Group();   // tipped to the ground under it
+            root.add(body);
+            const box = (p, w, h, d, x, y, z, mat) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); p.add(m); return m; };
+            const cyl = (p, rt, rb, len, x, y, z, mat, axis, seg, open) => {
+                const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, len, seg || 12, 1, !!open), mat);
+                m.position.set(x, y, z);
+                if (axis === 'x') m.rotation.z = Math.PI / 2; else if (axis === 'z') m.rotation.x = Math.PI / 2;
+                p.add(m);
+                return m;
+            };
+            // Eight wire wheels, four a side, each on a swing arm, with
+            // grousers round the rim and spokes on the outer face
+            const wheels = [];
+            for (const sx of [-1, 1]) {
+                for (const z of [-0.96, -0.32, 0.32, 0.96]) {
+                    const w = new THREE.Group();
+                    w.position.set(sx * 0.88, 0.3, z);
+                    body.add(w);
+                    cyl(w, 0.28, 0.28, 0.18, 0, 0, 0, M.tyre, 'x', 16);
+                    for (const rx of [-0.09, 0.09]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.022, 6, 18), M.rim); ring.position.x = rx; ring.rotation.y = Math.PI / 2; w.add(ring); }
+                    for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5; const gr = box(w, 0.2, 0.035, 0.06, 0, Math.cos(a) * 0.29, Math.sin(a) * 0.29, M.grouser); gr.rotation.x = -a; }
+                    cyl(w, 0.07, 0.07, 0.24, 0, 0, 0, M.hub, 'x', 10);
+                    for (let k = 0; k < 3; k++) { const sp = box(w, 0.02, 0.5, 0.035, sx * 0.095, 0, 0, M.rim); sp.rotation.x = k * Math.PI / 3; }
+                    w.userData.r = 0.3;
+                    wheels.push(w);
+                    box(body, 0.14, 0.05, 0.08, sx * 0.72, 0.38, z, M.frame);             // the swing arm to the frame
+                }
+            }
+            // The instrument platform and frame, and the tub on it (wider
+            // at the top, oval, like the real one), a gold-foil band low down
+            box(body, 1.56, 0.08, 2.2, 0, 0.42, 0, M.frame);
+            for (const sx of [-1, 1]) box(body, 0.06, 0.06, 2.3, sx * 0.76, 0.42, 0, M.frame);
+            const tub = cyl(body, 0.75, 0.55, 0.5, 0, 0.7, 0, M.tub, null, 28);
+            tub.scale.z = 1.3;
+            const band = cyl(body, 0.61, 0.57, 0.1, 0, 0.52, 0, M.gold, null, 28, true);
+            band.scale.z = 1.3;
+            const deck = cyl(body, 0.77, 0.77, 0.04, 0, 0.97, 0, M.deck, null, 28);
+            deck.scale.z = 1.3;
+            // The lid: hinged at the back of the tub, swung open up and back,
+            // its solar cells on the inside facing the sky
+            const lid = new THREE.Group();
+            lid.position.set(0, 0.99, -1.0);
+            body.add(lid);
+            cyl(body, 0.04, 0.04, 0.9, 0, 0.99, -1.0, M.frame, 'x', 8);              // the hinge
+            const lidDisc = cyl(lid, 0.76, 0.76, 0.05, 0, 0, 1.0, M.lidOut, null, 28);
+            lidDisc.scale.z = 1.3;
+            const solar = new THREE.Mesh(new THREE.CircleGeometry(0.72, 28), M.solar);
+            solar.position.set(0, -0.03, 1.0);
+            solar.rotation.x = Math.PI / 2;
+            solar.scale.set(1, 1.3, 1);
+            lid.add(solar);
+            lid.rotation.x = -2.15;
+            // TV-camera eyes in the front
+            for (const sx of [-1, 1]) {
+                cyl(body, 0.055, 0.055, 0.12, sx * 0.22, 0.72, 0.84, M.frame, 'z', 10);
+                const lens = new THREE.Mesh(new THREE.CircleGeometry(0.04, 10), M.lens); lens.position.set(sx * 0.22, 0.72, 0.905); body.add(lens);
+            }
+            // Antennas: a cone on a mast front left, a pencil-beam dish front
+            // right, a whip at the back
+            cyl(body, 0.02, 0.02, 0.6, 0.45, 1.27, 0.55, M.rim, null, 6);
+            cyl(body, 0.0, 0.1, 0.28, 0.45, 1.71, 0.55, M.rim, null, 12);
+            cyl(body, 0.02, 0.02, 0.36, -0.45, 1.15, 0.6, M.rim, null, 6);
+            const dish = new THREE.Group(); dish.position.set(-0.45, 1.34, 0.6); dish.rotation.x = -0.55; body.add(dish);
+            cyl(dish, 0.015, 0.015, 0.42, 0, 0, 0.12, M.rim, 'z', 6);
+            const dc = cyl(dish, 0.11, 0.02, 0.06, 0, 0, 0.34, M.lidOut, 'z', 14, true); dc.material = M.lidOut;
+            cyl(body, 0.012, 0.012, 0.9, 0.5, 1.42, -0.62, M.rim, null, 5);
+            // The isotope heater at the back, and the odometer wheel trailing
+            cyl(body, 0.1, 0.1, 0.34, 0, 0.62, -1.12, M.frame, null, 12);
+            cyl(body, 0.105, 0.105, 0.05, 0, 0.8, -1.12, M.gold, null, 12);
+            const odoArm = box(body, 0.04, 0.04, 0.5, 0, 0.33, -1.3, M.frame); odoArm.rotation.x = -0.6;
+            const odo = new THREE.Group(); odo.position.set(0, 0.14, -1.5); body.add(odo);
+            cyl(odo, 0.14, 0.14, 0.05, 0, 0, 0, M.tyre, 'x', 12);
+            box(odo, 0.06, 0.22, 0.03, 0, 0, 0, M.hub);
+            odo.userData.r = 0.14;
+            wheels.push(odo);
+            // The cosmonaut's seat, and the control stick by your right hand
+            box(body, 0.5, 0.1, 0.5, 0, 1.04, ROVER_SEAT_Z, M.seat);
+            const back = box(body, 0.5, 0.55, 0.08, 0, 1.33, ROVER_SEAT_Z - 0.27, M.seat);
+            back.rotation.x = -0.2;
+            box(body, 0.22, 0.16, 0.2, -0.36, 1.07, ROVER_SEAT_Z + 0.32, M.frame);
+            box(body, 0.2, 0.02, 0.18, -0.36, 1.16, ROVER_SEAT_Z + 0.32, M.gold);
+            cyl(body, 0.018, 0.018, 0.24, -0.36, 1.28, ROVER_SEAT_Z + 0.32, M.hub, null, 6);
+            const knob = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), M.red); knob.position.set(-0.36, 1.41, ROVER_SEAT_Z + 0.32); body.add(knob);
+            // Star and lettering on both sides of the tub
+            for (const sx of [-1, 1]) {
+                const d = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.28), M.decal);
+                d.position.set(sx * 0.665, 0.7, -0.05);
+                d.rotation.order = 'YXZ';
+                d.rotation.set(0.38, sx * Math.PI / 2, 0);
+                body.add(d);
+            }
+            return { group: root, body, wheels, lid };
+        }
+        function roverPose(t) {
+            const P = t.parts;
+            P.group.position.set(t.x, t.y, t.z);
+            P.group.rotation.set(0, t.yaw, 0);
+            const sink = (Math.abs(Math.sin(t.pitchV)) * ROVER_HALF_L + Math.abs(Math.sin(t.rollV)) * ROVER_HALF_W) * 0.4;
+            P.body.position.y = -sink;
+            P.body.rotation.set(-t.pitchV, 0, t.rollV + (t.hurtTimer > 0 ? Math.sin(t.hurtTimer * 45) * 0.04 * t.hurtTimer : 0));
+            for (const w of P.wheels) w.rotation.x = t.roll / (w.userData.r || 0.3);
+            P.lid.rotation.x = -2.15 + Math.sin(t.bob) * 0.03; // the lid sways a touch as it rolls
+        }
+
+        // ---- The ground under it (like the tank's, but nothing is crushed) ----
+        function roverPts(x, z, yaw) {
+            const s = Math.sin(yaw), c = Math.cos(yaw), pts = [];
+            for (const lz of [-1.2, -0.4, 0.4, 1.2]) for (const lx of [-0.9, -0.3, 0.3, 0.9]) pts.push([x + lx * c + lz * s, z - lx * s + lz * c, lx, lz]);
+            return pts;
+        }
+        function roverFit(t, x, z, yaw) {
+            const base = Math.floor(t.y + 0.5);
+            let top = -Infinity, blocked = false;
+            let gF = 0, gB = 0, gL = 0, gR = 0, nF = 0, nB = 0, nL = 0, nR = 0;
+            for (const p of roverPts(x, z, yaw)) {
+                const bx = Math.floor(p[0]), bz = Math.floor(p[1]);
+                let gnd = -Infinity;
+                for (let by = base; by >= base - 4; by--) {
+                    if (projectilePassesBlock(getBlockAt(bx, by, bz))) continue;
+                    gnd = by + 1;
+                    break;
+                }
+                const upTo = gnd > base ? base + 3 : base + 2;
+                for (let by = base + 1; by <= upTo; by++) if (!projectilePassesBlock(getBlockAt(bx, by, bz))) { blocked = true; break; }
+                if (gnd > top) top = gnd;
+                const gv = gnd === -Infinity ? base - 4 : gnd;
+                if (p[3] > 0) { gF += gv; nF++; } else { gB += gv; nB++; }
+                if (p[2] > 0) { gR += gv; nR++; } else { gL += gv; nL++; }
+            }
+            return { top, blocked, front: gF / nF, back: gB / nB, left: gL / nL, right: gR / nR };
+        }
+
+        // ---- Placing, boarding, packing up ----
+        function spawnRover(x, y, z, yaw, opts) {
+            opts = opts || {};
+            const parts = buildRoverModel();
+            scene.add(parts.group);
+            const t = {
+                isRover: true, x, y, z, yaw: yaw || 0, vy: 0, speed: 0, turnRate: 0,
+                hp: typeof opts.hp === 'number' && opts.hp > 0 ? Math.min(ROVER_HP, opts.hp) : ROVER_HP,
+                charge: typeof opts.charge === 'number' ? Math.max(0, Math.min(ROVER_BATTERY, opts.charge)) : ROVER_BATTERY,
+                roll: 0, bob: 0, pitchV: 0, rollV: 0, hurtTimer: 0, motorT: 0, dustT: 0, sunT: 0, sunlit: false, flatMsgAt: 0,
+                seatPos: new THREE.Vector3(x, y + ROVER_EYE, z), parts
+            };
+            roverList.push(t);
+            roverPose(t);
+            return t;
+        }
+        function removeRover(t, drop) {
+            if (ridingBoat === t) exitBoat();
+            const i = roverList.indexOf(t);
+            if (i >= 0) roverList.splice(i, 1);
+            scene.remove(t.parts.group);
+            t.parts.group.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+            if (drop) spawnDroppedItem(t.x, t.y + 1, t.z, BLOCK_TYPES.LUNOKHOD, 1, { pack: { roverCharge: Math.round(t.charge) } }); // it keeps its charge
+        }
+        function roverChargeOfSlot(slot) {
+            const p = slot && slot.pack;
+            return (p && typeof p.roverCharge === 'number') ? p.roverCharge : ROVER_BATTERY;
+        }
+        // Ray against the tub-and-wheels box, in the rover's own frame
+        function roverRayDist(t, o, d, maxD) {
+            const s = Math.sin(t.yaw), c = Math.cos(t.yaw);
+            const ox = o.x - t.x, oz = o.z - t.z;
+            const lo = [ox * c - oz * s, o.y - t.y, ox * s + oz * c];
+            const ld = [d.x * c - d.z * s, d.y, d.x * s + d.z * c];
+            const bx = [-ROVER_HALF_W, ROVER_HALF_W, 0, 1.6, -ROVER_HALF_L - 0.2, ROVER_HALF_L];
+            let tmin = 0, tmax = maxD;
+            for (let a = 0; a < 3; a++) {
+                const lo0 = bx[a * 2], hi0 = bx[a * 2 + 1];
+                if (Math.abs(ld[a]) < 1e-9) { if (lo[a] < lo0 || lo[a] > hi0) return Infinity; continue; }
+                let t1 = (lo0 - lo[a]) / ld[a], t2 = (hi0 - lo[a]) / ld[a];
+                if (t1 > t2) { const q = t1; t1 = t2; t2 = q; }
+                tmin = Math.max(tmin, t1); tmax = Math.min(tmax, t2);
+                if (tmin > tmax) return Infinity;
+            }
+            return tmin;
+        }
+        function getRoverInCrosshair() {
+            if (!roverList.length) return null;
+            camera.getWorldDirection(_roverDir);
+            let best = null, bestD = Infinity;
+            for (const t of roverList) {
+                if (t === ridingBoat) continue;
+                if (Math.hypot(t.x - camera.position.x, t.z - camera.position.z) > 8) continue;
+                const d = roverRayDist(t, camera.position, _roverDir, 4.5);
+                if (d < bestD) { bestD = d; best = t; }
+            }
+            return best;
+        }
+        // Right-click: climb onto the seat, or (sneaking, empty hand) pack it up
+        function tryUseRover(e) {
+            const t = getRoverInCrosshair();
+            if (!t) return false;
+            const held = hotbarSlots[selectedHotbarIndex];
+            if ((isCrouching || (e && e.shiftKey)) && (!held || held.count <= 0)) {
+                removeRover(t, true);
+                playSound('place', 0.8, 0.7);
+                addChatMessage('Lunokhod packed up (battery ' + Math.round(t.charge) + '%)');
+                return true;
+            }
+            ridingBoat = t;
+            velocity.set(0, 0, 0);
+            if (isGliding) isGliding = false;
+            // you sit facing the way it drives
+            if (vrSession) vrFaceYaw(t.yaw + Math.PI);
+            else { _roverEuler.setFromQuaternion(camera.quaternion); _roverEuler.y = t.yaw + Math.PI; _roverEuler.z = 0; camera.quaternion.setFromEuler(_roverEuler); }
+            t.lastYaw = t.yaw;
+            playSound('place', 0.7, 0.8);
+            addChatMessage(vrSession ? 'On the Lunokhod. Left stick drives and skid-steers. B to climb off.' : 'On the Lunokhod. W/S drive, A/D turn on the spot, SHIFT climbs off.', 'text-sky-300');
+            if (t.charge < 5) addChatMessage('Its batteries are flat - leave it parked under open sky in daylight and the solar lid will charge it.', 'text-amber-300');
+            return true;
+        }
+        function tryAttackRover() {
+            const t = getRoverInCrosshair();
+            if (!t) return false;
+            const now = performance.now();
+            const chargeMul = attackChargeMul(now);
+            lastSheepAttackAt = now;
+            attackSwingTime = ATTACK_SWING_DURATION;
+            const held = hotbarSlots[selectedHotbarIndex];
+            const dmg = (held && regOf(held.type).swordDamage !== undefined) ? regOf(held.type).swordDamage : (held && isToolType(held.type)) ? 4 : 1;
+            t.hp -= dmg * chargeMul;
+            t.hurtTimer = 0.3;
+            playSound('hit', 0.8, 0.8);
+            if (t.hp <= 0) { removeRover(t, true); playSound('break'); }
+            return true;
+        }
+        // Set it down on top of the block you look at, facing away from you
+        function tryPlaceRover(slot) {
+            camera.getWorldDirection(_roverDir);
+            const hit = raycastVoxel(camera.position, _roverDir, 6, false);
+            if (!hit || !hit.block) return;
+            const yaw = Math.atan2(_roverDir.x, _roverDir.z);
+            const probe = { y: hit.block.y + 1 };
+            const fit = roverFit(probe, hit.block.x + 0.5, hit.block.z + 0.5, yaw);
+            if (fit.blocked || fit.top === -Infinity || fit.top < probe.y - 1) {
+                addChatMessage('No room for the Lunokhod here - it needs about 2 x 3 blocks of open ground', 'text-amber-300');
+                playSound('hit', 0.4);
+                return;
+            }
+            spawnRover(hit.block.x + 0.5, fit.top, hit.block.z + 0.5, yaw, { charge: roverChargeOfSlot(slot) });
+            slot.pack = undefined;
+            slot.count--;
+            if (slot.count <= 0) { slot.count = 0; slot.type = 0; }
+            updateHotbarUI();
+            playSound('place');
+            playSound('hit', 0.5, 0.7);
+        }
+        // Climbing off: beside it, then behind or in front, then up on the deck
+        function roverExitPlayer(t) {
+            const s = Math.sin(t.yaw), c = Math.cos(t.yaw);
+            const base = Math.floor(t.y + 0.5);
+            for (const [lx, lz] of [[ROVER_HALF_W + 0.6, 0], [-(ROVER_HALF_W + 0.6), 0], [0, -(ROVER_HALF_L + 0.8)], [0, ROVER_HALF_L + 0.7]]) {
+                const x = t.x + lx * c + lz * s, z = t.z - lx * s + lz * c;
+                const bx = Math.floor(x), bz = Math.floor(z);
+                for (const dy of [0, 1, -1]) {
+                    const fy = base + dy;
+                    if (!hasSolidBlock(bx, fy, bz) && !hasSolidBlock(bx, fy + 1, bz)) {
+                        camera.position.set(x, fy + 0.02 + EYE_HEIGHT, z);
+                        return;
+                    }
+                }
+            }
+            camera.position.set(t.x, t.y + 1.0 + EYE_HEIGHT, t.z);
+        }
+        // Is the lid in the sun? Daylight (always on the Moon, never in
+        // Hell) and nothing solid over the seat for 24 blocks
+        function roverSunlit(t) {
+            if (currentDimension === 'hell') return false;
+            if (!inMoon() && isNightTime()) return false;
+            const bx = Math.floor(t.x), bz = Math.floor(t.z), y0 = Math.floor(t.y) + 3;
+            for (let y = y0; y < y0 + 24; y++) if (!projectilePassesBlock(getBlockAt(bx, y, bz))) return false;
+            return true;
+        }
+        // Driving into animals and cryptids shoves them aside
+        function roverShove(t) {
+            const s = Math.sin(t.yaw), c = Math.cos(t.yaw);
+            const push = (list) => {
+                for (const a of list) {
+                    if (!a || typeof a.x !== 'number' || a.frozen) continue;
+                    if (a.y > t.y + 1.4 || a.y < t.y - 1.2) continue;
+                    const dx = a.x - t.x, dz = a.z - t.z;
+                    const lx = dx * c - dz * s, lz = dx * s + dz * c;
+                    if (Math.abs(lx) > ROVER_HALF_W + 0.3 || Math.abs(lz) > ROVER_HALF_L + 0.3) continue;
+                    const p = (ROVER_HALF_W + 0.4 - Math.abs(lx)) * (lx >= 0 ? 1 : -1);
+                    a.x += p * c; a.z -= p * s;
+                }
+            };
+            push(sheepList); push(skinwalkers); push(frogmen); push(mothmen); push(bigfeet); push(wampuses); push(hellMobs);
+        }
+
+        // ---- Every frame ----
+        let roverHudShown = false;
+        function updateRovers(delta) {
+            if (isDead && ridingRover()) ridingBoat = null; // death throws you off
+            const rider = ridingRover();
+            for (const t of roverList) {
+                const ridden = t === rider;
+                if (!ridden && Math.hypot(t.x - camera.position.x, t.z - camera.position.z) > 160) continue; // frozen far away
+                if (t.hurtTimer > 0) t.hurtTimer -= delta;
+                // Sunlight on the lid (checked once a second)
+                t.sunT -= delta;
+                if (t.sunT <= 0) { t.sunT = 1; t.sunlit = roverSunlit(t); }
+                let throttle = 0, turn = 0;
+                if (ridden) {
+                    const wantF = moveForward && !moveBackward, wantB = moveBackward && !moveForward;
+                    const wantL = moveLeft && !moveRight, wantR = moveRight && !moveLeft;
+                    if (wantF || wantB || wantL || wantR) {
+                        if (t.charge > 0) {
+                            throttle = wantF ? 1 : (wantB ? -1 : 0);
+                            turn = wantL ? 1 : (wantR ? -1 : 0);
+                        } else if (performance.now() - t.flatMsgAt > 5000) {
+                            t.flatMsgAt = performance.now();
+                            addChatMessage('The Lunokhod\'s batteries are flat - park it under open sky in daylight and the solar lid will charge it', 'text-amber-300');
+                        }
+                    }
+                }
+                const working = throttle !== 0 || turn !== 0;
+                if (working) t.charge = Math.max(0, t.charge - ROVER_DRAIN * delta);
+                if (t.sunlit) t.charge = Math.min(ROVER_BATTERY, t.charge + (working ? ROVER_CHARGE_DRIVING : ROVER_CHARGE_PARKED) * delta);
+                const airborne = t.vy !== 0;
+                if (!airborne) {
+                    if (throttle > 0) t.speed = t.speed < 0 ? Math.min(0, t.speed + 10 * delta) : Math.min(ROVER_MAX_SPEED, t.speed + ROVER_ACCEL * delta);
+                    else if (throttle < 0) t.speed = t.speed > 0 ? Math.max(0, t.speed - 10 * delta) : Math.max(-ROVER_REVERSE_SPEED, t.speed - ROVER_ACCEL * delta);
+                    else { const fr = 5 * delta; t.speed = Math.abs(t.speed) <= fr ? 0 : t.speed - Math.sign(t.speed) * fr; }
+                }
+                if (isWater(getBlockAt(Math.floor(t.x), Math.floor(t.y + 0.5), Math.floor(t.z)))) t.speed = Math.max(-1.2, Math.min(1.8, t.speed)); // wading
+                // Skid-steering on the spot (A = left: the heading swings toward +yaw)
+                t.turnRate = 0;
+                if (turn !== 0) {
+                    const ny = t.yaw + turn * ROVER_TURN * delta;
+                    if (!roverFit(t, t.x, t.z, ny).blocked) { t.yaw = ny; t.turnRate = turn * ROVER_TURN; }
+                }
+                if (t.speed !== 0) {
+                    const d = t.speed * delta;
+                    const nx = t.x + Math.sin(t.yaw) * d, nz = t.z + Math.cos(t.yaw) * d;
+                    if (!roverFit(t, nx, nz, t.yaw).blocked) { t.x = nx; t.z = nz; }
+                    else { if (Math.abs(t.speed) > 2) playSoundAt('hit', t.x, t.y + 0.8, t.z, 0.5, 0.8); t.speed = 0; }
+                }
+                // Up a step (on the Moon it keeps some lift and hops off the
+                // top), or down under gravity - slow and floaty on the Moon
+                const g = roverFit(t, t.x, t.z, t.yaw);
+                const G = 25 * moonGravityMul();
+                if (g.top !== -Infinity && g.top > t.y + 0.001) {
+                    t.y = Math.min(g.top, t.y + 6 * delta);
+                    t.vy = inMoon() ? Math.min(2.4, Math.abs(t.speed) * 0.4) : 0;
+                } else if (g.top === -Infinity || g.top < t.y - 0.001 || t.vy > 0) {
+                    t.vy = Math.max(-30, t.vy - G * delta);
+                    t.y += t.vy * delta;
+                    if (g.top !== -Infinity && t.y <= g.top) {
+                        if (t.vy < -4) playSoundAt('hit', t.x, t.y + 0.6, t.z, Math.min(0.8, -t.vy * 0.08), 0.7);
+                        t.y = g.top; t.vy = 0;
+                    }
+                } else t.vy = 0;
+                if (t.y < 2) { t.y = 2; t.vy = 0; }
+                // It leans with the ground under it
+                const kk = Math.min(1, delta * 6);
+                const pT = Math.max(-0.35, Math.min(0.35, Math.atan((g.front - g.back) / 1.6)));
+                const rT = Math.max(-0.35, Math.min(0.35, Math.atan((g.right - g.left) / 1.2)));
+                if (t.vy === 0) {
+                    t.pitchV += ((isFinite(pT) ? pT : 0) - t.pitchV) * kk;
+                    t.rollV += ((isFinite(rT) ? rT : 0) - t.rollV) * kk;
+                }
+                t.roll += t.speed * delta;
+                t.bob += Math.abs(t.speed) * delta * 2.2;
+                roverPose(t);
+                // The electric motors whine; on the Moon the wheels kick up dust
+                if (working && t.charge > 0) {
+                    t.motorT -= delta;
+                    if (t.motorT <= 0) {
+                        t.motorT = 0.2;
+                        playSoundAt('roverMotor', t.x, t.y + 0.6, t.z, 0.25 + Math.min(0.25, Math.abs(t.speed) * 0.03), 0.9 + Math.abs(t.speed) * 0.04, 0, 32);
+                    }
+                }
+                if (inMoon() && t.vy === 0 && Math.abs(t.speed) > 2) {
+                    t.dustT -= delta;
+                    if (t.dustT <= 0) {
+                        t.dustT = 0.22;
+                        const s = Math.sin(t.yaw), c = Math.cos(t.yaw), sx = Math.random() < 0.5 ? -0.88 : 0.88, bz = t.speed > 0 ? -1.1 : 1.1;
+                        railPuff(t.x + sx * c + bz * s, t.y + 0.15, t.z - sx * s + bz * c, false);
+                    }
+                }
+                if (Math.abs(t.speed) > 0.6 || t.turnRate !== 0) roverShove(t);
+                // The seat: your eye, and the view turns with the rover
+                const s = Math.sin(t.yaw), c = Math.cos(t.yaw);
+                t.seatPos.set(t.x + s * ROVER_SEAT_Z, t.y + ROVER_EYE + t.parts.body.position.y, t.z + c * ROVER_SEAT_Z);
+                if (ridden) {
+                    camera.position.copy(t.seatPos);
+                    velocity.set(0, 0, 0);
+                    highestFallY = camera.position.y; // a hard landing shakes the rover, not your legs
+                    if (!vrSession && typeof t.lastYaw === 'number') {
+                        const d = t.yaw - t.lastYaw;
+                        if (d !== 0 && Math.abs(d) < 1) { _roverEuler.setFromQuaternion(camera.quaternion); _roverEuler.y += d; camera.quaternion.setFromEuler(_roverEuler); }
+                    }
+                    t.lastYaw = t.yaw;
+                }
+            }
+            // The status line (flat; VR draws its own on the HUD)
+            if (rider && !isDead && !vrSession) {
+                railHud('Lunokhod · ' + Math.abs(rider.speed).toFixed(1) + ' b/s · battery ' + Math.round(rider.charge) + '%' + (rider.sunlit ? ' (charging)' : '') +
+                    ' · W/S drive, A/D turn, Shift climb off');
+                roverHudShown = true;
+            } else if (roverHudShown) { railHud(null); roverHudShown = false; }
+        }
+        function serializeRovers() {
+            return roverList.map(t => ({
+                x: Math.round(t.x * 100) / 100, y: Math.round(t.y * 100) / 100, z: Math.round(t.z * 100) / 100,
+                yaw: Math.round(t.yaw * 1000) / 1000, hp: Math.round(t.hp * 10) / 10, charge: Math.round(t.charge * 10) / 10
+            }));
+        }
+        function loadRovers(list) {
+            while (roverList.length) removeRover(roverList[roverList.length - 1], false);
+            if (!Array.isArray(list)) return;
+            for (const s of list) {
+                if (!s || typeof s.x !== 'number' || typeof s.y !== 'number' || typeof s.z !== 'number') continue;
+                spawnRover(s.x, s.y, s.z, s.yaw || 0, { hp: s.hp, charge: s.charge });
             }
         }
 
@@ -48075,6 +48577,15 @@ const texBackpack = createBackpackIconTexture();
                     sfxNoise({ t, dur: 0.12, type: 'lowpass', f: 380 * r, q: 1.2, gain: 0.35, atk: 0.008, dest: out });
                     return true;
                 }
+                case 'roverMotor': {
+                    // v4.25: the Lunokhod's electric wheel motors - a short
+                    // rising whine with a little gear chatter
+                    const out = sfxOut(volume);
+                    sfxTone({ t, dur: 0.22, wave: 'sawtooth', f: 170 * r, f1: 190 * r, gain: 0.12, atk: 0.02, lp: 900, dest: out });
+                    sfxTone({ t, dur: 0.22, wave: 'sine', f: 520 * r, f1: 560 * r, gain: 0.07, atk: 0.03, dest: out });
+                    sfxNoise({ t, dur: 0.08, type: 'bandpass', f: 1800 * r, q: 3, gain: 0.05, atk: 0.005, dest: out });
+                    return true;
+                }
                 case 'tankReload': {
                     // The loader rams the next round and the breech slams shut
                     const out = sfxOut(volume);
@@ -49311,7 +49822,7 @@ const texBackpack = createBackpackIconTexture();
             const headPitch = Math.max(-0.6, Math.min(0.6, -pitch * 0.6));
             // Where the body sits
             if (ridingBoat) {
-                if (ridingBoat.isRail && ridingBoat.seatPos) o.position.set(ridingBoat.seatPos.x, ridingBoat.seatPos.y - 0.95, ridingBoat.seatPos.z);
+                if ((ridingBoat.isRail || ridingBoat.isRover) && ridingBoat.seatPos) o.position.set(ridingBoat.seatPos.x, ridingBoat.seatPos.y - 0.95, ridingBoat.seatPos.z); // v4.25: + the Lunokhod's seat
                 else o.position.set(ridingBoat.x, ridingBoat.y + 0.3, ridingBoat.z);
                 o.rotation.set(0, ridingBoat.yaw || 0, 0);
             } else if (isSleeping && sleepBed) {
@@ -55169,14 +55680,14 @@ const texBackpack = createBackpackIconTexture();
         // `render` is computed on first read - phase 2 (the chunk worker)
         // builds its block table from it.
         // ==========================================
-        const NON_PLACEABLE_TYPES = new Set(['OIL_BUCKET', 'IRON_OIL_BUCKET', 'FUEL_BUCKET', 'IRON_FUEL_BUCKET', /* v4.17 */ 'LUNAR_CRYSTAL', 'COSMONAUT_HELMET', 'COSMONAUT_SUIT', 'COSMONAUT_LEGGINGS', 'COSMONAUT_BOOTS', 'LUNAR_PICKAXE', 'LUNAR_AXE', 'LUNAR_SHOVEL', 'LUNAR_SWORD', 'COSMONAUT_SPAWN_EGG', 'CRAWLER_SPAWN_EGG', 'ROCKET', 'ROCKET_ENGINE', 'ROCKET_FUEL_TANK', 'ROCKET_NOSE_CONE', 'ROCKET_FINS', /* v4.14-4.15: the Moon's items */ 'RAW_CRAB', 'COOKED_CRAB', 'STARFISH', /* v4.04 */ 'RIME_DRAUGHT', /* v3.67 */'EMBER_SHARD', 'LOST_SOUL', /* v3.66 */ 'CINDER_BONE', 'IMP_HORN', 'PITCH_GLOB', 'RIME_SHARD', 'CINDER_CHARM', 'HOUND_SPAWN_EGG', 'IMP_SPAWN_EGG', 'WADER_SPAWN_EGG', 'SHADE_SPAWN_EGG', 'WARDEN_SPAWN_EGG', /* v3.65 */ 'TAP','STICKY_RESIN', 'RUBBER', 'RUBBER_BOOTS', 'RUBBER_SLING', 'HANG_GLIDER', 'CLOCK', 'PISTON_HEAD', 'STICKY_PISTON_HEAD', 'NAME_TAG', 'COOKED_MUTTON', 'APPLE', 'GOLDEN_APPLE', 'ENCHANTED_GOLDEN_APPLE', 'WHEAT', 'BREAD', 'WOODEN_SHEARS', 'WIRE_CUTTERS', 'WOODEN_SWORD', 'RAW_MUTTON', 'SEEDS', 'CARROT_SEEDS', 'CHARCOAL', 'COAL', 'DIAMOND', 'QUARTZ', 'EMERALD', 'LEATHER', 'RAW_BEEF', 'COOKED_BEEF', 'RAW_PORKCHOP', 'COOKED_PORKCHOP', 'CARROT', 'MILK_BUCKET', 'IRON_MILK_BUCKET', 'WHITE_DYE', 'YELLOW_DYE', 'BLUE_DYE', 'BLACK_DYE', 'BROWN_DYE', 'RED_DYE', 'ORANGE_DYE', 'PINK_DYE', 'PURPLE_DYE', 'GREEN_DYE', 'CYAN_DYE', 'LIME_DYE', 'LIGHT_BLUE_DYE', 'GRAY_DYE', 'SHEEP_SPAWN_EGG', 'COW_SPAWN_EGG', 'PIG_SPAWN_EGG', 'CLAY_BALL', 'BRICK_ITEM', 'FLINT', 'POOP', 'FERTILIZER', 'STICK', 'WOOD_PICKAXE', 'WOOD_AXE', 'WOOD_SHOVEL', 'WOOD_HOE', 'STONE_PICKAXE', 'STONE_AXE', 'STONE_SHOVEL', 'STONE_HOE', 'STONE_SWORD', 'IRON_PICKAXE', 'IRON_AXE', 'IRON_SHOVEL', 'IRON_HOE', 'IRON_SWORD', 'COPPER_PICKAXE', 'COPPER_AXE', 'COPPER_SHOVEL', 'COPPER_HOE', 'COPPER_SWORD', 'COPPER_HAMMER', 'EMERALD_PICKAXE', 'EMERALD_AXE', 'EMERALD_SHOVEL', 'EMERALD_HOE', 'EMERALD_SWORD', 'EMERALD_HAMMER', 'WATERING_CAN', 'GOLD_PICKAXE', 'GOLD_AXE', 'GOLD_SHOVEL', 'GOLD_HOE', 'GOLD_SWORD', 'DIAMOND_PICKAXE', 'DIAMOND_AXE', 'DIAMOND_SHOVEL', 'DIAMOND_HOE', 'DIAMOND_SWORD', 'IRON_INGOT', 'COPPER_INGOT', 'GOLD_INGOT', 'RAW_IRON', 'RAW_GOLD', 'RAW_COPPER', 'IRON_DUST', 'GOLD_DUST', 'COPPER_DUST', 'ESSENCE_CRYSTAL', 'ESSENCE_TABLET', 'REPAIR_TALISMAN', 'MORPH_TALISMAN', 'BUCKET', 'FLAX_SEEDS', 'STRING', 'FLAX_FIBRE', 'PAPER', 'BOOK', 'RAW_COD', 'COOKED_COD', 'RAW_SALMON', 'COOKED_SALMON', 'BUTTERFLY_NET', 'WORM', 'INK_SAC', 'RAW_KALAMARI', 'COOKED_KALAMARI', 'SQUID_SPAWN_EGG', 'FROGMAN_SPAWN_EGG', 'FROGMAN_SHARD', 'MOTHMAN_SPAWN_EGG', 'MOTHMAN_SHARD', 'BIGFOOT_SPAWN_EGG', 'BIGFOOT_SHARD', 'WAMPUS_SPAWN_EGG', 'WAMPUS_SHARD', 'SNOWBALL', 'POLAR_BEAR_SPAWN_EGG', 'BROWN_BEAR_SPAWN_EGG', 'SHARK_SPAWN_EGG', 'TURTLE_SPAWN_EGG', 'STINGRAY_SPAWN_EGG', 'JELLYFISH_SPAWN_EGG', 'CRAB_SPAWN_EGG', 'STARFISH_SPAWN_EGG', 'BAITFISH_SPAWN_EGG', /* v4.05 */ 'RAW_BEAR_MEAT', 'COOKED_BEAR_MEAT', 'RAW_SHARK_MEAT', 'COOKED_SHARK_MEAT', 'MAGNET', 'MAGNET_ADVANCED', 'COMPASS', 'NATURES_COMPASS', 'RIFT_COMPASS', 'SALTPETER', 'SULFUR', 'GUNPOWDER', 'WARP_STONE', 'ROASTED_GLOW_MUSHROOM', 'WAYSTONE_TOP', 'PORTAL_GUN', 'WEIGHTED_CUBE', 'COMPANION_CUBE', 'GRAVITY_GUN', 'REVOLVER', 'KALASHNIKOV', 'REVOLVER_ROUND', 'RIFLE_ROUND', 'SHOTGUN', 'SHOTGUN_SHELL', 'GRENADE', 'STICKY_GRENADE', 'TANK_TRACK', 'TANK_HULL', 'TANK_ENGINE', 'TANK_TURRET', 'TANK', 'MORTAR_ROUND', 'LABOUR_VOUCHER', 'PAINTING', 'ITEM_FRAME', 'SICKLE', 'COMMUNIST_MANIFESTO', 'TELESCOPE', 'INSTANT_CAMERA', 'POLAROID_PHOTO', 'GRAPPLING_HOOK', 'STONE_WAND', 'IRON_WAND', 'DIAMOND_WAND', 'EMERALD_WAND'].map(k => BLOCK_TYPES[k])); // v3.55: + camera, photo, grappling hook (used, never placed) // v3.54: + the telescope (looked through, never placed) // v3.52: + the manifesto (read, never placed) // v3.51: + item frame (hung by its own code) and sickle // v3.50: + the painting (hung by its own code, not as a block) // v3.45: + labour vouchers // v3.44: + the tank, its parts, mortar rounds // v3.43: + grenades // v3.42: + guns and rounds // v3.37: + gravity gun // v3.33: + portal gun and the cubes (a cube is set down as a cube, not a block) // moved here from the right-click handler (v3.23)
+        const NON_PLACEABLE_TYPES = new Set(['LUNOKHOD', /* v4.25 */ 'OIL_BUCKET', 'IRON_OIL_BUCKET', 'FUEL_BUCKET', 'IRON_FUEL_BUCKET', /* v4.17 */ 'LUNAR_CRYSTAL', 'COSMONAUT_HELMET', 'COSMONAUT_SUIT', 'COSMONAUT_LEGGINGS', 'COSMONAUT_BOOTS', 'LUNAR_PICKAXE', 'LUNAR_AXE', 'LUNAR_SHOVEL', 'LUNAR_SWORD', 'COSMONAUT_SPAWN_EGG', 'CRAWLER_SPAWN_EGG', 'ROCKET', 'ROCKET_ENGINE', 'ROCKET_FUEL_TANK', 'ROCKET_NOSE_CONE', 'ROCKET_FINS', /* v4.14-4.15: the Moon's items */ 'RAW_CRAB', 'COOKED_CRAB', 'STARFISH', /* v4.04 */ 'RIME_DRAUGHT', /* v3.67 */'EMBER_SHARD', 'LOST_SOUL', /* v3.66 */ 'CINDER_BONE', 'IMP_HORN', 'PITCH_GLOB', 'RIME_SHARD', 'CINDER_CHARM', 'HOUND_SPAWN_EGG', 'IMP_SPAWN_EGG', 'WADER_SPAWN_EGG', 'SHADE_SPAWN_EGG', 'WARDEN_SPAWN_EGG', /* v3.65 */ 'TAP','STICKY_RESIN', 'RUBBER', 'RUBBER_BOOTS', 'RUBBER_SLING', 'HANG_GLIDER', 'CLOCK', 'PISTON_HEAD', 'STICKY_PISTON_HEAD', 'NAME_TAG', 'COOKED_MUTTON', 'APPLE', 'GOLDEN_APPLE', 'ENCHANTED_GOLDEN_APPLE', 'WHEAT', 'BREAD', 'WOODEN_SHEARS', 'WIRE_CUTTERS', 'WOODEN_SWORD', 'RAW_MUTTON', 'SEEDS', 'CARROT_SEEDS', 'CHARCOAL', 'COAL', 'DIAMOND', 'QUARTZ', 'EMERALD', 'LEATHER', 'RAW_BEEF', 'COOKED_BEEF', 'RAW_PORKCHOP', 'COOKED_PORKCHOP', 'CARROT', 'MILK_BUCKET', 'IRON_MILK_BUCKET', 'WHITE_DYE', 'YELLOW_DYE', 'BLUE_DYE', 'BLACK_DYE', 'BROWN_DYE', 'RED_DYE', 'ORANGE_DYE', 'PINK_DYE', 'PURPLE_DYE', 'GREEN_DYE', 'CYAN_DYE', 'LIME_DYE', 'LIGHT_BLUE_DYE', 'GRAY_DYE', 'SHEEP_SPAWN_EGG', 'COW_SPAWN_EGG', 'PIG_SPAWN_EGG', 'CLAY_BALL', 'BRICK_ITEM', 'FLINT', 'POOP', 'FERTILIZER', 'STICK', 'WOOD_PICKAXE', 'WOOD_AXE', 'WOOD_SHOVEL', 'WOOD_HOE', 'STONE_PICKAXE', 'STONE_AXE', 'STONE_SHOVEL', 'STONE_HOE', 'STONE_SWORD', 'IRON_PICKAXE', 'IRON_AXE', 'IRON_SHOVEL', 'IRON_HOE', 'IRON_SWORD', 'COPPER_PICKAXE', 'COPPER_AXE', 'COPPER_SHOVEL', 'COPPER_HOE', 'COPPER_SWORD', 'COPPER_HAMMER', 'EMERALD_PICKAXE', 'EMERALD_AXE', 'EMERALD_SHOVEL', 'EMERALD_HOE', 'EMERALD_SWORD', 'EMERALD_HAMMER', 'WATERING_CAN', 'GOLD_PICKAXE', 'GOLD_AXE', 'GOLD_SHOVEL', 'GOLD_HOE', 'GOLD_SWORD', 'DIAMOND_PICKAXE', 'DIAMOND_AXE', 'DIAMOND_SHOVEL', 'DIAMOND_HOE', 'DIAMOND_SWORD', 'IRON_INGOT', 'COPPER_INGOT', 'GOLD_INGOT', 'RAW_IRON', 'RAW_GOLD', 'RAW_COPPER', 'IRON_DUST', 'GOLD_DUST', 'COPPER_DUST', 'ESSENCE_CRYSTAL', 'ESSENCE_TABLET', 'REPAIR_TALISMAN', 'MORPH_TALISMAN', 'BUCKET', 'FLAX_SEEDS', 'STRING', 'FLAX_FIBRE', 'PAPER', 'BOOK', 'RAW_COD', 'COOKED_COD', 'RAW_SALMON', 'COOKED_SALMON', 'BUTTERFLY_NET', 'WORM', 'INK_SAC', 'RAW_KALAMARI', 'COOKED_KALAMARI', 'SQUID_SPAWN_EGG', 'FROGMAN_SPAWN_EGG', 'FROGMAN_SHARD', 'MOTHMAN_SPAWN_EGG', 'MOTHMAN_SHARD', 'BIGFOOT_SPAWN_EGG', 'BIGFOOT_SHARD', 'WAMPUS_SPAWN_EGG', 'WAMPUS_SHARD', 'SNOWBALL', 'POLAR_BEAR_SPAWN_EGG', 'BROWN_BEAR_SPAWN_EGG', 'SHARK_SPAWN_EGG', 'TURTLE_SPAWN_EGG', 'STINGRAY_SPAWN_EGG', 'JELLYFISH_SPAWN_EGG', 'CRAB_SPAWN_EGG', 'STARFISH_SPAWN_EGG', 'BAITFISH_SPAWN_EGG', /* v4.05 */ 'RAW_BEAR_MEAT', 'COOKED_BEAR_MEAT', 'RAW_SHARK_MEAT', 'COOKED_SHARK_MEAT', 'MAGNET', 'MAGNET_ADVANCED', 'COMPASS', 'NATURES_COMPASS', 'RIFT_COMPASS', 'SALTPETER', 'SULFUR', 'GUNPOWDER', 'WARP_STONE', 'ROASTED_GLOW_MUSHROOM', 'WAYSTONE_TOP', 'PORTAL_GUN', 'WEIGHTED_CUBE', 'COMPANION_CUBE', 'GRAVITY_GUN', 'REVOLVER', 'KALASHNIKOV', 'REVOLVER_ROUND', 'RIFLE_ROUND', 'SHOTGUN', 'SHOTGUN_SHELL', 'GRENADE', 'STICKY_GRENADE', 'TANK_TRACK', 'TANK_HULL', 'TANK_ENGINE', 'TANK_TURRET', 'TANK', 'MORTAR_ROUND', 'LABOUR_VOUCHER', 'PAINTING', 'ITEM_FRAME', 'SICKLE', 'COMMUNIST_MANIFESTO', 'TELESCOPE', 'INSTANT_CAMERA', 'POLAROID_PHOTO', 'GRAPPLING_HOOK', 'STONE_WAND', 'IRON_WAND', 'DIAMOND_WAND', 'EMERALD_WAND'].map(k => BLOCK_TYPES[k])); // v3.55: + camera, photo, grappling hook (used, never placed) // v3.54: + the telescope (looked through, never placed) // v3.52: + the manifesto (read, never placed) // v3.51: + item frame (hung by its own code) and sickle // v3.50: + the painting (hung by its own code, not as a block) // v3.45: + labour vouchers // v3.44: + the tank, its parts, mortar rounds // v3.43: + grenades // v3.42: + guns and rounds // v3.37: + gravity gun // v3.33: + portal gun and the cubes (a cube is set down as a cube, not a block) // moved here from the right-click handler (v3.23)
         function isNonPlaceableTypeRaw(t) {
             return NON_PLACEABLE_TYPES.has(t) || isArmorType(t) ||
                 (t >= BLOCK_TYPES.BUTTERFLY_ORANGE && t <= BLOCK_TYPES.BUTTERFLY_PINK) ||
                 toolOf(t) !== null;
         }
         function maxStackForRaw(type) {
-            return (toolOf(type) || isArmorType(type) || type === BLOCK_TYPES.BOW || type === BLOCK_TYPES.FISHING_ROD || type === BLOCK_TYPES.BACKPACK || type === BLOCK_TYPES.BUTTERFLY_NET || type === BLOCK_TYPES.WATERING_CAN || type === BLOCK_TYPES.RUBBER_SLING || type === BLOCK_TYPES.HANG_GLIDER || type === BLOCK_TYPES.CLOCK || type === BLOCK_TYPES.COMPASS || type === BLOCK_TYPES.NATURES_COMPASS || type === BLOCK_TYPES.RIFT_COMPASS || type === BLOCK_TYPES.MORPH_TALISMAN || type === BLOCK_TYPES.PORTAL_GUN || type === BLOCK_TYPES.GRAVITY_GUN || type === BLOCK_TYPES.REVOLVER || type === BLOCK_TYPES.KALASHNIKOV || type === BLOCK_TYPES.SHOTGUN || type === BLOCK_TYPES.TANK || type === BLOCK_TYPES.ROCKET /* v4.17: each carries its own fuel */ || type === BLOCK_TYPES.SICKLE || type === BLOCK_TYPES.TELESCOPE || type === BLOCK_TYPES.INSTANT_CAMERA || type === BLOCK_TYPES.POLAROID_PHOTO || type === BLOCK_TYPES.GRAPPLING_HOOK || type === BLOCK_TYPES.STONE_WAND || type === BLOCK_TYPES.IRON_WAND || type === BLOCK_TYPES.DIAMOND_WAND || type === BLOCK_TYPES.EMERALD_WAND) ? 1 : ((type === BLOCK_TYPES.SIGN || type === BLOCK_TYPES.ROPE_LADDER || type === BLOCK_TYPES.GRENADE || type === BLOCK_TYPES.STICKY_GRENADE || type === BLOCK_TYPES.COMMUNIST_MANIFESTO) ? 16 : ((type === BLOCK_TYPES.PAINTING || type === BLOCK_TYPES.ITEM_FRAME) ? 64 : MAX_STACK)); // v3.51: sickle 1, item frames 64 // v3.50: paintings stack to 64 like Minecraft's // v3.43: grenades stack to 16 // v3.37: + gravity gun; signs stack to 16 like Minecraft's // v3.21: + morph talisman (v3.33: + portal gun)
+            return (toolOf(type) || isArmorType(type) || type === BLOCK_TYPES.BOW || type === BLOCK_TYPES.FISHING_ROD || type === BLOCK_TYPES.BACKPACK || type === BLOCK_TYPES.BUTTERFLY_NET || type === BLOCK_TYPES.WATERING_CAN || type === BLOCK_TYPES.RUBBER_SLING || type === BLOCK_TYPES.HANG_GLIDER || type === BLOCK_TYPES.CLOCK || type === BLOCK_TYPES.COMPASS || type === BLOCK_TYPES.NATURES_COMPASS || type === BLOCK_TYPES.RIFT_COMPASS || type === BLOCK_TYPES.MORPH_TALISMAN || type === BLOCK_TYPES.PORTAL_GUN || type === BLOCK_TYPES.GRAVITY_GUN || type === BLOCK_TYPES.REVOLVER || type === BLOCK_TYPES.KALASHNIKOV || type === BLOCK_TYPES.SHOTGUN || type === BLOCK_TYPES.TANK || type === BLOCK_TYPES.LUNOKHOD /* v4.25 */ || type === BLOCK_TYPES.ROCKET /* v4.17: each carries its own fuel */ || type === BLOCK_TYPES.SICKLE || type === BLOCK_TYPES.TELESCOPE || type === BLOCK_TYPES.INSTANT_CAMERA || type === BLOCK_TYPES.POLAROID_PHOTO || type === BLOCK_TYPES.GRAPPLING_HOOK || type === BLOCK_TYPES.STONE_WAND || type === BLOCK_TYPES.IRON_WAND || type === BLOCK_TYPES.DIAMOND_WAND || type === BLOCK_TYPES.EMERALD_WAND) ? 1 : ((type === BLOCK_TYPES.SIGN || type === BLOCK_TYPES.ROPE_LADDER || type === BLOCK_TYPES.GRENADE || type === BLOCK_TYPES.STICKY_GRENADE || type === BLOCK_TYPES.COMMUNIST_MANIFESTO) ? 16 : ((type === BLOCK_TYPES.PAINTING || type === BLOCK_TYPES.ITEM_FRAME) ? 64 : MAX_STACK)); // v3.51: sickle 1, item frames 64 // v3.50: paintings stack to 64 like Minecraft's // v3.43: grenades stack to 16 // v3.37: + gravity gun; signs stack to 16 like Minecraft's // v3.21: + morph talisman (v3.33: + portal gun)
         }
         class RegEntry {
             constructor(id) {
@@ -55528,7 +56039,7 @@ const texBackpack = createBackpackIconTexture();
         // Items that have a real 3D model (not just a texture): they show
         // the model in the hand and drop as the model, never as a cube
         // with a picture of the item pasted on every side
-        const MODEL_TYPES = [BLOCK_TYPES.SEEDS, BLOCK_TYPES.SAPLING, BLOCK_TYPES.CHARCOAL, BLOCK_TYPES.COAL, BLOCK_TYPES.DIAMOND, BLOCK_TYPES.EMERALD, BLOCK_TYPES.STICK, BLOCK_TYPES.RAW_MUTTON, BLOCK_TYPES.BED, BLOCK_TYPES.WHEAT, BLOCK_TYPES.BUCKET, BLOCK_TYPES.WATER_BUCKET, BLOCK_TYPES.FENCE, BLOCK_TYPES.FENCE_GATE, BLOCK_TYPES.LEATHER, BLOCK_TYPES.RAW_BEEF, BLOCK_TYPES.MILK_BUCKET, BLOCK_TYPES.SHEEP_SPAWN_EGG, BLOCK_TYPES.COW_SPAWN_EGG, BLOCK_TYPES.CLAY_BALL, BLOCK_TYPES.BRICK_ITEM, BLOCK_TYPES.FLINT, BLOCK_TYPES.TORCH, BLOCK_TYPES.POOP, BLOCK_TYPES.FERTILIZER, BLOCK_TYPES.WOODEN_SWORD, BLOCK_TYPES.IRON_INGOT, BLOCK_TYPES.GOLD_INGOT, BLOCK_TYPES.COPPER_INGOT, BLOCK_TYPES.COPPER_HELMET, BLOCK_TYPES.COPPER_CHESTPLATE, BLOCK_TYPES.COPPER_LEGGINGS, BLOCK_TYPES.COPPER_BOOTS, BLOCK_TYPES.EMERALD_HELMET, BLOCK_TYPES.EMERALD_CHESTPLATE, BLOCK_TYPES.EMERALD_LEGGINGS, BLOCK_TYPES.EMERALD_BOOTS, BLOCK_TYPES.WATERING_CAN, BLOCK_TYPES.STONE_PICKAXE, BLOCK_TYPES.STONE_AXE, BLOCK_TYPES.STONE_SHOVEL, BLOCK_TYPES.STONE_HOE, BLOCK_TYPES.CARROT_SEEDS, BLOCK_TYPES.RAW_PORKCHOP, BLOCK_TYPES.PIG_SPAWN_EGG, BLOCK_TYPES.IRON_BUCKET, BLOCK_TYPES.IRON_WATER_BUCKET, BLOCK_TYPES.IRON_MILK_BUCKET, BLOCK_TYPES.FLOWER_SUNFLOWER, BLOCK_TYPES.FLOWER_BLUE_POPPY, BLOCK_TYPES.FLOWER_PEONY, BLOCK_TYPES.FLOWER_PETUNIA, BLOCK_TYPES.FLOWER_COSMOS, BLOCK_TYPES.FLOWER_ROSE, BLOCK_TYPES.WHITE_DYE, BLOCK_TYPES.YELLOW_DYE, BLOCK_TYPES.BLUE_DYE, BLOCK_TYPES.BLACK_DYE, BLOCK_TYPES.BROWN_DYE, BLOCK_TYPES.RED_DYE, BLOCK_TYPES.ORANGE_DYE, BLOCK_TYPES.PINK_DYE, BLOCK_TYPES.PURPLE_DYE, BLOCK_TYPES.GREEN_DYE, BLOCK_TYPES.CYAN_DYE, BLOCK_TYPES.LIME_DYE, BLOCK_TYPES.LIGHT_BLUE_DYE, BLOCK_TYPES.GRAY_DYE, BLOCK_TYPES.DOOR, BLOCK_TYPES.DOOR_TOP, BLOCK_TYPES.LADDER, BLOCK_TYPES.GLASS_PANE, BLOCK_TYPES.WOOD_STAIRS, BLOCK_TYPES.STONE_STAIRS, BLOCK_TYPES.BRICK_STAIRS, BLOCK_TYPES.COBBLESTONE_STAIRS, BLOCK_TYPES.STONE_BRICKS_STAIRS, BLOCK_TYPES.CHEST, BLOCK_TYPES.IRON_CHEST, BLOCK_TYPES.GOLD_CHEST, BLOCK_TYPES.DIAMOND_CHEST, BLOCK_TYPES.EMERALD_CHEST, BLOCK_TYPES.LEATHER_HELMET, BLOCK_TYPES.LEATHER_CHESTPLATE, BLOCK_TYPES.LEATHER_LEGGINGS, BLOCK_TYPES.LEATHER_BOOTS, BLOCK_TYPES.IRON_HELMET, BLOCK_TYPES.IRON_CHESTPLATE, BLOCK_TYPES.IRON_LEGGINGS, BLOCK_TYPES.IRON_BOOTS, BLOCK_TYPES.GOLD_HELMET, BLOCK_TYPES.GOLD_CHESTPLATE, BLOCK_TYPES.GOLD_LEGGINGS, BLOCK_TYPES.GOLD_BOOTS, BLOCK_TYPES.DIAMOND_HELMET, BLOCK_TYPES.DIAMOND_CHESTPLATE, BLOCK_TYPES.DIAMOND_LEGGINGS, BLOCK_TYPES.DIAMOND_BOOTS, BLOCK_TYPES.FLAX_SEEDS, BLOCK_TYPES.STRING, BLOCK_TYPES.IRON_LAVA_BUCKET, BLOCK_TYPES.SKINWALKER_SPAWN_EGG, BLOCK_TYPES.SKINWALKER_SHARD, BLOCK_TYPES.GRAVESTONE, BLOCK_TYPES.FIRE, BLOCK_TYPES.FLINT_AND_STEEL, BLOCK_TYPES.EGG, BLOCK_TYPES.FEATHER, BLOCK_TYPES.RAW_CHICKEN, BLOCK_TYPES.COOKED_CHICKEN, BLOCK_TYPES.CHICKEN_SPAWN_EGG, BLOCK_TYPES.BOW, BLOCK_TYPES.ARROW, BLOCK_TYPES.FLAX_FIBRE, BLOCK_TYPES.PAPER, BLOCK_TYPES.BOOK, BLOCK_TYPES.FISHING_ROD, BLOCK_TYPES.RAW_COD, BLOCK_TYPES.COOKED_COD, BLOCK_TYPES.RAW_SALMON, BLOCK_TYPES.COOKED_SALMON, BLOCK_TYPES.COD_SPAWN_EGG, BLOCK_TYPES.SALMON_SPAWN_EGG, BLOCK_TYPES.BACKPACK, BLOCK_TYPES.BUTTERFLY_NET, BLOCK_TYPES.BUTTERFLY_ORANGE, BLOCK_TYPES.BUTTERFLY_BLUE, BLOCK_TYPES.BUTTERFLY_PURPLE, BLOCK_TYPES.BUTTERFLY_WHITE, BLOCK_TYPES.BUTTERFLY_YELLOW, BLOCK_TYPES.BUTTERFLY_PINK, BLOCK_TYPES.WORM, BLOCK_TYPES.BUTTERFLY_SPAWN_EGG, BLOCK_TYPES.WORM_SPAWN_EGG, BLOCK_TYPES.SLEEPING_BAG, BLOCK_TYPES.BOAT, BLOCK_TYPES.INK_SAC, BLOCK_TYPES.RAW_KALAMARI, BLOCK_TYPES.COOKED_KALAMARI, BLOCK_TYPES.SQUID_SPAWN_EGG, BLOCK_TYPES.MAGNET, BLOCK_TYPES.MAGNET_ADVANCED, BLOCK_TYPES.ANVIL, BLOCK_TYPES.ANVIL_CHIPPED, BLOCK_TYPES.ANVIL_DAMAGED, BLOCK_TYPES.WAYSTONE, BLOCK_TYPES.NAME_TAG, BLOCK_TYPES.IRON_PIPE, BLOCK_TYPES.GOLD_PIPE, BLOCK_TYPES.DIAMOND_PIPE, BLOCK_TYPES.EMERALD_PIPE, BLOCK_TYPES.IRON_FLUID_PIPE, BLOCK_TYPES.GOLD_FLUID_PIPE, BLOCK_TYPES.DIAMOND_FLUID_PIPE, BLOCK_TYPES.EMERALD_FLUID_PIPE, BLOCK_TYPES.REDWOOD_SAPLING, BLOCK_TYPES.FERN, BLOCK_TYPES.DRY_SHRUB, BLOCK_TYPES.SAGEBRUSH, BLOCK_TYPES.STONE_SLAB, BLOCK_TYPES.COBBLESTONE_SLAB, BLOCK_TYPES.STONE_BRICKS_SLAB, BLOCK_TYPES.WOOD_SLAB, BLOCK_TYPES.REDWOOD_SLAB, BLOCK_TYPES.BRICK_SLAB, BLOCK_TYPES.COPPER_SLAB, BLOCK_TYPES.QUARTZ_SLAB, BLOCK_TYPES.QUARTZ, BLOCK_TYPES.QUARTZ_STAIRS, BLOCK_TYPES.QUARTZ_CRYSTAL, BLOCK_TYPES.GOLDEN_APPLE, BLOCK_TYPES.ENCHANTED_GOLDEN_APPLE, BLOCK_TYPES.TRAPDOOR, BLOCK_TYPES.IRON_TRAPDOOR, BLOCK_TYPES.LEVER, BLOCK_TYPES.STONE_BUTTON, BLOCK_TYPES.WOOD_BUTTON, BLOCK_TYPES.REINFORCED_DOOR, BLOCK_TYPES.REINFORCED_DOOR_TOP, BLOCK_TYPES.COPPER_WIRE, BLOCK_TYPES.WIRE_CUTTERS, BLOCK_TYPES.STONE_PRESSURE_PLATE, BLOCK_TYPES.WOOD_PRESSURE_PLATE, BLOCK_TYPES.HEAVY_BUTTON, BLOCK_TYPES.PORTAL_GUN, BLOCK_TYPES.GRAVITY_GUN, BLOCK_TYPES.REVOLVER, BLOCK_TYPES.KALASHNIKOV, BLOCK_TYPES.SHOTGUN, BLOCK_TYPES.RUBBER_LOG, BLOCK_TYPES.RUBBER_LEAVES, BLOCK_TYPES.RUBBER_SAPLING, BLOCK_TYPES.STICKY_RESIN, BLOCK_TYPES.RUBBER, BLOCK_TYPES.TAP, BLOCK_TYPES.PISTON, BLOCK_TYPES.PISTON_HEAD, BLOCK_TYPES.STICKY_PISTON, BLOCK_TYPES.STICKY_PISTON_HEAD, BLOCK_TYPES.RUBBER_PLANKS, BLOCK_TYPES.RUBBER_BOOTS, BLOCK_TYPES.RUBBER_SLING, BLOCK_TYPES.RUBBER_BLOCK, BLOCK_TYPES.HANG_GLIDER, BLOCK_TYPES.DAYLIGHT_SENSOR, BLOCK_TYPES.QUARTZ_LAMP, BLOCK_TYPES.CLOCK, BLOCK_TYPES.OBSERVER, BLOCK_TYPES.COAL_GENERATOR, BLOCK_TYPES.ELECTRIC_CABLE, BLOCK_TYPES.BATTERY, BLOCK_TYPES.IRON_CABLE, BLOCK_TYPES.GOLD_CABLE, BLOCK_TYPES.DIAMOND_CABLE, BLOCK_TYPES.EMERALD_CABLE, BLOCK_TYPES.RAW_IRON, BLOCK_TYPES.RAW_GOLD, BLOCK_TYPES.RAW_COPPER, BLOCK_TYPES.IRON_DUST, BLOCK_TYPES.GOLD_DUST, BLOCK_TYPES.COPPER_DUST, BLOCK_TYPES.ORE_REFINER, BLOCK_TYPES.POWERED_FURNACE, BLOCK_TYPES.HAY_BALE, BLOCK_TYPES.COMMUNE_HALL, BLOCK_TYPES.BUILDERS_HUT, BLOCK_TYPES.FARMERS_HUT, BLOCK_TYPES.WOODCUTTERS_HUT, BLOCK_TYPES.MINERS_HUT, BLOCK_TYPES.GUARD_POST, BLOCK_TYPES.COOKHOUSE, BLOCK_TYPES.COOP_STORE, BLOCK_TYPES.ARMOURY, BLOCK_TYPES.ESSENCE_ORE, BLOCK_TYPES.ESSENCE_CRYSTAL, BLOCK_TYPES.ESSENCE_TABLET, BLOCK_TYPES.ESSENCE_CONDENSER, BLOCK_TYPES.REPAIR_TALISMAN, BLOCK_TYPES.MORPH_TALISMAN, BLOCK_TYPES.COMPASS, BLOCK_TYPES.NATURES_COMPASS, BLOCK_TYPES.RIFT_COMPASS, BLOCK_TYPES.FROGMAN_SPAWN_EGG, BLOCK_TYPES.FROGMAN_SHARD, BLOCK_TYPES.MOTHMAN_SPAWN_EGG, BLOCK_TYPES.MOTHMAN_SHARD, BLOCK_TYPES.MOTHMAN_NEST, BLOCK_TYPES.BIGFOOT_SPAWN_EGG, BLOCK_TYPES.BIGFOOT_SHARD, BLOCK_TYPES.SOLAR_PANEL, BLOCK_TYPES.APPLE_SAPLING, BLOCK_TYPES.WAMPUS_SPAWN_EGG, BLOCK_TYPES.WAMPUS_SHARD, BLOCK_TYPES.HANDCART, BLOCK_TYPES.LOCOMOTIVE, BLOCK_TYPES.CARGO_CARRIAGE, BLOCK_TYPES.TANK, BLOCK_TYPES.ENCHANTING_TABLE, BLOCK_TYPES.BELL, BLOCK_TYPES.BLOCK_BREAKER, BLOCK_TYPES.HARVESTER, BLOCK_TYPES.BLOCK_PLACER]; // v3.16: + table, bell; v3.19: + automation machines
+        const MODEL_TYPES = [BLOCK_TYPES.SEEDS, BLOCK_TYPES.SAPLING, BLOCK_TYPES.CHARCOAL, BLOCK_TYPES.COAL, BLOCK_TYPES.DIAMOND, BLOCK_TYPES.EMERALD, BLOCK_TYPES.STICK, BLOCK_TYPES.RAW_MUTTON, BLOCK_TYPES.BED, BLOCK_TYPES.WHEAT, BLOCK_TYPES.BUCKET, BLOCK_TYPES.WATER_BUCKET, BLOCK_TYPES.FENCE, BLOCK_TYPES.FENCE_GATE, BLOCK_TYPES.LEATHER, BLOCK_TYPES.RAW_BEEF, BLOCK_TYPES.MILK_BUCKET, BLOCK_TYPES.SHEEP_SPAWN_EGG, BLOCK_TYPES.COW_SPAWN_EGG, BLOCK_TYPES.CLAY_BALL, BLOCK_TYPES.BRICK_ITEM, BLOCK_TYPES.FLINT, BLOCK_TYPES.TORCH, BLOCK_TYPES.POOP, BLOCK_TYPES.FERTILIZER, BLOCK_TYPES.WOODEN_SWORD, BLOCK_TYPES.IRON_INGOT, BLOCK_TYPES.GOLD_INGOT, BLOCK_TYPES.COPPER_INGOT, BLOCK_TYPES.COPPER_HELMET, BLOCK_TYPES.COPPER_CHESTPLATE, BLOCK_TYPES.COPPER_LEGGINGS, BLOCK_TYPES.COPPER_BOOTS, BLOCK_TYPES.EMERALD_HELMET, BLOCK_TYPES.EMERALD_CHESTPLATE, BLOCK_TYPES.EMERALD_LEGGINGS, BLOCK_TYPES.EMERALD_BOOTS, BLOCK_TYPES.WATERING_CAN, BLOCK_TYPES.STONE_PICKAXE, BLOCK_TYPES.STONE_AXE, BLOCK_TYPES.STONE_SHOVEL, BLOCK_TYPES.STONE_HOE, BLOCK_TYPES.CARROT_SEEDS, BLOCK_TYPES.RAW_PORKCHOP, BLOCK_TYPES.PIG_SPAWN_EGG, BLOCK_TYPES.IRON_BUCKET, BLOCK_TYPES.IRON_WATER_BUCKET, BLOCK_TYPES.IRON_MILK_BUCKET, BLOCK_TYPES.FLOWER_SUNFLOWER, BLOCK_TYPES.FLOWER_BLUE_POPPY, BLOCK_TYPES.FLOWER_PEONY, BLOCK_TYPES.FLOWER_PETUNIA, BLOCK_TYPES.FLOWER_COSMOS, BLOCK_TYPES.FLOWER_ROSE, BLOCK_TYPES.WHITE_DYE, BLOCK_TYPES.YELLOW_DYE, BLOCK_TYPES.BLUE_DYE, BLOCK_TYPES.BLACK_DYE, BLOCK_TYPES.BROWN_DYE, BLOCK_TYPES.RED_DYE, BLOCK_TYPES.ORANGE_DYE, BLOCK_TYPES.PINK_DYE, BLOCK_TYPES.PURPLE_DYE, BLOCK_TYPES.GREEN_DYE, BLOCK_TYPES.CYAN_DYE, BLOCK_TYPES.LIME_DYE, BLOCK_TYPES.LIGHT_BLUE_DYE, BLOCK_TYPES.GRAY_DYE, BLOCK_TYPES.DOOR, BLOCK_TYPES.DOOR_TOP, BLOCK_TYPES.LADDER, BLOCK_TYPES.GLASS_PANE, BLOCK_TYPES.WOOD_STAIRS, BLOCK_TYPES.STONE_STAIRS, BLOCK_TYPES.BRICK_STAIRS, BLOCK_TYPES.COBBLESTONE_STAIRS, BLOCK_TYPES.STONE_BRICKS_STAIRS, BLOCK_TYPES.CHEST, BLOCK_TYPES.IRON_CHEST, BLOCK_TYPES.GOLD_CHEST, BLOCK_TYPES.DIAMOND_CHEST, BLOCK_TYPES.EMERALD_CHEST, BLOCK_TYPES.LEATHER_HELMET, BLOCK_TYPES.LEATHER_CHESTPLATE, BLOCK_TYPES.LEATHER_LEGGINGS, BLOCK_TYPES.LEATHER_BOOTS, BLOCK_TYPES.IRON_HELMET, BLOCK_TYPES.IRON_CHESTPLATE, BLOCK_TYPES.IRON_LEGGINGS, BLOCK_TYPES.IRON_BOOTS, BLOCK_TYPES.GOLD_HELMET, BLOCK_TYPES.GOLD_CHESTPLATE, BLOCK_TYPES.GOLD_LEGGINGS, BLOCK_TYPES.GOLD_BOOTS, BLOCK_TYPES.DIAMOND_HELMET, BLOCK_TYPES.DIAMOND_CHESTPLATE, BLOCK_TYPES.DIAMOND_LEGGINGS, BLOCK_TYPES.DIAMOND_BOOTS, BLOCK_TYPES.FLAX_SEEDS, BLOCK_TYPES.STRING, BLOCK_TYPES.IRON_LAVA_BUCKET, BLOCK_TYPES.SKINWALKER_SPAWN_EGG, BLOCK_TYPES.SKINWALKER_SHARD, BLOCK_TYPES.GRAVESTONE, BLOCK_TYPES.FIRE, BLOCK_TYPES.FLINT_AND_STEEL, BLOCK_TYPES.EGG, BLOCK_TYPES.FEATHER, BLOCK_TYPES.RAW_CHICKEN, BLOCK_TYPES.COOKED_CHICKEN, BLOCK_TYPES.CHICKEN_SPAWN_EGG, BLOCK_TYPES.BOW, BLOCK_TYPES.ARROW, BLOCK_TYPES.FLAX_FIBRE, BLOCK_TYPES.PAPER, BLOCK_TYPES.BOOK, BLOCK_TYPES.FISHING_ROD, BLOCK_TYPES.RAW_COD, BLOCK_TYPES.COOKED_COD, BLOCK_TYPES.RAW_SALMON, BLOCK_TYPES.COOKED_SALMON, BLOCK_TYPES.COD_SPAWN_EGG, BLOCK_TYPES.SALMON_SPAWN_EGG, BLOCK_TYPES.BACKPACK, BLOCK_TYPES.BUTTERFLY_NET, BLOCK_TYPES.BUTTERFLY_ORANGE, BLOCK_TYPES.BUTTERFLY_BLUE, BLOCK_TYPES.BUTTERFLY_PURPLE, BLOCK_TYPES.BUTTERFLY_WHITE, BLOCK_TYPES.BUTTERFLY_YELLOW, BLOCK_TYPES.BUTTERFLY_PINK, BLOCK_TYPES.WORM, BLOCK_TYPES.BUTTERFLY_SPAWN_EGG, BLOCK_TYPES.WORM_SPAWN_EGG, BLOCK_TYPES.SLEEPING_BAG, BLOCK_TYPES.BOAT, BLOCK_TYPES.INK_SAC, BLOCK_TYPES.RAW_KALAMARI, BLOCK_TYPES.COOKED_KALAMARI, BLOCK_TYPES.SQUID_SPAWN_EGG, BLOCK_TYPES.MAGNET, BLOCK_TYPES.MAGNET_ADVANCED, BLOCK_TYPES.ANVIL, BLOCK_TYPES.ANVIL_CHIPPED, BLOCK_TYPES.ANVIL_DAMAGED, BLOCK_TYPES.WAYSTONE, BLOCK_TYPES.NAME_TAG, BLOCK_TYPES.IRON_PIPE, BLOCK_TYPES.GOLD_PIPE, BLOCK_TYPES.DIAMOND_PIPE, BLOCK_TYPES.EMERALD_PIPE, BLOCK_TYPES.IRON_FLUID_PIPE, BLOCK_TYPES.GOLD_FLUID_PIPE, BLOCK_TYPES.DIAMOND_FLUID_PIPE, BLOCK_TYPES.EMERALD_FLUID_PIPE, BLOCK_TYPES.REDWOOD_SAPLING, BLOCK_TYPES.FERN, BLOCK_TYPES.DRY_SHRUB, BLOCK_TYPES.SAGEBRUSH, BLOCK_TYPES.STONE_SLAB, BLOCK_TYPES.COBBLESTONE_SLAB, BLOCK_TYPES.STONE_BRICKS_SLAB, BLOCK_TYPES.WOOD_SLAB, BLOCK_TYPES.REDWOOD_SLAB, BLOCK_TYPES.BRICK_SLAB, BLOCK_TYPES.COPPER_SLAB, BLOCK_TYPES.QUARTZ_SLAB, BLOCK_TYPES.QUARTZ, BLOCK_TYPES.QUARTZ_STAIRS, BLOCK_TYPES.QUARTZ_CRYSTAL, BLOCK_TYPES.GOLDEN_APPLE, BLOCK_TYPES.ENCHANTED_GOLDEN_APPLE, BLOCK_TYPES.TRAPDOOR, BLOCK_TYPES.IRON_TRAPDOOR, BLOCK_TYPES.LEVER, BLOCK_TYPES.STONE_BUTTON, BLOCK_TYPES.WOOD_BUTTON, BLOCK_TYPES.REINFORCED_DOOR, BLOCK_TYPES.REINFORCED_DOOR_TOP, BLOCK_TYPES.COPPER_WIRE, BLOCK_TYPES.WIRE_CUTTERS, BLOCK_TYPES.STONE_PRESSURE_PLATE, BLOCK_TYPES.WOOD_PRESSURE_PLATE, BLOCK_TYPES.HEAVY_BUTTON, BLOCK_TYPES.PORTAL_GUN, BLOCK_TYPES.GRAVITY_GUN, BLOCK_TYPES.REVOLVER, BLOCK_TYPES.KALASHNIKOV, BLOCK_TYPES.SHOTGUN, BLOCK_TYPES.RUBBER_LOG, BLOCK_TYPES.RUBBER_LEAVES, BLOCK_TYPES.RUBBER_SAPLING, BLOCK_TYPES.STICKY_RESIN, BLOCK_TYPES.RUBBER, BLOCK_TYPES.TAP, BLOCK_TYPES.PISTON, BLOCK_TYPES.PISTON_HEAD, BLOCK_TYPES.STICKY_PISTON, BLOCK_TYPES.STICKY_PISTON_HEAD, BLOCK_TYPES.RUBBER_PLANKS, BLOCK_TYPES.RUBBER_BOOTS, BLOCK_TYPES.RUBBER_SLING, BLOCK_TYPES.RUBBER_BLOCK, BLOCK_TYPES.HANG_GLIDER, BLOCK_TYPES.DAYLIGHT_SENSOR, BLOCK_TYPES.QUARTZ_LAMP, BLOCK_TYPES.CLOCK, BLOCK_TYPES.OBSERVER, BLOCK_TYPES.COAL_GENERATOR, BLOCK_TYPES.ELECTRIC_CABLE, BLOCK_TYPES.BATTERY, BLOCK_TYPES.IRON_CABLE, BLOCK_TYPES.GOLD_CABLE, BLOCK_TYPES.DIAMOND_CABLE, BLOCK_TYPES.EMERALD_CABLE, BLOCK_TYPES.RAW_IRON, BLOCK_TYPES.RAW_GOLD, BLOCK_TYPES.RAW_COPPER, BLOCK_TYPES.IRON_DUST, BLOCK_TYPES.GOLD_DUST, BLOCK_TYPES.COPPER_DUST, BLOCK_TYPES.ORE_REFINER, BLOCK_TYPES.POWERED_FURNACE, BLOCK_TYPES.HAY_BALE, BLOCK_TYPES.COMMUNE_HALL, BLOCK_TYPES.BUILDERS_HUT, BLOCK_TYPES.FARMERS_HUT, BLOCK_TYPES.WOODCUTTERS_HUT, BLOCK_TYPES.MINERS_HUT, BLOCK_TYPES.GUARD_POST, BLOCK_TYPES.COOKHOUSE, BLOCK_TYPES.COOP_STORE, BLOCK_TYPES.ARMOURY, BLOCK_TYPES.ESSENCE_ORE, BLOCK_TYPES.ESSENCE_CRYSTAL, BLOCK_TYPES.ESSENCE_TABLET, BLOCK_TYPES.ESSENCE_CONDENSER, BLOCK_TYPES.REPAIR_TALISMAN, BLOCK_TYPES.MORPH_TALISMAN, BLOCK_TYPES.COMPASS, BLOCK_TYPES.NATURES_COMPASS, BLOCK_TYPES.RIFT_COMPASS, BLOCK_TYPES.FROGMAN_SPAWN_EGG, BLOCK_TYPES.FROGMAN_SHARD, BLOCK_TYPES.MOTHMAN_SPAWN_EGG, BLOCK_TYPES.MOTHMAN_SHARD, BLOCK_TYPES.MOTHMAN_NEST, BLOCK_TYPES.BIGFOOT_SPAWN_EGG, BLOCK_TYPES.BIGFOOT_SHARD, BLOCK_TYPES.SOLAR_PANEL, BLOCK_TYPES.APPLE_SAPLING, BLOCK_TYPES.WAMPUS_SPAWN_EGG, BLOCK_TYPES.WAMPUS_SHARD, BLOCK_TYPES.HANDCART, BLOCK_TYPES.LOCOMOTIVE, BLOCK_TYPES.CARGO_CARRIAGE, BLOCK_TYPES.TANK, BLOCK_TYPES.LUNOKHOD /* v4.25 */, BLOCK_TYPES.ENCHANTING_TABLE, BLOCK_TYPES.BELL, BLOCK_TYPES.BLOCK_BREAKER, BLOCK_TYPES.HARVESTER, BLOCK_TYPES.BLOCK_PLACER]; // v3.16: + table, bell; v3.19: + automation machines
         function hasItemModel(t) { return isSpriteItem(t) || isToolType(t) || isFoodType(t) || !!FOOD_ART_BY_TYPE[t] || MODEL_TYPES.indexOf(t) !== -1; }
 
         // ==========================================
@@ -57199,6 +57710,15 @@ const texBackpack = createBackpackIconTexture();
                 g.add(mini);
                 return g;
             }
+            if (type === BLOCK_TYPES.LUNOKHOD) {
+                // v4.25: the real Lunokhod model, shrunk
+                const mini = buildRoverModel().group;
+                mini.scale.set(0.17, 0.17, 0.17);
+                mini.rotation.y = 0.7;
+                mini.position.y = -0.14;
+                g.add(mini);
+                return g;
+            }
             if (type === BLOCK_TYPES.HANDCART || type === BLOCK_TYPES.LOCOMOTIVE || type === BLOCK_TYPES.CARGO_CARRIAGE) {
                 // v2.98: the real rail vehicle model, shrunk
                 const mini = buildRailVehicleModel(type === BLOCK_TYPES.HANDCART ? 'handcart' : (type === BLOCK_TYPES.LOCOMOTIVE ? 'loco' : 'cargo')).group;
@@ -57856,7 +58376,7 @@ const texBackpack = createBackpackIconTexture();
                 // facing the boat's way, legs stretched
                 // out over the front bench
                 rig.group.visible = true;
-                if (ridingBoat.isRail && ridingBoat.seatPos) rig.group.position.set(ridingBoat.seatPos.x, ridingBoat.seatPos.y - 1.55, ridingBoat.seatPos.z); // v2.98: in the cab / on the deck. v2.99: -1.55 puts the head at the camera (at -0.74 the head stuck 0.8 above your eyes, through the cab roof)
+                if ((ridingBoat.isRail || ridingBoat.isRover) && ridingBoat.seatPos) rig.group.position.set( /* v4.25: + the Lunokhod's seat */ ridingBoat.seatPos.x, ridingBoat.seatPos.y - 1.55, ridingBoat.seatPos.z); // v2.98: in the cab / on the deck. v2.99: -1.55 puts the head at the camera (at -0.74 the head stuck 0.8 above your eyes, through the cab roof)
                 else if (ridingBoat.group && boatList.includes(ridingBoat)) {
                     // v4.06 (Jonah: "it looks like i am floating above it"):
                     // the old +0.3 put your hips about 0.9 above the hull
@@ -68025,6 +68545,7 @@ const texBackpack = createBackpackIconTexture();
                 railShapes: Array.from(railShapes.entries()), // v2.98
                 railVehicles: serializeRailVehicles(), // v2.98: trains, their couplings, fuel and cargo
                 tanks: serializeTanks(), // v3.44: every tank, its fuel and armour
+                rovers: serializeRovers(), // v4.25: every Lunokhod and its battery
                 rockets: serializeRockets(), // v4.15: the rockets standing in this world
                 rocketHome: rocketHome, // v4.15: the overworld Launch Pad your last flight left from (travels with you)
                 colonies: serializeColonies(), // v3.32: every colony (v3.03-v3.31 saved one `commune`)
@@ -68308,6 +68829,7 @@ const texBackpack = createBackpackIconTexture();
             if (Array.isArray(saveData.railShapes)) for (const [k, s] of saveData.railShapes) if (RAIL_SHAPES[s]) railShapes.set(k, s);
             loadRailVehicles(saveData.railVehicles);
             loadTanks(saveData.tanks); // v3.44
+            loadRovers(saveData.rovers); // v4.25
             loadRockets(saveData.rockets); // v4.15
             if (saveData.__dimSwitch === undefined || saveData.rocketHome !== undefined) rocketHome = (saveData.rocketHome && typeof saveData.rocketHome.x === 'number') ? saveData.rocketHome : null; // v4.15
             loadStations(saveData.stations); // v3.32
@@ -70434,7 +70956,7 @@ const texBackpack = createBackpackIconTexture();
                     // the downward swing, whatever is in front
                     startNetSwing();
                     isHoldingBreak = false;
-                } else if (tryDeflectHellFireball() || tryAttackHellMob() || tryAttackSheep() || tryAttackBoat() || tryAttackRailVehicle() || tryAttackTank() || tryAttackRocket() || tryAttackSkinwalker() || tryAttackFrogman() || tryAttackMothman() || tryAttackBigfoot() || tryAttackWampus() || tryAttackFish() || tryAttackSquid() || tryAttackShoreCritter() || tryAttackButterfly() || tryAttackWorm() || tryPunchItemFrame() || tryPunchPainting()) { // v3.50: + paintings (one hit knocks one off) // v3.51: + item frames (item out first, then the frame)
+                } else if (tryDeflectHellFireball() || tryAttackHellMob() || tryAttackSheep() || tryAttackBoat() || tryAttackRailVehicle() || tryAttackTank() || tryAttackRover() /* v4.25 */ || tryAttackRocket() || tryAttackSkinwalker() || tryAttackFrogman() || tryAttackMothman() || tryAttackBigfoot() || tryAttackWampus() || tryAttackFish() || tryAttackSquid() || tryAttackShoreCritter() || tryAttackButterfly() || tryAttackWorm() || tryPunchItemFrame() || tryPunchPainting()) { // v3.50: + paintings (one hit knocks one off) // v3.51: + item frames (item out first, then the frame)
                     isHoldingBreak = false;
                 } else {
                     isHoldingBreak = true;
@@ -70521,6 +71043,7 @@ const texBackpack = createBackpackIconTexture();
                 if (!isRepeat && e.button === 2 && !ridingBoat && tryTalkToComrade()) return; // v3.45: a storekeeper or quartermaster opens their counter
                 if (!isRepeat && tryUseRocket(e)) return; // v4.15: climb into a rocket (or pack it up)
                 if (!isRepeat && tryUseTank(e)) return; // v3.44: fuel / climb in / pack up
+                if (!isRepeat && tryUseRover(e)) return; // v4.25: climb onto a Lunokhod (or pack it up)
                 if (!isRepeat && tryUseRailVehicle(e)) return; // v2.98: board / fuel / open / uncouple (v3.14: not on a hold-to-place repeat)
                 if (!isRepeat && tryBoardBoat()) return;
 
@@ -71296,6 +71819,11 @@ const texBackpack = createBackpackIconTexture();
                 // v3.44: the Soviet tank goes down on top of the block you look at
                 if (currentSlot.type === BLOCK_TYPES.TANK) {
                     if (!isRepeat) tryPlaceTank(currentSlot);
+                    return;
+                }
+                // v4.25: the Lunokhod rolls down onto the block you look at
+                if (currentSlot.type === BLOCK_TYPES.LUNOKHOD) {
+                    if (!isRepeat) tryPlaceRover(currentSlot);
                     return;
                 }
                 // v4.15: the rocket stands up on a Launch Pad (or any flat ground)
@@ -75952,7 +76480,7 @@ const texBackpack = createBackpackIconTexture();
             [BLOCK_TYPES.REVOLVER_ROUND]: 0.07, [BLOCK_TYPES.RIFLE_ROUND]: 0.09, [BLOCK_TYPES.SHOTGUN_SHELL]: 0.08,
             [BLOCK_TYPES.MORTAR_ROUND]: 0.3,
             [BLOCK_TYPES.TORCH]: 0.32, [BLOCK_TYPES.HANG_GLIDER]: 0.55, [BLOCK_TYPES.WATERING_CAN]: 0.32,
-            [BLOCK_TYPES.BOAT]: 0.4, [BLOCK_TYPES.TANK]: 0.32, [BLOCK_TYPES.HANDCART]: 0.26,
+            [BLOCK_TYPES.BOAT]: 0.4, [BLOCK_TYPES.TANK]: 0.32, [BLOCK_TYPES.LUNOKHOD]: 0.3 /* v4.25 */, [BLOCK_TYPES.HANDCART]: 0.26,
             [BLOCK_TYPES.LOCOMOTIVE]: 0.3, [BLOCK_TYPES.CARGO_CARRIAGE]: 0.28, [BLOCK_TYPES.BED]: 0.3
         };
         let vrHeldPoint = false;
@@ -76674,7 +77202,7 @@ const texBackpack = createBackpackIconTexture();
         // the edges while the stick drives.)
         let vrTankLastYaw = null;
         function vrFollowTankTurn() {
-            const t = vrTankNow();
+            const t = vrTankNow() || ((ridingBoat && ridingBoat.isRover && !isDead) ? ridingBoat : null); // v4.25: + the Lunokhod (your view turns with it)
             if (!t) { vrTankLastYaw = null; return; }
             if (vrTankLastYaw !== null) {
                 const d = vrWrapAngle(t.yaw - vrTankLastYaw);
@@ -76830,13 +77358,36 @@ const texBackpack = createBackpackIconTexture();
             return (m && VR_CHAT_COLORS[m[1]]) || '#f3f4f6';
         }
         const VR_HEART = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
-        function vrDrawHeart(g, x, y, s, fill) {
-            // fill: 0 empty, 1 half, 2 full; colour cells
+        function vrDrawHeart(g, x, y, s, fill, col) {
+            // fill: 0 empty, 1 half, 2 full; colour cells (v4.25: col - gold for absorption)
             for (let r = 0; r < VR_HEART.length; r++) for (let c = 0; c < 7; c++) {
                 if (VR_HEART[r][c] !== '#') continue;
-                g.fillStyle = (fill === 2 || (fill === 1 && c < 4)) ? '#e11d48' : '#3f3f46';
+                g.fillStyle = (fill === 2 || (fill === 1 && c < 4)) ? (col || '#e11d48') : '#3f3f46';
                 g.fillRect(x + c * s, y + r * s, s, s);
             }
+        }
+        // v4.25 (Jonah: "the yellow hearts from golden apples don't show up in
+        // vr, they should in a way that doesn't overlap with anything"): their
+        // own row of smaller gold hearts (scale 3, 21 x 18 px, 26 px apart)
+        // between the held item's name and the red hearts, y 279-297, from
+        // the red row's left edge. Returns the right edge it used (0 = none),
+        // so the item name can keep clear of it
+        const VR_GOLD_Y = 279;
+        function vrDrawGoldHearts(g) {
+            if (!(playerAbsorption > 0)) return 0;
+            const all = Math.ceil(playerAbsorption / 2), n = Math.min(10, all);
+            for (let i = 0; i < n; i++) {
+                const v = (i + 1) * 2;
+                vrDrawHeart(g, 62 + i * 26, VR_GOLD_Y, 3, playerAbsorption >= v ? 2 : 1, '#facc15');
+            }
+            let right = 62 + n * 26 - 5;
+            if (all > n) { // more than ten: the rest as a number after the row
+                const txt = '+' + (all - n);
+                g.font = 'bold 20px sans-serif'; g.textAlign = 'left'; g.fillStyle = '#fcd34d';
+                g.fillText(txt, right + 6, VR_GOLD_Y + 10);
+                right += 6 + g.measureText(txt).width;
+            }
+            return right;
         }
         function vrDrawHud() {
             const now = performance.now();
@@ -76850,7 +77401,8 @@ const texBackpack = createBackpackIconTexture();
             const airBubbles = airShown ? Math.ceil((playerAir / MAX_AIR) * 10) : -1;
             const moonO2Vr = (inMoon() && moonO2Shown) ? Math.round(moonO2 / MOON_O2_MAX * 50) : -1; // v4.14: the Moon's oxygen tank
             const rocketVr = (ridingBoat && ridingBoat.isRocket && ridingBoat.phase === 'idle') ? (!rocketOnPad(ridingBoat) ? 2 : (ridingBoat.fuel || 0) < ROCKET_FUEL_BURN ? 3 : 1) : 0; // v4.16: the launch prompt (v4.17: 3 = needs fuel)
-            let sig = selectedHotbarIndex + '|' + playerHealth + '/' + MAX_HEALTH + '/' + playerAbsorption + '|' + playerHunger + '|' + airBubbles + '|' + moonO2Vr + '|' + rocketVr + (rocketVr ? ':' + Math.floor((ridingBoat.fuel || 0) / 1000) : '') + '|' + vrIconsLoaded + '|' + xpPoints + '|';
+            const roverVr = (ridingBoat && ridingBoat.isRover && !isDead) ? ridingBoat : null; // v4.25: the Lunokhod's battery and how to climb off
+            let sig = selectedHotbarIndex + '|' + playerHealth + '/' + MAX_HEALTH + '/' + playerAbsorption + '|' + playerHunger + '|' + airBubbles + '|' + moonO2Vr + '|' + rocketVr + (rocketVr ? ':' + Math.floor((ridingBoat.fuel || 0) / 1000) : '') + '|' + (roverVr ? Math.round(roverVr.charge) + (roverVr.sunlit ? 's' : '') : '') + '|' + vrIconsLoaded + '|' + xpPoints + '|';
             for (const s of hotbarSlots) sig += s.type + ':' + s.count + ':' + (s.count > 0 && s.type !== 0 && toolDurabilityMax(s.type) > 0 ? slotDurability(s) : '') + ',';
             for (const l of chat) sig += '|' + l.at;
             if (sig === vrHudSig) return;
@@ -76874,16 +77426,31 @@ const texBackpack = createBackpackIconTexture();
                 g.fillText(txt, 52, cy + 16);
                 cy += 34;
             }
+            // v4.25: golden-apple hearts, in their own row (drawn first, so
+            // the name below can step round them)
+            const goldRight = vrDrawGoldHearts(g);
             // the held item's name
             const sel = hotbarSlots[selectedHotbarIndex];
             if (sel && sel.count > 0 && sel.type !== 0) {
                 const info = regOf(sel.type).info;
-                const name = info ? info.name : '';
+                let name = info ? info.name : '';
                 if (name) {
                     // v4.09: moves left while the air bubbles take the right side
-                    const nx = airShown ? 300 : W / 2;
+                    let nx = airShown ? 300 : W / 2;
                     g.font = 'bold 28px sans-serif';
                     g.textAlign = 'center';
+                    // v4.25: it sits at the gold row's height, so it keeps
+                    // right of the gold hearts and left of the air bubbles
+                    // (shortened with ... if the gap is too small)
+                    const L = goldRight > 0 ? goldRight + 14 : 40, R = airShown ? 576 : W - 24;
+                    let w = g.measureText(name).width;
+                    if (w > R - L) {
+                        while (name.length > 3 && g.measureText(name + '...').width > R - L) name = name.slice(0, -1);
+                        name += '...';
+                        w = g.measureText(name).width;
+                    }
+                    if (nx - w / 2 < L) nx = L + w / 2;
+                    if (nx + w / 2 > R) nx = R - w / 2;
                     g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,0.8)';
                     g.strokeText(name, nx, 268);
                     g.fillStyle = '#ffffff';
@@ -76933,6 +77500,17 @@ const texBackpack = createBackpackIconTexture();
                 g.lineWidth = 3; g.strokeStyle = '#fde68a'; g.strokeRect(W / 2 - w / 2, 40, w, 56);
                 g.fillStyle = '#ffffff'; g.fillText(msg, W / 2, 69);
             }
+            // v4.25: on the Lunokhod - its battery, same place as the rocket's prompt
+            if (roverVr) {
+                const pct = Math.round(roverVr.charge);
+                const msg = 'LUNOKHOD   Battery ' + pct + '%' + (roverVr.sunlit ? ' (charging)' : '') + '    B - CLIMB OFF';
+                g.font = 'bold 30px sans-serif'; g.textAlign = 'center';
+                const w = g.measureText(msg).width + 40;
+                g.fillStyle = pct < 10 ? 'rgba(160,30,20,0.85)' : 'rgba(30,41,59,0.85)';
+                g.fillRect(W / 2 - w / 2, 40, w, 52);
+                g.lineWidth = 3; g.strokeStyle = '#cbd5e1'; g.strokeRect(W / 2 - w / 2, 40, w, 52);
+                g.fillStyle = '#ffffff'; g.fillText(msg, W / 2, 67);
+            }
             // hearts (left) and hunger (right)
             const hearts = Math.min(10, Math.ceil(MAX_HEALTH / 2));
             for (let i = 0; i < hearts; i++) {
@@ -76943,7 +77521,7 @@ const texBackpack = createBackpackIconTexture();
             g.textAlign = 'left';
             let hx = 62 + hearts * 38 + 4;
             if (MAX_HEALTH > 20) { g.fillStyle = '#fda4af'; g.fillText(Math.ceil(playerHealth) + '/' + MAX_HEALTH, hx, 313); hx += 80; }
-            if (playerAbsorption > 0) { g.fillStyle = '#fcd34d'; g.fillText('+' + Math.ceil(playerAbsorption), hx, 313); }
+            // (v4.25: the old '+N' absorption number here is now the gold heart row above)
             for (let i = 0; i < 10; i++) {
                 const v = (i + 1) * 2, x = 962 - (i + 1) * 38 + 6;
                 g.fillStyle = '#3f3f46';
@@ -82272,6 +82850,7 @@ const texBackpack = createBackpackIconTexture();
                 return { x: sp.x + fz * 0.6, y: sp.y - 1.55, z: sp.z - fx * 0.6, yaw };
             }
             if (v.isRocket) return { x: v.x, y: v.y + ROCKET_SEAT - 1.6, z: v.z, yaw }; // v4.20: inside the capsule with you
+            if (v.isRover) { const sp = v.seatPos || { x: v.x, y: v.y + ROVER_EYE, z: v.z }; return { x: sp.x - Math.cos(yaw) * 0.55 - Math.sin(yaw) * 0.45, y: sp.y - 1.55, z: sp.z + Math.sin(yaw) * 0.55 - Math.cos(yaw) * 0.45, yaw }; } // v4.25: on the Lunokhod's deck, behind you on your right
             return { x: v.x - Math.sin(yaw) * 0.75, y: v.y + 0.3, z: v.z - Math.cos(yaw) * 0.75, yaw };
         }
         function engelsDismount(e) {
@@ -84706,6 +85285,7 @@ const texBackpack = createBackpackIconTexture();
                 updateBoats(delta);
                 updateRailVehicles(delta); // v2.98
                 updateTanks(delta); // v3.44 (after the trains: it owns the vehicle HUD while you drive it)
+                updateRovers(delta); // v4.25: the Lunokhod
                 updateRockets(delta); // v4.15: rockets, and the flight to the Moon and back
             }
 
@@ -86134,7 +86714,7 @@ const texBackpack = createBackpackIconTexture();
                 const camDir = new THREE.Vector3();
                 camera.getWorldDirection(camDir);
                 if (cameraMode === 2) camDir.negate();
-                const tpDist = thirdPersonDistance(camera.position, camDir, (ridingBoat && ridingBoat.isTank) ? 8.5 : 4.2); // v3.44: far enough back to see the whole tank
+                const tpDist = thirdPersonDistance(camera.position, camDir, (ridingBoat && ridingBoat.isTank) ? 8.5 : (ridingBoat && ridingBoat.isRover) ? 6.5 : 4.2); // v4.25: + the Lunokhod // v3.44: far enough back to see the whole tank
                 camera.position.addScaledVector(camDir, tpDist);
                 if (cameraMode === 1 && tpDist > 0.4) camera.lookAt(savedPos);
                 if (hurtRoll !== 0) camera.rotateZ(hurtRoll);
