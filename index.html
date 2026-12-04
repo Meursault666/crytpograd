@@ -3395,6 +3395,11 @@
                 // since then (up to WN_MAX); opening an older file never lowers it.
                 // A first-ever open (no key yet) shows just the current version.
                 var CRYPTOGRAD_UPDATES = [
+                    { v: '4.22', title: 'Sealed Rocket Window, a Better Hammer and Sickle, and the Helmet View', notes: [
+                        'In VR the gap around the rocket\'s window is closed: the wall has a round hole that runs straight out to the porthole\'s steel rim, so you only see out through the window.',
+                        'The hammer and sickle on the red flag is redrawn: the sickle is a proper crescent that tapers to a point, and the hammer sits inside its curve instead of sticking out.',
+                        'Wearing the Cosmonaut Helmet you now see the glass fishbowl around your head, with glare on the glass - in VR (where the steel neck ring shows at the bottom of your view) and in first person on PC and mobile.'
+                    ] },
                     { v: '4.21', title: 'VR Rocket Cabin and Fuelling From the Seat', notes: [
                         'In VR the rocket has a real cabin: you can see its walls and the nose cone above you from inside, a floor, and a control panel with lamps.',
                         'In VR your eyes are now level with the porthole, and the porthole is a real window you can look out of on the way up and down.',
@@ -22762,15 +22767,36 @@ const texBackpack = createBackpackIconTexture();
                 if (i) c.lineTo(x, y); else c.moveTo(x, y);
             }
             c.closePath(); c.stroke();
-            // the sickle: a blade arcing over the right, its point upper left, the grip lower left
-            c.strokeStyle = gold; c.lineCap = 'round';
-            c.lineWidth = 3.6; c.beginPath(); c.arc(25, 35, 10, -0.82 * Math.PI, 0.62 * Math.PI); c.stroke();
-            c.lineWidth = 4.6; c.beginPath(); c.moveTo(20.5, 44); c.lineTo(15, 50); c.stroke();
-            // the hammer: handle from lower right to upper left, head across the top
-            c.save(); c.translate(25, 35); c.rotate(-Math.PI / 4);
+            // v4.22 (Jonah: "make the hammer and sickle look more accurate,
+            // the hammer is sticking too far out"): redrawn to the flag's
+            // proportions. The sickle is a crescent - thick on the right,
+            // tapering to a sharp point at the upper left - on a short grip
+            // at the lower left. The hammer crosses it: its head sits INSIDE
+            // the blade's curve at the upper left, and its handle ends just
+            // past the blade at the lower right
+            const CX = 25, CY = 34, RO = 10.5;
             c.fillStyle = gold;
-            c.fillRect(-1.8, -9, 3.6, 21);
-            c.fillRect(-6.5, -12.5, 13, 5.2);
+            const a0 = -0.80 * Math.PI, a1 = 0.62 * Math.PI; // the point, the heel (clockwise round the right)
+            const icx = CX - 1.9, icy = CY - 0.4, RI = 8.3;  // the inner edge's circle, shifted left: a crescent
+            c.beginPath();
+            c.moveTo(CX + Math.cos(a0) * RO, CY + Math.sin(a0) * RO);
+            c.arc(CX, CY, RO, a0, a1);
+            const b1 = Math.atan2(CY + Math.sin(a1) * RO - icy, CX + Math.cos(a1) * RO - icx) - 0.18;
+            const b0 = Math.atan2(CY + Math.sin(a0) * RO - icy, CX + Math.cos(a0) * RO - icx) + 0.10;
+            c.arc(icx, icy, RI, b1, b0, true);
+            c.closePath();
+            c.fill();
+            // the grip: a short handle off the heel, down to the lower left
+            c.save();
+            c.translate(CX + Math.cos(a1) * (RO - 1.2), CY + Math.sin(a1) * (RO - 1.2));
+            c.rotate(Math.PI / 4); // pointing down-left
+            c.fillRect(-1.6, -0.6, 5.2, 2.4);          // the collar
+            c.beginPath(); c.moveTo(-0.6, 1.4); c.lineTo(2.6, 1.4); c.lineTo(2.8, 8.0); c.quadraticCurveTo(1, 9.8, -0.8, 8.0); c.closePath(); c.fill();
+            c.restore();
+            // the hammer: handle from the lower right up to the upper left, the head across its top
+            c.save(); c.translate(CX, CY + 0.5); c.rotate(-Math.PI / 4);
+            c.fillRect(-1.4, -5.5, 2.8, 15.2);         // the handle (ends just past the blade)
+            c.fillRect(-4.4, -8.8, 7.6, 3.8);          // the head (inside the curve)
             c.restore();
             c.restore();
         }
@@ -32047,7 +32073,7 @@ const texBackpack = createBackpackIconTexture();
             if (type === T.OIL_REFINERY) notes.push('Refines crude oil into Rocket Fuel, ' + OIL_REF_RATE + ' mB a second for ' + Math.round(OIL_REF_RATE * OIL_REF_RF_PER_MB) + ' RF a second (it holds ' + OIL_REF_BUFFER.toLocaleString('en-US') + ' RF). It has an 8-bucket oil tank and an 8-bucket fuel tank. Feed it oil with buckets, a Liquid Pump next to it, fluid pipes, or a Fluid Tank touching it (it pulls oil out of those itself). Take the fuel out with an empty bucket, or pipe it out (its Auto faces push fuel into pipes). Right-click with anything else for its status. Breaking it keeps the fuel inside the item, but any crude oil still in it is lost. Abandoned Soviet bases on the Moon have one in their lab.');
             if (isFlagType(type)) notes.push('A flag on a pole, 3 wool of its colour + 2 sticks. Place it on top of a block and it flies to the east, rippling in the wind.' + (type === T.FLAG_RED ? ' The red one is the Soviet flag: the gold hammer and sickle under a gold-edged star. Every abandoned Soviet base on the Moon still flies one.' : ''));
             if (type === T.ROCKET_ENGINE || type === T.ROCKET_FUEL_TANK || type === T.ROCKET_NOSE_CONE || type === T.ROCKET_FINS) notes.push('One of the parts of the Vostok Rocket: a Nose Cone, two Fuel Tanks, an Engine and a set of Fins make one rocket.' + (type === T.ROCKET_NOSE_CONE ? ' The nose cone is the capsule you ride in.' : ''));
-            if (type === T.COSMONAUT_HELMET) notes.push('A glass fishbowl helmet on a steel neck ring (v4.15). Wear it in your helmet slot on the Moon: without it your oxygen runs out in 60 seconds (a gauge on the right of the screen) and the vacuum then hurts you (2 every 1.5 s). Armour 2. 5 Glass + 3 Iron Ingots + 1 Wool; repaired with iron.');
+            if (type === T.COSMONAUT_HELMET) notes.push('A glass fishbowl helmet on a steel neck ring (v4.15). Wear it in your helmet slot on the Moon: without it your oxygen runs out in 60 seconds (a gauge on the right of the screen) and the vacuum then hurts you (2 every 1.5 s). Armour 2. 5 Glass + 3 Iron Ingots + 1 Wool; repaired with iron. Worn, you see its glass around your head (v4.22).');
             if (type === T.COSMONAUT_SUIT || type === T.COSMONAUT_LEGGINGS || type === T.COSMONAUT_BOOTS) notes.push('Part of the retro cosmonaut suit (v4.15): orange canvas with white rings, a chest control box and a life-support pack. Armour ' + (type === T.COSMONAUT_SUIT ? '5' : type === T.COSMONAUT_LEGGINGS ? '4' : '2') + '. ' + (type === T.COSMONAUT_BOOTS ? '2 Leather + 2 Rubber + 2 Wool; repaired with leather.' : type === T.COSMONAUT_SUIT ? '8 Wool + 2 Orange Dye + 2 Iron Ingots; repaired with wool. Lost Cosmonauts sometimes still wear one.' : '7 Wool + 2 Orange Dye; repaired with wool.'));
             if (type === T.LUNAR_CRYSTAL) notes.push('A glowing crystal from the Moon. Makes the Lunar tools (the best tier: faster and tougher than emerald, sword 11 damage), Lunar Lamps, and repairs Lunar tools at the anvil. From Lunar Crystal Ore, Moon Crawlers and sometimes Lost Cosmonauts.');
             if (type === T.LUNAR_LAMP) notes.push('A pale blue full light-level-15 lamp. 1 Lunar Crystal + 2 Glass + 1 Iron Ingot makes two.');
@@ -65810,9 +65836,48 @@ const texBackpack = createBackpackIconTexture();
             const coneM = new THREE.MeshLambertMaterial({ color: 0xc8c2b4, emissive: 0x34302a, side: THREE.BackSide });
             const inAdd = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); inside.add(m); return m; };
             // (three's cylinder: theta 0 points along +z, the porthole's side)
-            inAdd(new THREE.CylinderGeometry(IR, IR, CT - CB, 20, 1, true, WA, Math.PI * 2 - WA * 2), wallM, 0, (CB + CT) / 2, 0);
-            inAdd(new THREE.CylinderGeometry(IR, IR, WY0 - CB, 4, 1, true, -WA, WA * 2), wallM, 0, (CB + WY0) / 2, 0);
-            inAdd(new THREE.CylinderGeometry(IR, IR, CT - WY1, 4, 1, true, -WA, WA * 2), wallM, 0, (WY1 + CT) / 2, 0);
+            inAdd(new THREE.CylinderGeometry(IR, IR, CT - CB, 20, 20, true, WA, Math.PI * 2 - WA * 2), wallM, 0, (CB + CT) / 2, 0); // v4.22: 20 rows, matching the window panel's edge (no T-junction cracks)
+            // v4.22 (Jonah: "there is still a square hole around the window,
+            // where there is space in between and you can see out"): the
+            // porthole's strip of wall is now one curved panel with a ROUND
+            // hole (radius WH) cut in it, and a short sleeve runs from the
+            // hole out to the steel rim, so the only way out is the glass.
+            // The panel is a flat shape with a hole, bent onto the wall's
+            // curve (its top and bottom edges are subdivided so they follow it)
+            {
+                const WH = 0.215, WC = (WY0 + WY1) / 2, AW = WA * IR; // hole radius, hole centre height, half the strip's arc length
+                // a grid of rings from the hole out to the strip's edge (walking
+                // the edge counter-clockwise, corners included), so no long thin
+                // triangles crease the lighting
+                const HB = CB - WC, HT = CT - WC, edge = [];
+                const side = (x0, y0, x1, y1, n) => { for (let k = 0; k < n; k++) edge.push([x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n]); };
+                side(-AW, HB, AW, HB, 8); side(AW, HB, AW, HT, 20); side(AW, HT, -AW, HT, 8); side(-AW, HT, -AW, HB, 20);
+                const RINGS = 6, NE = edge.length, pos = [], idx = [];
+                for (let i = 0; i <= RINGS; i++) {
+                    const f = i / RINGS;
+                    for (let j = 0; j < NE; j++) {
+                        const ex = edge[j][0], ey = edge[j][1], a = Math.atan2(ey, ex);
+                        const u = WH * Math.cos(a) + (ex - WH * Math.cos(a)) * f, v = WH * Math.sin(a) + (ey - WH * Math.sin(a)) * f;
+                        const th = u / IR;
+                        pos.push(IR * Math.sin(th), WC + v, IR * Math.cos(th)); // bent onto the wall
+                    }
+                }
+                for (let i = 0; i < RINGS; i++) for (let j = 0; j < NE; j++) {
+                    const a = i * NE + j, b = (i + 1) * NE + j, cc = (i + 1) * NE + (j + 1) % NE, d = i * NE + (j + 1) % NE;
+                    idx.push(a, b, cc, a, cc, d); // facing out, like the hull (wallM draws the inside)
+                }
+                const pg = new THREE.BufferGeometry();
+                pg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+                pg.setIndex(idx);
+                pg.computeVertexNormals();
+                inAdd(pg, wallM, 0, 0, 0);
+                // the sleeve: from just inside the wall out to the rim (it
+                // faces inwards, so it only shows from inside the tube)
+                const z0 = IR * Math.cos(WH / IR) - 0.03, z1 = ROCKET_R * 0.97;
+                const SR = WH + 0.006; // (a hair wider than the hole, so their edges can't leave a chink)
+                const sleeve = inAdd(new THREE.CylinderGeometry(SR, SR, z1 - z0, 24, 1, true), new THREE.MeshLambertMaterial({ color: 0x8a8e94, emissive: 0x24262a, side: THREE.BackSide }), 0, WC, (z0 + z1) / 2);
+                sleeve.rotation.x = Math.PI / 2;
+            }
             inAdd(new THREE.ConeGeometry(IR, 1.85, 20, 1, true), coneM, 0, CT + 0.925, 0);
             const floor = inAdd(new THREE.CircleGeometry(IR, 20), new THREE.MeshLambertMaterial({ color: 0x55585c, emissive: 0x1a1c1e }), 0, CB + 0.01, 0);
             floor.rotation.x = -Math.PI / 2;
@@ -75956,6 +76021,60 @@ const texBackpack = createBackpackIconTexture();
             return m;
         })();
         vrCam.add(vrWaterTint);
+        // v4.22 (Jonah: "when you are wearing the space helmet, it should look
+        // like you are in vr as well"): wearing the Cosmonaut Helmet you see
+        // the fishbowl from inside - a faintly blue glass bubble round your
+        // head with glare streaks, and in VR its steel neck ring along the
+        // bottom of your view. It is a real 3D bubble, so in the headset the
+        // glass sits round you in depth. Head-locked: on vrCam in VR, on the
+        // camera in flat first person (helmetViewTick, every frame)
+        const helmetView = (() => {
+            const grp = new THREE.Group();
+            const c = document.createElement('canvas');
+            c.width = 512; c.height = 256;
+            const g = c.getContext('2d');
+            g.fillStyle = 'rgba(190,225,255,0.07)'; g.fillRect(0, 0, 512, 256);
+            // (u 0.75 is straight ahead; canvas top is the top of the bubble)
+            const streak = (x0, y0, x1, y1, w, a) => {
+                const grd = g.createLinearGradient(x0, y0, x1, y1);
+                grd.addColorStop(0, 'rgba(255,255,255,0)'); grd.addColorStop(0.5, 'rgba(255,255,255,' + a + ')'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+                g.strokeStyle = grd; g.lineWidth = w; g.lineCap = 'round';
+                g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2 - 10, (y0 + y1) / 2 - 8, x1, y1); g.stroke();
+            };
+            // (eye level is about y 170)
+            streak(312, 70, 336, 150, 13, 0.34);
+            streak(326, 64, 346, 122, 5, 0.45);
+            streak(440, 96, 458, 146, 8, 0.26);
+            streak(300, 30, 360, 46, 6, 0.22); // a curved catch-light over the top
+            // the bottom edge darkens where the glass meets the neck ring
+            const bg = g.createLinearGradient(0, 200, 0, 256);
+            bg.addColorStop(0, 'rgba(40,60,80,0)'); bg.addColorStop(1, 'rgba(40,60,80,0.35)');
+            g.fillStyle = bg; g.fillRect(0, 200, 512, 56);
+            const tex = new THREE.CanvasTexture(c);
+            const R = 0.32, RING_Y = -0.22, TH = Math.acos(RING_Y / R);
+            const glass = new THREE.Mesh(new THREE.SphereGeometry(R, 32, 20, 0, Math.PI * 2, 0, TH),
+                new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.BackSide, depthWrite: false, fog: false }));
+            glass.renderOrder = 9980;
+            glass.frustumCulled = false;
+            grp.add(glass);
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(R * Math.sin(TH), 0.03, 8, 40),
+                new THREE.MeshLambertMaterial({ color: 0x9aa0a6, emissive: 0x2a2c30 }));
+            ring.rotation.x = Math.PI / 2;
+            ring.position.y = RING_Y;
+            ring.frustumCulled = false;
+            grp.add(ring);
+            grp.visible = false;
+            return grp;
+        })();
+        function helmetViewTick() {
+            const vr = !!vrSession;
+            const on = typeof moonHelmetOn === 'function' && moonHelmetOn() && !isDead && !isSleeping
+                && (vr || (cameraMode === 0 && !(ridingBoat && ridingBoat.isRocket))) // (flat: the rocket is filmed from outside)
+                && !(telescopeK > 0.3) && !(viewfinderK > 0.3) && !(vr && vrTankNow());
+            const parent = vr ? vrCam : camera;
+            if (helmetView.parent !== parent) parent.add(helmetView);
+            helmetView.visible = !!on;
+        }
         function vrOnHurt(amount) {
             if (!vrSession) return;
             vrHurtK = Math.min(1, Math.max(vrHurtK, 0.65 + amount * 0.08));
@@ -85772,6 +85891,7 @@ const texBackpack = createBackpackIconTexture();
                 const f = hurtCamTime / HURT_CAM_DURATION;
                 hurtRoll = Math.sin(f * f * f * f * Math.PI) * HURT_CAM_ANGLE * hurtCamSide;
             }
+            helmetViewTick(); // v4.22: the fishbowl round your head
             if (vrSession) {
                 vrRenderFrame(delta); // v3.86: first person through the headset (no third person / hurt roll in VR)
             } else if (ridingBoat && ridingBoat.isRocket && !isDead) {
