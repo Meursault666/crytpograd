@@ -3395,6 +3395,12 @@
                 // since then (up to WN_MAX); opening an older file never lowers it.
                 // A first-ever open (no key yet) shows just the current version.
                 var CRYPTOGRAD_UPDATES = [
+                    { v: '4.23', title: 'Industrial Moon Bases and a Rebuilt Moon Crawler', notes: [
+                        'Soviet Moon bases look industrial: dark steel frames, ribbed walls, heavy door frames and roof trim, a smokestack on the lab, and a rooftop air tank.',
+                        'Each base has a fuel tank farm - two big round tanks with rust bands - piped into the lab, plus a launch gantry beside the pad, cargo stacks and a paved path from the door to the pad.',
+                        'Moon Crawlers are rebuilt: every leg is one joined limb from a hip socket in the body, up to a knee and down to a pale tip that stands on the ground - no more floating legs.',
+                        'They walk like spiders now: each leg swings forward and back and only lifts on the forward step.'
+                    ] },
                     { v: '4.22', title: 'Sealed Rocket Window, a Better Hammer and Sickle, and the Helmet View', notes: [
                         'In VR the gap around the rocket\'s window is closed: the wall has a round hole that runs straight out to the porthole\'s steel rim, so you only see out through the window.',
                         'The hammer and sickle on the red flag is redrawn: the sickle is a proper crescent that tapers to a point, and the hammer sits inside its curve instead of sticking out.',
@@ -8585,20 +8591,37 @@
             if (y < 0 || y > 7) return -1;
             const BT = BLOCK_TYPES;
             const holed = (s) => hash3i(wx, wy, wz, s) < 0.13; // battered: holes punched through
+            // v4.23 (Jonah: "make the soviet moon bases look a little more
+            // industrial"): a dark steel frame (Scorched Iron corners, skirt,
+            // ribs every other block and roof trim) round iron wall panels, a
+            // fuel tank farm piped into the lab, a launch gantry by the pad, a
+            // smokestack on the lab, a rooftop tank, cargo stacks and a paved
+            // path from the door to the pad
+            const STEEL = BT.SCORCHED_IRON;
+            // the paved path (on the ground): from the door west to the pad
+            if (y === 0 && ((v >= -5 && v <= -4 && u >= -9 && u <= 1) || (u >= -9 && u <= -8 && v >= -3 && v <= -2))) return BT.STONE_BRICKS;
             // the main hab, u -4..4, v -3..3, walls y 1-4, roof y 5
             if (u >= -4 && u <= 4 && v >= -3 && v <= 3) {
                 const edgeU = u === -4 || u === 4, edgeV = v === -3 || v === 3;
                 if (y === 0) return BT.STONE_BRICKS;
                 if (y === 5) {
                     if (u === 0 && v === 0) return BT.LUNAR_LAMP;
-                    return holed(9344) && !edgeU && !edgeV ? 0 : BT.IRON_BLOCK;
+                    if (edgeU || edgeV) return STEEL; // the roof trim
+                    return holed(9344) && !(u === -2 && v === 1) && !(u === 2 && v === -1) ? 0 : BT.IRON_BLOCK; // (never a hole under the rooftop tank or vent)
                 }
+                if (y === 6 && u === -2 && v === 1) return BT.FLUID_TANK; // a rooftop air tank
+                if (y === 6 && u === 2 && v === -1) return BT.IRON_PIPE;  // and its vent
                 if (y > 5) return -1;
                 if (edgeU || edgeV) {
                     if (v === -3 && u === 0 && y <= 2) return 0; // the door
+                    if (v === -3 && Math.abs(u) === 1 && y <= 3) return STEEL; // its heavy frame
+                    if (v === -3 && u === 0 && y === 3) return STEEL;
                     if (u === 4 && v >= -1 && v <= 1 && y <= 3) return 0; // through to the corridor
+                    if (edgeU && edgeV) return STEEL; // the corners
+                    if (y === 1) return STEEL; // the grimy skirt
                     if (y === 4) return BT.RED_WOOL; // the red band
                     if (y === 2 && ((edgeV && u % 2 !== 0 && Math.abs(u) < 4) || (edgeU && u === -4 && v % 2 !== 0 && Math.abs(v) < 3))) return holed(9345) ? 0 : BT.GLASS;
+                    if ((edgeV && u % 2 === 0) || (edgeU && v % 2 === 0)) return STEEL; // the ribs
                     return holed(9346) && y >= 2 ? 0 : BT.IRON_BLOCK;
                 }
                 if (y === 1) {
@@ -8612,19 +8635,22 @@
             // the corridor, u 5..8, v -2..2: walls v = +-2, roof y 4
             if (u >= 5 && u <= 8 && v >= -2 && v <= 2) {
                 if (y === 0) return BT.STONE_BRICKS;
-                if (y === 4) return holed(9348) && Math.abs(v) < 2 ? 0 : BT.IRON_BLOCK;
+                if (y === 4) return Math.abs(v) === 2 ? STEEL : (holed(9348) && Math.abs(v) < 2 ? 0 : BT.IRON_BLOCK);
                 if (y > 4) return -1;
-                if (Math.abs(v) === 2) return (y === 2 && u % 2 === 0) ? (holed(9349) ? 0 : BT.GLASS) : BT.IRON_BLOCK;
+                if (Math.abs(v) === 2) return (y === 2 && u % 2 === 0) ? (holed(9349) ? 0 : BT.GLASS) : (y === 1 || u % 2 !== 0 ? STEEL : BT.IRON_BLOCK);
                 return 0;
             }
             // the lab module, u 9..13, v -2..2, roof y 5
             if (u >= 9 && u <= 13 && v >= -2 && v <= 2) {
                 const edge = u === 9 || u === 13 || Math.abs(v) === 2;
+                const corner = (u === 9 || u === 13) && Math.abs(v) === 2;
                 if (y === 0) return BT.STONE_BRICKS;
-                if (y === 5) return (u === 11 && v === 0) ? BT.LUNAR_LAMP : (holed(9350) && !edge ? 0 : BT.IRON_BLOCK);
+                if (y === 5) return (u === 11 && v === 0) ? BT.LUNAR_LAMP : (edge ? STEEL : (holed(9350) ? 0 : BT.IRON_BLOCK));
+                if (u === 12 && v === 1 && (y === 6 || y === 7)) return STEEL; // v4.23: the smokestack
                 if (y > 5) return -1;
                 if (edge) {
                     if (u === 9 && Math.abs(v) <= 1 && y <= 3) return 0; // from the corridor
+                    if (corner || y === 1) return STEEL;
                     if (y === 4) return BT.RED_WOOL;
                     if (y === 2 && (u === 11 || v === 0)) return holed(9351) ? 0 : BT.GLASS;
                     return BT.IRON_BLOCK;
@@ -8632,6 +8658,35 @@
                 if (y === 1 && u === 12 && v === 0) return BT.OIL_REFINERY; // what they flew on, left behind
                 if (y === 1 && u === 12 && Math.abs(v) === 1) return BT.FLUID_TANK;
                 return 0;
+            }
+            // v4.23: the fuel tank farm - two round tanks (5 across) north of
+            // the lab, centres u 8 and 12, v -8: steel feet, iron shells with
+            // a rust band, domed tops - and a pipe run along v -5 into the lab
+            for (const tu of [8, 12]) {
+                const du = u - tu, dv = v + 8, r2 = du * du + dv * dv;
+                if (r2 <= 4.5) {
+                    if (y === 0) return BT.STONE_BRICKS;
+                    if (y >= 1 && y <= 5) {
+                        if (y === 1) return (Math.abs(du) === 1 && Math.abs(dv) === 1) ? STEEL : (r2 >= 4 ? 0 : STEEL); // stubby feet under the shell
+                        if (y === 3 && r2 >= 1) return BT.COPPER_BLOCK; // the rust band
+                        return holed(9353 + tu) && y >= 2 && r2 >= 4 ? 0 : BT.IRON_BLOCK;
+                    }
+                    if (y === 6) return r2 <= 2 ? STEEL : -1; // the domed top
+                    if (y === 7 && r2 === 0) return BT.IRON_PIPE; // its valve
+                    return -1;
+                }
+            }
+            if (y === 2 && ((v === -5 && u >= 8 && u <= 12) || (u === 10 && (v === -4 || v === -3)))) return BT.IRON_PIPE;
+            // v4.23: the launch gantry beside the pad - a steel tower with an
+            // arm reaching towards the rocket (clear of its fins)
+            if (u === -10 && v === -3 && y >= 1 && y <= 7) return STEEL;
+            if (u === -10 && v === -2 && (y === 7 || y === 4)) return BT.IRON_BLOCK;
+            if (u === -11 && v === -3 && y === 7) return BT.LUNAR_LAMP;
+            // v4.23: cargo stacks by the solar row
+            if (u >= -8 && u <= -7 && v >= 3 && v <= 4) {
+                if (y === 1) return (u + v) % 2 === 0 ? BT.COAL_BLOCK : BT.IRON_BLOCK;
+                if (y === 2 && u === -8 && v === 3) return BT.COPPER_BLOCK;
+                return -1;
             }
             // solar panels, v 6, u -6..6 (a quarter knocked down)
             if (v === 6 && u >= -6 && u <= 6 && y === 1) return hash3i(wx, 7, wz, 9352) < 0.25 ? -1 : BT.SOLAR_PANEL;
@@ -32037,7 +32092,7 @@ const texBackpack = createBackpackIconTexture();
             if (type === T.CRACKED_OBSIDIAN) notes.push('Hell: the flats of the Ashen Wastes, and the tar-baked rock round the Boiling Mire\'s pitch line. Also what boiling pitch sets into when water touches a pitch source. Iron pickaxe or better.');
             if (type === T.BRIMSTONE) notes.push('Hell: thin sulfur veins through the Ashen Wastes\' crust (they show on the surface) and the Boiling Mire\'s rock. Overworld: a few blocks in the walls of every breach vent over fractured bedrock (y 1-17) - a sign one is near. Glows faintly. Four make two Sulfur Lanterns with a glass block and an iron ingot.');
             if (type === T.SALT_PILLAR) notes.push('Hell: the bleached monoliths of the Ashen Wastes - about 2 in 5 areas of 18 x 18 blocks have one, up to ' + HELL.MONOLITH_MAX + ' tall (the rest are basalt).');
-            if (type === T.SCORCHED_IRON) notes.push('Hell: the ruins of the City of Dis in the Boiling Mire - pillars standing out of the pitch and crumbling walls, in about half the 32 x 32 areas where the caverns open up. The Reliquaries of Dis are built of it (v3.65), and a slain Dis Warden drops 2-4.');
+            if (type === T.SCORCHED_IRON) notes.push('Hell: the ruins of the City of Dis in the Boiling Mire - pillars standing out of the pitch and crumbling walls, in about half the 32 x 32 areas where the caverns open up. The Reliquaries of Dis are built of it (v3.65), and a slain Dis Warden drops 2-4. On the Moon, the abandoned Soviet bases\' dark steel frames, fuel tank feet and launch gantries are made of it (v4.23).');
             // v3.65: Hell's creatures and what they drop
             if (type === T.CINDER_BONE) notes.push('Dropped by Cinder Hounds (0-2), the packs that roam Hell\'s Ashen Wastes. A smouldering bone that burns as furnace fuel half again as long as coal. Four go into a Cinder Charm.');
             if (type === T.IMP_HORN) notes.push('Dropped by Brimstone Imps (3 in 5 kills). Imps fly over the Ashen Wastes and the Boiling Mire and throw fireballs - punch a fireball as it reaches you and it flies back the way you look (8 damage to whatever it hits). Two go into a Cinder Charm.');
@@ -32250,7 +32305,7 @@ const texBackpack = createBackpackIconTexture();
             rows.push({ type: BT.CRACKED_OBSIDIAN, spec: null, drop: BT.CRACKED_OBSIDIAN, text: 'Hell: the Ashen Wastes\' flats (the top 2 blocks), and patches round the pitch line (y ' + (HELL.PITCH_Y + 1) + ' and below) in the Boiling Mire.' });
             rows.push({ type: BT.BRIMSTONE, spec: null, drop: BT.BRIMSTONE, text: 'Hell: thin veins through the wastes\' crust (showing on the surface) and, thinner still, the mire\'s rock. Overworld (y 1-17): in the walls of the breach vents over fractured bedrock.' });
             rows.push({ type: BT.SALT_PILLAR, spec: null, drop: BT.SALT_PILLAR, text: 'Hell, Ashen Wastes: monoliths 7-' + HELL.MONOLITH_MAX + ' tall, about 2 in 5 areas of 18 x 18 (70% salt, 30% basalt).' });
-            rows.push({ type: BT.SCORCHED_IRON, spec: null, drop: BT.SCORCHED_IRON, text: 'Hell, Boiling Mire (y ' + HELL.MIRE_BOTTOM + '-40): ruined pillars and walls of the City of Dis, about half the 32 x 32 areas. In about 1 in 4 of those (where the cavern is open at the centre) a Reliquary of Dis stands in the middle: walls y ' + (RELIQ.FLOOR + 1) + '-' + (RELIQ.ROOF - 1) + ', roof y ' + RELIQ.ROOF + ', a chest and a Dis Warden inside (v3.65).' });
+            rows.push({ type: BT.SCORCHED_IRON, spec: null, drop: BT.SCORCHED_IRON, text: 'Hell, Boiling Mire (y ' + HELL.MIRE_BOTTOM + '-40): ruined pillars and walls of the City of Dis, about half the 32 x 32 areas. In about 1 in 4 of those (where the cavern is open at the centre) a Reliquary of Dis stands in the middle: walls y ' + (RELIQ.FLOOR + 1) + '-' + (RELIQ.ROOF - 1) + ', roof y ' + RELIQ.ROOF + ', a chest and a Dis Warden inside (v3.65). The Moon: the frames, tank feet and launch gantries of abandoned Soviet Moon bases (v4.23).' });
             // v3.66
             rows.push({ type: BT.LUNAR_CRYSTAL_ORE, spec: null, drop: BT.LUNAR_CRYSTAL, text: 'The Moon only (v4.14): thin veins at least ' + MOON.CRYSTAL_DEPTH + ' blocks under the surface, all through the rock, and glowing outcrops on the floors of about 1 in 3 big craters. Glows (light 9).' });
             rows.push({ type: BT.REGOLITH, spec: null, drop: BT.REGOLITH, text: 'The Moon (v4.14): the grey dust over everything - 1 block deep on the dark seas (maria, basalt underneath), 2-3 on the highlands (stone, then basalt deeper). A shovel digs it fastest.' });
@@ -39672,15 +39727,35 @@ const texBackpack = createBackpackIconTexture();
                 fb.rotation.x = -0.4;
                 feelers.push(f);
             }
-            // eight long legs, jointed high above the body like a spider's
+            // eight long legs, jointed high above the body like a spider's.
+            // v4.23 (Jonah: "the legs aren't attached properly and look like
+            // they're floating"): each leg is now one joined chain - a knobbly
+            // hip socket set into the body's side, a thigh rising to a knee
+            // joint, a shin down to a pale pointed tip that rests ON the
+            // ground. Every segment runs exactly between its two joints (seg),
+            // and the legs fan out: the front pair reach forward, the back
+            // pair back
+            const _sa = new THREE.Vector3(), _sb = new THREE.Vector3(), _sd = new THREE.Vector3(), _sz = new THREE.Vector3(0, 0, 1);
+            const seg = (parent, a, b, t0, mat) => {
+                _sa.set(a[0], a[1], a[2]); _sb.set(b[0], b[1], b[2]); _sd.subVectors(_sb, _sa);
+                const m = new THREE.Mesh(new THREE.BoxGeometry(t0, t0, _sd.length()), mat);
+                m.position.copy(_sa).add(_sb).multiplyScalar(0.5);
+                m.quaternion.setFromUnitVectors(_sz, _sd.normalize());
+                parent.add(m);
+                return m;
+            };
             const legs = [];
-            for (const lz of [0.22, 0.04, -0.16, -0.38]) for (const sx of [-1, 1]) {
-                const l = hmPivot(group, sx * 0.22, BASE_Y + 0.05, lz);
-                const up = hmBox(l, 0.36, 0.04, 0.04, sx * 0.16, 0.13, 0, leg);   // up and out to the knee
-                up.rotation.z = sx * 0.7;
-                const down = hmBox(l, 0.04, 0.7, 0.04, sx * 0.36, -0.15, 0, leg); // then down to the ground
-                down.rotation.z = sx * -0.18;
-                hmBox(l, 0.05, 0.08, 0.05, sx * 0.4, -0.5, 0, legTip);         // the pale, pointed foot
+            const HIP_Y = BASE_Y + 0.02;
+            for (const [lz, fan] of [[0.2, 0.26], [0.02, 0.08], [-0.18, -0.1], [-0.4, -0.3]]) for (const sx of [-1, 1]) {
+                const hipX = sx * (lz < -0.3 ? 0.25 : 0.23); // (the back segment is fatter)
+                const l = hmPivot(group, hipX, HIP_Y, lz);
+                l.userData.sx = sx;
+                hmBox(l, 0.1, 0.1, 0.1, 0, 0, 0, fleshDark);                       // the hip socket, half sunk in the body
+                const knee = [sx * 0.3, 0.3, fan * 0.45], ankle = [sx * 0.55, -HIP_Y + 0.14, fan * 0.85], foot = [sx * 0.6, -HIP_Y + 0.005, fan];
+                seg(l, [0, 0, 0], knee, 0.055, leg);                                 // the thigh, up and out
+                hmBox(l, 0.075, 0.075, 0.075, knee[0], knee[1], knee[2], ridge);    // the knee
+                seg(l, knee, ankle, 0.045, leg);                                     // the shin, down
+                seg(l, ankle, foot, 0.035, legTip);                                  // the pale tip, on the ground
                 legs.push(l);
             }
             const glow = makeEyeGlowSprite(0x6fd8ff, 0.9, 0.35);
@@ -40251,10 +40326,17 @@ const texBackpack = createBackpackIconTexture();
                 if (md.jaw) md.jaw.rotation.x = 0.3 + Math.max(0, Math.sin(t * 1.3)) * 0.25 + (m.state === 'chase' ? 0.15 : 0); // v4.15: the dead jaw works
                 if (moving && Math.random() < delta * 3) emitFx('smoke', m.x, m.y + 0.05, m.z); // moon dust kicked up
             } else if (m.kind === 'crawler') {
-                // v4.14: six legs scuttling in two sets of three
+                // v4.14: legs scuttling in two alternating sets.
+                // v4.23: a spider's stride - each leg swings forward and back
+                // round its hip (y) and lifts its tip only on the forward
+                // swing (z), so a planted foot stays on the ground
                 for (let k = 0; k < md.legs.length; k++) {
+                    const L = md.legs[k], sx = L.userData.sx || 1;
                     const ph = (k % 2 === 0) === (Math.floor(k / 2) % 2 === 0) ? 0 : Math.PI;
-                    md.legs[k].rotation.x = moving ? Math.sin(s * 1.6 + ph) * 0.55 : Math.sin(t * 2 + k) * 0.05;
+                    const a = s * 1.6 + ph;
+                    L.rotation.y = moving ? Math.sin(a) * 0.38 : Math.sin(t * 2 + k) * 0.04;
+                    L.rotation.z = moving ? sx * Math.max(0, Math.cos(a)) * 0.28 : 0;
+                    L.rotation.x = 0;
                 }
                 md.body.position.y = (md.baseY || 0.3) + (moving ? Math.abs(Math.sin(s * 1.6)) * 0.04 : Math.sin(t * 3) * 0.01);
                 // v4.15: the head jerks in sudden twitches, the feelers never stop
