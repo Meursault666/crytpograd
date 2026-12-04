@@ -3395,6 +3395,18 @@
                 // since then (up to WN_MAX); opening an older file never lowers it.
                 // A first-ever open (no key yet) shows just the current version.
                 var CRYPTOGRAD_UPDATES = [
+                    { v: '4.20', title: 'Engels in Space, Cross-World Portals and Tighter Sounds', notes: [
+                        'Friedrich Engels climbs into the rocket with you and flies to the Moon and back, instead of waiting outside.',
+                        'He wears a full spacesuit (with a glass bubble helmet) in the rocket and on the Moon, and takes it off once he is back on Earth.',
+                        'The portal gun works between dimensions: open one portal, travel to Hell or the Moon, open the other, and step through to cross over. Engels comes too if he is close behind.',
+                        'Across dimensions a portal shows a still picture of the other side (taken when you were last there) instead of a live view, so it does not lag.',
+                        'Every block sound is cut down to the actual hit: footsteps, digging, placing and breaking are shorter and snappier, and fast footsteps no longer pile up.',
+                        'Placing sand is quieter, and the portal entrance sound is shorter.'
+                    ] },
+                    { v: '4.19', title: 'Quieter Sand and Dirt', notes: [
+                        'Digging, breaking, placing and walking on sand and dirt are a lot quieter (under half the volume) - they were too loud next to the other blocks.',
+                        'Menu and inventory clicks, mobs dying and vehicles breaking have their old sounds back (v4.18 gave them the new block recordings by mistake).'
+                    ] },
                     { v: '4.18', title: 'New Block Sounds and VR Look Labels', notes: [
                         'Every block sounds new: digging, breaking, placing and footsteps now use real recordings for stone, wood, dirt, grass, sand, gravel, snow, plants, cloth, glass, metal and everything else.',
                         'Footsteps and digging pick from 2-3 different takes, so they don\'t repeat the same sound over and over.',
@@ -31936,7 +31948,7 @@ const texBackpack = createBackpackIconTexture();
             if (type === T.RUBBER_LOG) notes.push('A darker wood. Right-click its orange resin holes with a tap. Crafts into rubber planks.');
             if (type === T.RUBBER_PLANKS) notes.push('Dark planks from a rubber log. Works in any plank recipe.');
             // v3.33: the portal gun set
-            if (type === T.PORTAL_GUN) notes.push('Left click fires the blue portal, right click the orange one. A portal is 1 x 2 blocks on any solid, non-see-through block face - upright on walls, lying along your view on floors and ceilings. Shots fly through glass, water and plants, and through your own open portals. With both open you see through them (and yourself in them), and you, mobs (farm animals, bears and cryptids), dropped items, arrows and weighted cubes go in one and out the other, keeping their speed (a cryptid hunting you will follow you through, and cryptids by a portal do not despawn) - fall into one and fly out of the other. R closes both portals; sneak + R changes the colours. Each portal keeps the 5 x 5 chunks around it loaded however far away you go, so the view through the other portal stays live (/portal anchors off turns this off). A portal fizzles shut if its wall is broken or blocked. /portal views off turns the live view off on slow computers.');
+            if (type === T.PORTAL_GUN) notes.push('Left click fires the blue portal, right click the orange one. A portal is 1 x 2 blocks on any solid, non-see-through block face - upright on walls, lying along your view on floors and ceilings. Shots fly through glass, water and plants, and through your own open portals. With both open you see through them (and yourself in them), and you, mobs (farm animals, bears and cryptids), dropped items, arrows and weighted cubes go in one and out the other, keeping their speed (a cryptid hunting you will follow you through, and cryptids by a portal do not despawn) - fall into one and fly out of the other. R closes both portals; sneak + R changes the colours. Each portal keeps the 5 x 5 chunks around it loaded however far away you go, so the view through the other portal stays live (/portal anchors off turns this off). A portal fizzles shut if its wall is broken or blocked. /portal views off turns the live view off on slow computers. The two portals can be in different dimensions (the Overworld, Hell and the Moon): open one, travel, open the other, and step through to cross over - Engels comes too if he is following close behind. Across dimensions a portal shows a still picture of the far side, taken when you were last there, instead of a live view.');
             if (type === T.LONG_FALL_BOOTS) notes.push('Wear them and falls never hurt you - from any height, even after falling through portal after portal (falls keep counting through portals without them).');
             if (type === T.WEIGHTED_CUBE || type === T.COMPANION_CUBE) notes.push('Right click to set the cube down. Press F (or right click with an empty hand) to pick it up and carry it in front of you; F again drops it - move or look while you let go to toss it. Punch it to knock it back into an item. It holds pressure plates and the Heavy Duty Floor Button down, you can stand on it, and it goes through portals.' + (type === T.COMPANION_CUBE ? ' Same as the storage cube, with hearts.' : ''));
             // v3.37
@@ -46867,7 +46879,7 @@ const texBackpack = createBackpackIconTexture();
             portalShoot: { f: 'portalShoot', g: 0.9 },
             portalOpen: { f: 'portalOpen', g: 1.4, off: 0.05 },
             portalClose: { f: 'portalClose', g: 1.0 },
-            portalEnter: { f: 'portalEnter', g: 1.1, off: 0.15 },
+            portalEnter: { f: 'portalEnter', g: 1.1, segs: [[0.27, 0.62]], fade: 0.22 }, // v4.20: the whoosh only, not the 1.5 s tail
             portalInvalid: { f: 'portalFail', g: 1.0 },
             warp: { f: 'teleportWarp', g: 1.1, off: 0.05 },
             handcartPump: { f: 'handcartPump', g: 0.9, segs: [[0.15, 0.45], [0.75, 0.45], [1.25, 0.45]] }, // one lever stroke each
@@ -46940,101 +46952,101 @@ const texBackpack = createBackpackIconTexture();
             crabHurt: { f: 'crabHurt', g: 1.1, off: 0.1 },
             ventBubbles: { f: 'ventBubbles', g: 4.0, loop: true, hold: 0.6 }, // 10 s of steady bubbling, looped while you're near a vent
             // v4.18: Jonah's block sounds - start silence trimmed, loudness levelled per action (break > place > dig > step), clipped short (dig 0.25 s) so they don't smear
-            break_cloth: { f: 'break_cloth', g: 5.43, segs: [[0.123, 0.351]], max: 3 },
-            break_dirt: { f: 'break_dirt', g: 2.21, segs: [[0.000, 0.421]], max: 3 },
-            break_generic: { f: 'break_generic', g: 1.02, segs: [[0.217, 0.188]], max: 3 },
-            break_glass: { f: 'break_glass', g: 0.91, segs: [[0.000, 0.416]], max: 3 },
-            break_grass: { f: 'break_grass', g: 1.57, segs: [[0.007, 0.346]], max: 3 },
-            break_gravel: { f: 'break_gravel', g: 1.67, segs: [[0.023, 0.434]], max: 3 },
-            break_metal: { f: 'break_metal', g: 1.39, segs: [[0.000, 0.588]], max: 3 },
-            break_plant: { f: 'break_plant', g: 5.43, segs: [[0.165, 0.270]], max: 3 },
-            break_sand: { f: 'break_sand', g: 4.96, segs: [[0.075, 0.374]], max: 3 },
-            break_snow: { f: 'break_snow', g: 1.40, segs: [[0.045, 0.486]], max: 3 },
-            break_stone: { f: 'break_stone', g: 1.35, segs: [[0.028, 0.284]], max: 3 },
-            break_wood: { f: 'break_wood', g: 1.39, segs: [[0.063, 0.179]], max: 3 },
-            dig_cloth_1: { f: 'dig_cloth_1', g: 0.91, segs: [[0.230, 0.250]], max: 2 },
-            dig_cloth_2: { f: 'dig_cloth_2', g: 0.48, segs: [[0.122, 0.238]], max: 2 },
-            dig_cloth_3: { f: 'dig_cloth_3', g: 1.08, segs: [[0.132, 0.250]], max: 2 },
-            dig_dirt_1: { f: 'dig_dirt_1', g: 1.07, segs: [[0.016, 0.250]], max: 2 },
-            dig_dirt_2: { f: 'dig_dirt_2', g: 5.91, segs: [[0.061, 0.250]], max: 2 },
-            dig_dirt_3: { f: 'dig_dirt_3', g: 3.28, segs: [[0.027, 0.250]], max: 2 },
-            dig_generic_1: { f: 'dig_generic_1', g: 0.66, segs: [[0.139, 0.153]], max: 2 },
-            dig_generic_2: { f: 'dig_generic_2', g: 0.63, segs: [[0.015, 0.135]], max: 2 },
-            dig_generic_3: { f: 'dig_generic_3', g: 0.61, segs: [[0.099, 0.147]], max: 2 },
-            dig_glass_1: { f: 'dig_glass_1', g: 0.87, segs: [[0.000, 0.216]], max: 2 },
-            dig_glass_2: { f: 'dig_glass_2', g: 0.50, segs: [[0.015, 0.178]], max: 2 },
-            dig_glass_3: { f: 'dig_glass_3', g: 0.39, segs: [[0.014, 0.227]], max: 2 },
-            dig_grass_1: { f: 'dig_grass_1', g: 0.64, segs: [[0.000, 0.220]], max: 2 },
-            dig_grass_2: { f: 'dig_grass_2', g: 0.64, segs: [[0.094, 0.219]], max: 2 },
-            dig_grass_3: { f: 'dig_grass_3', g: 0.44, segs: [[0.003, 0.231]], max: 2 },
-            dig_gravel_1: { f: 'dig_gravel_1', g: 1.89, segs: [[0.086, 0.250]], max: 2 },
-            dig_gravel_2: { f: 'dig_gravel_2', g: 1.03, segs: [[0.076, 0.250]], max: 2 },
-            dig_gravel_3: { f: 'dig_gravel_3', g: 0.79, segs: [[0.085, 0.250]], max: 2 },
-            dig_metal_1: { f: 'dig_metal_1', g: 0.46, segs: [[0.000, 0.233]], max: 2 },
-            dig_metal_2: { f: 'dig_metal_2', g: 0.50, segs: [[0.000, 0.235]], max: 2 },
-            dig_metal_3: { f: 'dig_metal_3', g: 0.54, segs: [[0.000, 0.189]], max: 2 },
-            dig_plant_1: { f: 'dig_plant_1', g: 2.50, segs: [[0.105, 0.250]], max: 2 },
-            dig_plant_2: { f: 'dig_plant_2', g: 5.51, segs: [[0.173, 0.250]], max: 2 },
-            dig_plant_3: { f: 'dig_plant_3', g: 1.51, segs: [[0.116, 0.208]], max: 2 },
-            dig_sand_1: { f: 'dig_sand_1', g: 1.00, segs: [[0.028, 0.250]], max: 2 },
-            dig_sand_2: { f: 'dig_sand_2', g: 2.32, segs: [[0.082, 0.250]], max: 2 },
-            dig_sand_3: { f: 'dig_sand_3', g: 1.30, segs: [[0.003, 0.250]], max: 2 },
-            dig_snow_1: { f: 'dig_snow_1', g: 4.68, segs: [[0.064, 0.250]], max: 2 },
-            dig_snow_2: { f: 'dig_snow_2', g: 3.80, segs: [[0.068, 0.250]], max: 2 },
-            dig_stone_1: { f: 'dig_stone_1', g: 0.95, segs: [[0.023, 0.160]], max: 2 },
-            dig_stone_2: { f: 'dig_stone_2', g: 1.21, segs: [[0.108, 0.162]], max: 2 },
-            dig_stone_3: { f: 'dig_stone_3', g: 1.14, segs: [[0.028, 0.126]], max: 2 },
-            dig_wood_1: { f: 'dig_wood_1', g: 0.54, segs: [[0.002, 0.149]], max: 2 },
-            dig_wood_2: { f: 'dig_wood_2', g: 0.43, segs: [[0.103, 0.146]], max: 2 },
-            dig_wood_3: { f: 'dig_wood_3', g: 0.36, segs: [[0.035, 0.152]], max: 2 },
-            place_cloth: { f: 'place_cloth', g: 1.77, segs: [[0.123, 0.175]], max: 3 },
-            place_dirt: { f: 'place_dirt', g: 1.80, segs: [[0.083, 0.157]], max: 3 },
-            place_generic: { f: 'place_generic', g: 0.94, segs: [[0.014, 0.192]], max: 3 },
-            place_glass: { f: 'place_glass', g: 0.85, segs: [[0.011, 0.169]], max: 3 },
-            place_grass: { f: 'place_grass', g: 0.74, segs: [[0.000, 0.290]], max: 3 },
-            place_gravel: { f: 'place_gravel', g: 5.70, segs: [[0.082, 0.372]], max: 3 },
-            place_metal: { f: 'place_metal', g: 0.63, segs: [[0.000, 0.226]], max: 3 },
-            place_plant: { f: 'place_plant', g: 6.00, segs: [[0.121, 0.450]], max: 3 },
-            place_sand: { f: 'place_sand', g: 1.96, segs: [[0.000, 0.450]], max: 3 },
-            place_snow: { f: 'place_snow', g: 4.18, segs: [[0.023, 0.450]], max: 3 },
-            place_stone: { f: 'place_stone', g: 1.23, segs: [[0.000, 0.151]], max: 3 },
-            place_wood: { f: 'place_wood', g: 0.97, segs: [[0.000, 0.166]], max: 3 },
-            step_cloth_1: { f: 'step_cloth_1', g: 1.33, segs: [[0.109, 0.400]], max: 3 },
-            step_cloth_2: { f: 'step_cloth_2', g: 0.70, segs: [[0.103, 0.400]], max: 3 },
-            step_cloth_3: { f: 'step_cloth_3', g: 0.75, segs: [[0.117, 0.357]], max: 3 },
-            step_dirt_1: { f: 'step_dirt_1', g: 1.44, segs: [[0.036, 0.328]], max: 3 },
-            step_dirt_2: { f: 'step_dirt_2', g: 2.56, segs: [[0.105, 0.381]], max: 3 },
-            step_dirt_3: { f: 'step_dirt_3', g: 1.17, segs: [[0.030, 0.356]], max: 3 },
-            step_generic_1: { f: 'step_generic_1', g: 0.51, segs: [[0.131, 0.299]], max: 3 },
-            step_generic_2: { f: 'step_generic_2', g: 0.41, segs: [[0.128, 0.304]], max: 3 },
-            step_generic_3: { f: 'step_generic_3', g: 0.67, segs: [[0.111, 0.331]], max: 3 },
-            step_glass_1: { f: 'step_glass_1', g: 2.49, segs: [[0.089, 0.400]], max: 3 },
-            step_glass_2: { f: 'step_glass_2', g: 5.10, segs: [[0.089, 0.400]], max: 3 },
-            step_glass_3: { f: 'step_glass_3', g: 3.27, segs: [[0.087, 0.400]], max: 3 },
-            step_grass_1: { f: 'step_grass_1', g: 2.94, segs: [[0.097, 0.389]], max: 3 },
-            step_grass_2: { f: 'step_grass_2', g: 1.10, segs: [[0.077, 0.400]], max: 3 },
-            step_grass_3: { f: 'step_grass_3', g: 2.25, segs: [[0.104, 0.382]], max: 3 },
-            step_gravel_1: { f: 'step_gravel_1', g: 2.35, segs: [[0.092, 0.400]], max: 3 },
-            step_gravel_2: { f: 'step_gravel_2', g: 0.87, segs: [[0.040, 0.400]], max: 3 },
-            step_gravel_3: { f: 'step_gravel_3', g: 1.79, segs: [[0.062, 0.400]], max: 3 },
-            step_metal_1: { f: 'step_metal_1', g: 0.49, segs: [[0.000, 0.400]], max: 3 },
-            step_metal_2: { f: 'step_metal_2', g: 0.52, segs: [[0.009, 0.400]], max: 3 },
-            step_metal_3: { f: 'step_metal_3', g: 0.71, segs: [[0.009, 0.400]], max: 3 },
-            step_plant_1: { f: 'step_plant_1', g: 2.35, segs: [[0.070, 0.400]], max: 3 },
-            step_plant_2: { f: 'step_plant_2', g: 3.62, segs: [[0.046, 0.400]], max: 3 },
-            step_plant_3: { f: 'step_plant_3', g: 2.92, segs: [[0.119, 0.400]], max: 3 },
-            step_sand_1: { f: 'step_sand_1', g: 3.62, segs: [[0.082, 0.359]], max: 3 },
-            step_sand_2: { f: 'step_sand_2', g: 3.57, segs: [[0.046, 0.400]], max: 3 },
-            step_sand_3: { f: 'step_sand_3', g: 1.79, segs: [[0.031, 0.395]], max: 3 },
-            step_snow_1: { f: 'step_snow_1', g: 1.10, segs: [[0.076, 0.400]], max: 3 },
-            step_snow_2: { f: 'step_snow_2', g: 1.98, segs: [[0.075, 0.400]], max: 3 },
-            step_snow_3: { f: 'step_snow_3', g: 1.63, segs: [[0.046, 0.400]], max: 3 },
-            step_stone_1: { f: 'step_stone_1', g: 0.43, segs: [[0.062, 0.182]], max: 3 },
-            step_stone_2: { f: 'step_stone_2', g: 0.36, segs: [[0.031, 0.251]], max: 3 },
-            step_stone_3: { f: 'step_stone_3', g: 0.38, segs: [[0.000, 0.270]], max: 3 },
-            step_wood_1: { f: 'step_wood_1', g: 0.78, segs: [[0.138, 0.400]], max: 3 },
-            step_wood_2: { f: 'step_wood_2', g: 0.64, segs: [[0.087, 0.400]], max: 3 },
-            step_wood_3: { f: 'step_wood_3', g: 1.00, segs: [[0.191, 0.325]], max: 3 },
+            break_cloth: { f: 'break_cloth', g: 5.43, segs: [[0.245, 0.185]], max: 3, tight: 1 },
+            break_dirt: { f: 'break_dirt', g: 0.99, segs: [[0.000, 0.220]], max: 3, tight: 1 },
+            break_generic: { f: 'break_generic', g: 1.02, segs: [[0.245, 0.085]], max: 3, tight: 1 },
+            break_glass: { f: 'break_glass', g: 0.91, segs: [[0.000, 0.220]], max: 3, tight: 1 },
+            break_grass: { f: 'break_grass', g: 1.57, segs: [[0.035, 0.195]], max: 3, tight: 1 },
+            break_gravel: { f: 'break_gravel', g: 1.67, segs: [[0.045, 0.285]], max: 3, tight: 1 },
+            break_metal: { f: 'break_metal', g: 1.39, segs: [[0.015, 0.415]], max: 3, tight: 1 },
+            break_plant: { f: 'break_plant', g: 5.43, segs: [[0.165, 0.145]], max: 3, tight: 1 },
+            break_sand: { f: 'break_sand', g: 2.23, segs: [[0.105, 0.265]], max: 3, tight: 1 },
+            break_snow: { f: 'break_snow', g: 1.40, segs: [[0.045, 0.245]], max: 3, tight: 1 },
+            break_stone: { f: 'break_stone', g: 1.35, segs: [[0.025, 0.095]], max: 3, tight: 1 },
+            break_wood: { f: 'break_wood', g: 1.39, segs: [[0.065, 0.065]], max: 3, tight: 1 },
+            dig_cloth_1: { f: 'dig_cloth_1', g: 0.91, segs: [[0.265, 0.145]], max: 2, steal: 1, tight: 1 },
+            dig_cloth_2: { f: 'dig_cloth_2', g: 0.48, segs: [[0.155, 0.095]], max: 2, steal: 1, tight: 1 },
+            dig_cloth_3: { f: 'dig_cloth_3', g: 1.08, segs: [[0.205, 0.125]], max: 2, steal: 1, tight: 1 },
+            dig_dirt_1: { f: 'dig_dirt_1', g: 0.48, segs: [[0.055, 0.095]], max: 2, steal: 1, tight: 1 },
+            dig_dirt_2: { f: 'dig_dirt_2', g: 2.66, segs: [[0.215, 0.150]], max: 2, steal: 1, tight: 1 },
+            dig_dirt_3: { f: 'dig_dirt_3', g: 1.48, segs: [[0.115, 0.150]], max: 2, steal: 1, tight: 1 },
+            dig_generic_1: { f: 'dig_generic_1', g: 0.66, segs: [[0.145, 0.065]], max: 2, steal: 1, tight: 1 },
+            dig_generic_2: { f: 'dig_generic_2', g: 0.63, segs: [[0.015, 0.075]], max: 2, steal: 1, tight: 1 },
+            dig_generic_3: { f: 'dig_generic_3', g: 0.61, segs: [[0.105, 0.065]], max: 2, steal: 1, tight: 1 },
+            dig_glass_1: { f: 'dig_glass_1', g: 0.87, segs: [[0.015, 0.135]], max: 2, steal: 1, tight: 1 },
+            dig_glass_2: { f: 'dig_glass_2', g: 0.50, segs: [[0.015, 0.095]], max: 2, steal: 1, tight: 1 },
+            dig_glass_3: { f: 'dig_glass_3', g: 0.39, segs: [[0.015, 0.145]], max: 2, steal: 1, tight: 1 },
+            dig_grass_1: { f: 'dig_grass_1', g: 0.64, segs: [[0.000, 0.090]], max: 2, steal: 1, tight: 1 },
+            dig_grass_2: { f: 'dig_grass_2', g: 0.64, segs: [[0.135, 0.095]], max: 2, steal: 1, tight: 1 },
+            dig_grass_3: { f: 'dig_grass_3', g: 0.44, segs: [[0.045, 0.105]], max: 2, steal: 1, tight: 1 },
+            dig_gravel_1: { f: 'dig_gravel_1', g: 1.89, segs: [[0.155, 0.150]], max: 2, steal: 1, tight: 1 },
+            dig_gravel_2: { f: 'dig_gravel_2', g: 1.03, segs: [[0.185, 0.135]], max: 2, steal: 1, tight: 1 },
+            dig_gravel_3: { f: 'dig_gravel_3', g: 0.79, segs: [[0.165, 0.150]], max: 2, steal: 1, tight: 1 },
+            dig_metal_1: { f: 'dig_metal_1', g: 0.46, segs: [[0.000, 0.140]], max: 2, steal: 1, tight: 1 },
+            dig_metal_2: { f: 'dig_metal_2', g: 0.50, segs: [[0.000, 0.130]], max: 2, steal: 1, tight: 1 },
+            dig_metal_3: { f: 'dig_metal_3', g: 0.54, segs: [[0.000, 0.070]], max: 2, steal: 1, tight: 1 },
+            dig_plant_1: { f: 'dig_plant_1', g: 2.50, segs: [[0.255, 0.105]], max: 2, steal: 1, tight: 1 },
+            dig_plant_2: { f: 'dig_plant_2', g: 5.51, segs: [[0.245, 0.150]], max: 2, steal: 1, tight: 1 },
+            dig_plant_3: { f: 'dig_plant_3', g: 1.51, segs: [[0.115, 0.125]], max: 2, steal: 1, tight: 1 },
+            dig_sand_1: { f: 'dig_sand_1', g: 0.45, segs: [[0.055, 0.150]], max: 2, steal: 1, tight: 1 },
+            dig_sand_2: { f: 'dig_sand_2', g: 1.04, segs: [[0.105, 0.135]], max: 2, steal: 1, tight: 1 },
+            dig_sand_3: { f: 'dig_sand_3', g: 0.59, segs: [[0.015, 0.115]], max: 2, steal: 1, tight: 1 },
+            dig_snow_1: { f: 'dig_snow_1', g: 4.68, segs: [[0.195, 0.150]], max: 2, steal: 1, tight: 1 },
+            dig_snow_2: { f: 'dig_snow_2', g: 3.80, segs: [[0.205, 0.150]], max: 2, steal: 1, tight: 1 },
+            dig_stone_1: { f: 'dig_stone_1', g: 0.95, segs: [[0.025, 0.095]], max: 2, steal: 1, tight: 1 },
+            dig_stone_2: { f: 'dig_stone_2', g: 1.21, segs: [[0.125, 0.095]], max: 2, steal: 1, tight: 1 },
+            dig_stone_3: { f: 'dig_stone_3', g: 1.14, segs: [[0.025, 0.075]], max: 2, steal: 1, tight: 1 },
+            dig_wood_1: { f: 'dig_wood_1', g: 0.54, segs: [[0.005, 0.075]], max: 2, steal: 1, tight: 1 },
+            dig_wood_2: { f: 'dig_wood_2', g: 0.43, segs: [[0.105, 0.085]], max: 2, steal: 1, tight: 1 },
+            dig_wood_3: { f: 'dig_wood_3', g: 0.36, segs: [[0.035, 0.075]], max: 2, steal: 1, tight: 1 },
+            place_cloth: { f: 'place_cloth', g: 1.77, segs: [[0.125, 0.075]], max: 3, tight: 1 },
+            place_dirt: { f: 'place_dirt', g: 0.81, segs: [[0.085, 0.105]], max: 3, tight: 1 },
+            place_generic: { f: 'place_generic', g: 0.94, segs: [[0.015, 0.105]], max: 3, tight: 1 },
+            place_glass: { f: 'place_glass', g: 0.85, segs: [[0.015, 0.085]], max: 3, tight: 1 },
+            place_grass: { f: 'place_grass', g: 0.74, segs: [[0.000, 0.120]], max: 3, tight: 1 },
+            place_gravel: { f: 'place_gravel', g: 5.70, segs: [[0.085, 0.105]], max: 3, tight: 1 },
+            place_metal: { f: 'place_metal', g: 0.63, segs: [[0.000, 0.150]], max: 3, tight: 1 },
+            place_plant: { f: 'place_plant', g: 6.00, segs: [[0.155, 0.265]], max: 3, tight: 1 },
+            place_sand: { f: 'place_sand', g: 0.44, segs: [[0.055, 0.280]], max: 3, tight: 1 },
+            place_snow: { f: 'place_snow', g: 4.18, segs: [[0.215, 0.225]], max: 3, tight: 1 },
+            place_stone: { f: 'place_stone', g: 1.23, segs: [[0.000, 0.070]], max: 3, tight: 1 },
+            place_wood: { f: 'place_wood', g: 0.97, segs: [[0.000, 0.080]], max: 3, tight: 1 },
+            step_cloth_1: { f: 'step_cloth_1', g: 1.33, segs: [[0.125, 0.105]], max: 2, steal: 1, tight: 1 },
+            step_cloth_2: { f: 'step_cloth_2', g: 0.70, segs: [[0.105, 0.125]], max: 2, steal: 1, tight: 1 },
+            step_cloth_3: { f: 'step_cloth_3', g: 0.75, segs: [[0.125, 0.125]], max: 2, steal: 1, tight: 1 },
+            step_dirt_1: { f: 'step_dirt_1', g: 0.65, segs: [[0.035, 0.200]], max: 2, steal: 1, tight: 1 },
+            step_dirt_2: { f: 'step_dirt_2', g: 1.15, segs: [[0.115, 0.200]], max: 2, steal: 1, tight: 1 },
+            step_dirt_3: { f: 'step_dirt_3', g: 0.53, segs: [[0.045, 0.135]], max: 2, steal: 1, tight: 1 },
+            step_generic_1: { f: 'step_generic_1', g: 0.51, segs: [[0.135, 0.175]], max: 2, steal: 1, tight: 1 },
+            step_generic_2: { f: 'step_generic_2', g: 0.41, segs: [[0.135, 0.175]], max: 2, steal: 1, tight: 1 },
+            step_generic_3: { f: 'step_generic_3', g: 0.67, segs: [[0.115, 0.200]], max: 2, steal: 1, tight: 1 },
+            step_glass_1: { f: 'step_glass_1', g: 2.49, segs: [[0.095, 0.145]], max: 2, steal: 1, tight: 1 },
+            step_glass_2: { f: 'step_glass_2', g: 5.10, segs: [[0.095, 0.200]], max: 2, steal: 1, tight: 1 },
+            step_glass_3: { f: 'step_glass_3', g: 3.27, segs: [[0.085, 0.200]], max: 2, steal: 1, tight: 1 },
+            step_grass_1: { f: 'step_grass_1', g: 2.94, segs: [[0.155, 0.200]], max: 2, steal: 1, tight: 1 },
+            step_grass_2: { f: 'step_grass_2', g: 1.10, segs: [[0.105, 0.200]], max: 2, steal: 1, tight: 1 },
+            step_grass_3: { f: 'step_grass_3', g: 2.25, segs: [[0.155, 0.200]], max: 2, steal: 1, tight: 1 },
+            step_gravel_1: { f: 'step_gravel_1', g: 2.35, segs: [[0.105, 0.200]], max: 2, steal: 1, tight: 1 },
+            step_gravel_2: { f: 'step_gravel_2', g: 0.87, segs: [[0.045, 0.200]], max: 2, steal: 1, tight: 1 },
+            step_gravel_3: { f: 'step_gravel_3', g: 1.79, segs: [[0.215, 0.200]], max: 2, steal: 1, tight: 1 },
+            step_metal_1: { f: 'step_metal_1', g: 0.49, segs: [[0.085, 0.125]], max: 2, steal: 1, tight: 1 },
+            step_metal_2: { f: 'step_metal_2', g: 0.52, segs: [[0.105, 0.135]], max: 2, steal: 1, tight: 1 },
+            step_metal_3: { f: 'step_metal_3', g: 0.71, segs: [[0.015, 0.200]], max: 2, steal: 1, tight: 1 },
+            step_plant_1: { f: 'step_plant_1', g: 2.35, segs: [[0.135, 0.200]], max: 2, steal: 1, tight: 1 },
+            step_plant_2: { f: 'step_plant_2', g: 3.62, segs: [[0.095, 0.200]], max: 2, steal: 1, tight: 1 },
+            step_plant_3: { f: 'step_plant_3', g: 2.92, segs: [[0.165, 0.200]], max: 2, steal: 1, tight: 1 },
+            step_sand_1: { f: 'step_sand_1', g: 1.63, segs: [[0.135, 0.200]], max: 2, steal: 1, tight: 1 },
+            step_sand_2: { f: 'step_sand_2', g: 1.61, segs: [[0.075, 0.185]], max: 2, steal: 1, tight: 1 },
+            step_sand_3: { f: 'step_sand_3', g: 0.81, segs: [[0.035, 0.200]], max: 2, steal: 1, tight: 1 },
+            step_snow_1: { f: 'step_snow_1', g: 1.10, segs: [[0.095, 0.200]], max: 2, steal: 1, tight: 1 },
+            step_snow_2: { f: 'step_snow_2', g: 1.98, segs: [[0.125, 0.200]], max: 2, steal: 1, tight: 1 },
+            step_snow_3: { f: 'step_snow_3', g: 1.63, segs: [[0.125, 0.200]], max: 2, steal: 1, tight: 1 },
+            step_stone_1: { f: 'step_stone_1', g: 0.43, segs: [[0.065, 0.075]], max: 2, steal: 1, tight: 1 },
+            step_stone_2: { f: 'step_stone_2', g: 0.36, segs: [[0.035, 0.085]], max: 2, steal: 1, tight: 1 },
+            step_stone_3: { f: 'step_stone_3', g: 0.38, segs: [[0.000, 0.060]], max: 2, steal: 1, tight: 1 },
+            step_wood_1: { f: 'step_wood_1', g: 0.78, segs: [[0.145, 0.105]], max: 2, steal: 1, tight: 1 },
+            step_wood_2: { f: 'step_wood_2', g: 0.64, segs: [[0.095, 0.105]], max: 2, steal: 1, tight: 1 },
+            step_wood_3: { f: 'step_wood_3', g: 1.00, segs: [[0.195, 0.105]], max: 2, steal: 1, tight: 1 },
         };
         const sfxRecBuffers = {};
         const sfxRecState = {}; // file -> 'loading' | 'failed'
@@ -47138,9 +47150,14 @@ const texBackpack = createBackpackIconTexture();
             }
             len = Math.max(0.05, Math.min(len, buf.duration - off));
             const realLen = len / src.playbackRate.value;
-            if (def.segs || def.rand) { // fade the cut ends so they don't click
+            if (def.tight) { // v4.20: block sounds cut to the hit - a 4 ms fade in, a short tail
+                const fade = Math.min(0.05, realLen * 0.35);
+                g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(def.g * volume, now + 0.004);
+                g.gain.setValueAtTime(def.g * volume, now + Math.max(0.005, realLen - fade));
+                g.gain.linearRampToValueAtTime(0, now + realLen);
+            } else if (def.segs || def.rand) { // fade the cut ends so they don't click
                 if (off > 0.1) { g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(def.g * volume, now + 0.02); } // v3.78: cut from the middle
-                g.gain.setValueAtTime(def.g * volume, now + Math.max(0.03, realLen - 0.08));
+                g.gain.setValueAtTime(def.g * volume, now + Math.max(0.03, realLen - (def.fade || 0.08)));
                 g.gain.linearRampToValueAtTime(0, now + realLen);
             }
             sfxRecVoices[def.f] = (sfxRecVoices[def.f] || 0) + 1;
@@ -48409,7 +48426,10 @@ const texBackpack = createBackpackIconTexture();
             if (sfxRecPlay(type, volume, pitchMul)) return;
             // v4.18: Jonah's recorded block sounds (dig / break / place / step by
             // material); the v2.83 synth stays as the fallback while they decode
-            if (type === 'dig' || type === 'break' || type === 'place' || type === 'step') {
+            // v4.19: only for a real block - a bare playSound('place') is the menu /
+            // inventory click and a bare 'break' is a mob or vehicle, which keep
+            // their old synth sounds
+            if (blockType && (type === 'dig' || type === 'break' || type === 'place' || type === 'step')) {
                 const bn = blockRecName(type, blockType);
                 if (bn && sfxRecPlay(bn, volume, pitchMul)) return;
             }
@@ -65012,6 +65032,7 @@ const texBackpack = createBackpackIconTexture();
             if (isDead && !opts.respawn) return false;
             if (isSleeping) return false;
             const prev = currentDimension;
+            try { portalSnapAllHere(); } catch (e) { /* ignore */ } // v4.20: a fresh still of this world's portal for the other side
             const full = createSaveObject();
             dimStash[prev] = dimWorldPart(full);
             const incoming = dimStash[target] || dimEmptyWorld(dimStash[prev]); // a dimension never visited starts empty: its generator fills it
@@ -65982,6 +66003,8 @@ const texBackpack = createBackpackIconTexture();
             let tx = r.x, tz = r.z;
             if (fromMoon && rocketHome) { tx = rocketHome.x; tz = rocketHome.z; }
             const yaw = r.yaw, y0 = r.y0, ox = r.x, oz = r.z, fuel = r.fuel || 0; // v4.17: + what fuel is left
+            const carryEngels = engels && engels.riding === r ? serializeEngels() : null; // v4.20: he is in the capsule with you
+            const prevDim = currentDimension;
             removeRocket(r, false); // out of this world's list before it is packed away
             ridingBoat = null;
             moonShake(0);
@@ -65993,11 +66016,16 @@ const texBackpack = createBackpackIconTexture();
                 return;
             }
             moonAtmosApplyNow = true;
+            if (carryEngels) { // v4.20: he leaves the world you left and comes with you
+                if (dimStash[prevDim]) dimStash[prevDim].engels = { away: true };
+                loadEngels(carryEngels);
+            }
             const g = rocketGroundY(tx, tz, CHUNK_HEIGHT - 1);
             const nr = spawnRocket(tx, g + (fromMoon ? 190 : 150), tz, yaw, fuel);
             nr.phase = fromMoon ? 'fall' : 'descend';
             nr.t = 0; nr.vy = fromMoon ? -12 : -40; nr.from = dest; nr.groundY = g;
             ridingBoat = nr;
+            if (carryEngels && engels) { engels.riding = nr; engels.x = nr.x; engels.y = nr.y + ROCKET_SEAT - 1.6; engels.z = nr.z; engels.spaceSuit = true; if (engels.model) engels.model.group.visible = false; engelsRefreshGear(engels); }
             camera.position.set(nr.x, nr.y + ROCKET_SEAT, nr.z);
             velocity.set(0, 0, 0);
             highestFallY = camera.position.y; wasFalling = false;
@@ -68021,7 +68049,7 @@ const texBackpack = createBackpackIconTexture();
             loadRockets(saveData.rockets); // v4.15
             if (saveData.__dimSwitch === undefined || saveData.rocketHome !== undefined) rocketHome = (saveData.rocketHome && typeof saveData.rocketHome.x === 'number') ? saveData.rocketHome : null; // v4.15
             loadStations(saveData.stations); // v3.32
-            loadPortalGun(saveData.portalGun); // v3.33
+            loadPortalGun(saveData.portalGun, !!saveData.__dimSwitch); // v3.33 (v4.20: a switch keeps both portals - they can be in different worlds)
             loadGravityGun(saveData.gravityGun); // v3.37
             loadColonies(saveData.colonies, saveData.commune); // v3.32 (an old single `commune` becomes the first colony)
             loadEngels(saveData.engels); // v3.47 (none saved: he turns up once a Commune Hall stands finished)
@@ -81495,6 +81523,7 @@ const texBackpack = createBackpackIconTexture();
             return Object.assign({}, s, { count: Math.floor(s.count) });
         }
         let engelsLegacyCheck = false; // a loaded world with no Engels yet: any standing hall brings him
+        let engelsAway = false; // v4.20: he went to another world with you (the rocket)
         let engelsCheckT = 0;
         let engelsTalkEl = null, engelsTalkOpts = [];
         function engelsFaceTexture() {
@@ -81751,7 +81780,7 @@ const texBackpack = createBackpackIconTexture();
             engelsCheckT -= delta;
             if (engelsCheckT > 0) return;
             engelsCheckT = 1;
-            if (engelsDead) return; // v3.47b: killed - waits for a newly finished hall
+            if (engelsDead || engelsAway) return; // v3.47b: killed - waits for a newly finished hall; v4.20: he is on the Moon (or back home)
             const legacy = engelsLegacyCheck;
             engelsLegacyCheck = false;
             const order = engelsPreferCol && colonies.includes(engelsPreferCol) ? [engelsPreferCol].concat(colonies.filter(c => c !== engelsPreferCol)) : colonies;
@@ -81827,11 +81856,17 @@ const texBackpack = createBackpackIconTexture();
                 const sp = v.seatPos || { x: v.x, y: v.y + k.seat, z: v.z };
                 return { x: sp.x + fz * 0.6, y: sp.y - 1.55, z: sp.z - fx * 0.6, yaw };
             }
+            if (v.isRocket) return { x: v.x, y: v.y + ROCKET_SEAT - 1.6, z: v.z, yaw }; // v4.20: inside the capsule with you
             return { x: v.x - Math.sin(yaw) * 0.75, y: v.y + 0.3, z: v.z - Math.cos(yaw) * 0.75, yaw };
         }
         function engelsDismount(e) {
             const v = e.riding;
             e.riding = null;
+            if (v && v.isRocket) { // v4.20: he climbs out beside the rocket, not inside it
+                const a = (v.yaw || 0) + Math.PI / 2;
+                e.x = v.x + Math.sin(a) * 2.2; e.y = v.y + 0.5; e.z = v.z + Math.cos(a) * 2.2;
+                if (e.model) e.model.group.visible = true;
+            }
             e.path = null; e.goal = null; e.fallFrom = null; e.vy = 0; e.softLand = true; e.lastPX = null;
             communeMemo = null;
             const s = communeFindStand(Math.floor(e.x), Math.round(e.y), Math.floor(e.z), 4);
@@ -81843,7 +81878,14 @@ const texBackpack = createBackpackIconTexture();
             const v = ridingBoat;
             const want = e.mode === 'follow' && v && !v.isTank && !isDead;
             if (!want) { if (e.riding) engelsDismount(e); return false; }
-            if (e.riding !== v) { e.riding = v; e.path = null; e.goal = null; e.portal = null; e.pathPending = false; }
+            if (e.riding !== v) { e.riding = v; e.path = null; e.goal = null; e.portal = null; e.pathPending = false; if (v.isRocket) engelsRefreshGear(e); }
+            if (v.isRocket) { // v4.20: he rides inside the capsule (out of sight) and crosses to the Moon and back with you
+                const s = engelsSeatOn(v);
+                e.x = s.x; e.y = s.y; e.z = s.z; e.yaw = s.yaw;
+                e.fallFrom = null; e.vy = 0; e.threat = null;
+                if (e.model) e.model.group.visible = false;
+                return true;
+            }
             if (e.weapon && e.weapon.kind !== 'melee' && !e.passive) { engelsCombat(e, delta); e.path = null; } // shoots from his seat
             const s = engelsSeatOn(v);
             e.x = s.x; e.y = s.y; e.z = s.z;
@@ -81892,6 +81934,7 @@ const texBackpack = createBackpackIconTexture();
             comradeDisposeModel(e);
             engels = null;
             engelsDead = true;
+            for (const k in dimStash) { const st = dimStash[k]; if (st && st.engels && st.engels.away) st.engels = { dead: true }; } // v4.20: dead on the Moon - a new hall back home brings him
             addChatMessage(`☭ Friedrich Engels has been killed${cause ? ' by ' + cause : ''}. ${grave ? 'His gravestone stands at ' + grave.x + ', ' + grave.y + ', ' + grave.z + (grave.loot ? ' - break it to take back his pack. ' : '. ') : ''}Build a new Commune Hall to bring him back.`, 'text-red-400');
         }
         function engelsDanger(e, delta) {
@@ -82328,7 +82371,14 @@ const texBackpack = createBackpackIconTexture();
                 if (!armor[i] || (ARMOR_POINTS[s.type] || 0) > (ARMOR_POINTS[armor[i].type] || 0)) armor[i] = s;
             }
             e.armor = armor;
-            const sig = armor.map(a => a ? a.type : 0).join(',');
+            // v4.20: a full spacesuit in the rocket and on the Moon, off again back on Earth
+            const suit = inMoon() || !!(e.riding && e.riding.isRocket);
+            if (e.spaceSuit !== undefined && suit !== e.spaceSuit) {
+                if (suit) addChatMessage('☭ Engels zips himself into his spacesuit and screws the helmet down.', 'text-red-200');
+                else addChatMessage('☭ Engels pulls off his spacesuit helmet: "Real air! I shall never complain about factory smoke again."', 'text-red-200');
+            }
+            e.spaceSuit = suit;
+            const sig = armor.map(a => a ? a.type : 0).join(',') + (suit ? ',suit' : '');
             if (sig !== e.armorSig) { e.armorSig = sig; engelsDressArmor(e); }
         }
         function engelsArmorPoints(e) { let p = 0; for (const a of e.armor || []) if (a && a.count > 0) p += ARMOR_POINTS[a.type] || 0; return Math.min(20, p); }
@@ -82344,11 +82394,29 @@ const texBackpack = createBackpackIconTexture();
                 mesh.position.set(x, y, z); parent.add(mesh);
                 m.armorMeshes.push(mesh); m.mats.push(mat);
             };
+            if (e.spaceSuit) { engelsDressSpaceSuit(m, add); return; } // v4.20: the suit covers his armour
             const [h, c, l, b] = e.armor || [];
             if (h) { const col = engelsArmorTint(h.type); add(m.headGroup, 0.5, 0.14, 0.5, 0, 0.47, -0.01, col); add(m.headGroup, 0.06, 0.2, 0.44, 0.25, 0.33, -0.04, col); add(m.headGroup, 0.06, 0.2, 0.44, -0.25, 0.33, -0.04, col); }
             if (c) { const col = engelsArmorTint(c.type); add(m.group, 0.52, 0.46, 0.27, 0, 1.12, -0.005, col); add(m.armL, 0.24, 0.22, 0.27, 0, -0.1, 0, col); add(m.armR, 0.24, 0.22, 0.27, 0, -0.1, 0, col); }
             if (l) { const col = engelsArmorTint(l.type); add(m.legL, 0.26, 0.38, 0.28, 0, -0.2, 0, col); add(m.legR, 0.26, 0.38, 0.28, 0, -0.2, 0, col); }
             if (b) { const col = engelsArmorTint(b.type); add(m.legL, 0.27, 0.17, 0.33, 0, -0.655, 0.025, col); add(m.legR, 0.27, 0.17, 0.33, 0, -0.655, 0.025, col); }
+        }
+        // v4.20: his spacesuit - white suit, grey gloves and boots, a life-support
+        // pack, a red patch on the chest, and a glass bubble helmet you can see his face through
+        function engelsDressSpaceSuit(m, add) {
+            const W = 0xe8e8e2, G = 0x55585e, R = 0xc8202a;
+            add(m.group, 0.58, 0.72, 0.33, 0, 1.1, 0, W);            // body
+            add(m.group, 0.16, 0.1, 0.02, 0.12, 1.28, 0.17, R);       // the red patch
+            add(m.group, 0.42, 0.52, 0.2, 0, 1.12, -0.26, 0xb9bcc2); // life-support pack
+            add(m.group, 0.08, 0.08, 0.06, -0.12, 1.4, -0.38, G);     // its valve
+            add(m.armL, 0.27, 0.6, 0.29, 0, -0.27, 0, W); add(m.armR, 0.27, 0.6, 0.29, 0, -0.27, 0, W);
+            add(m.armL, 0.28, 0.12, 0.3, 0, -0.6, 0, G); add(m.armR, 0.28, 0.12, 0.3, 0, -0.6, 0, G);
+            add(m.legL, 0.28, 0.52, 0.3, 0, -0.26, 0, W); add(m.legR, 0.28, 0.52, 0.3, 0, -0.26, 0, W);
+            add(m.legL, 0.29, 0.18, 0.35, 0, -0.655, 0.025, G); add(m.legR, 0.29, 0.18, 0.35, 0, -0.655, 0.025, G);
+            add(m.headGroup, 0.64, 0.08, 0.64, 0, -0.02, 0, 0xc9ccd2); // neck ring
+            add(m.headGroup, 0.64, 0.64, 0.64, 0, 0.28, 0, 0xcfe8ff);  // the glass bubble
+            const glass = m.armorMeshes[m.armorMeshes.length - 1].material;
+            glass.transparent = true; glass.opacity = 0.28; glass.depthWrite = false;
         }
         // a weapon or armour piece wears like yours; a broken one is gone
         function engelsWear(s, n) {
@@ -82685,7 +82753,7 @@ const texBackpack = createBackpackIconTexture();
         // ---------- saving and /engels ----------
         function serializeEngels() {
             const e = engels;
-            if (!e) return engelsDead ? { dead: true } : null; // v3.47b: killed - a new hall brings him back
+            if (!e) return engelsDead ? { dead: true } : (engelsAway ? { away: true } : null); // v3.47b: killed - a new hall brings him back; v4.20: away in another world
             const r1 = (v) => Math.round(v * 10) / 10;
             return { x: r1(e.x), y: r1(e.y), z: r1(e.z), yaw: r1(e.yaw), mode: e.mode, far: !!e.far, home: e.home ? { x: e.home.x, y: e.home.y, z: e.home.z } : null,
                 hp: Math.ceil(e.hp), pack: e.pack.slots.map(s => s.count > 0 && s.type ? Object.assign({}, s) : null), // v3.47b
@@ -82699,6 +82767,7 @@ const texBackpack = createBackpackIconTexture();
             engelsDead = !!(d && d.dead);
             engelsPreferCol = null;
             engelsLegacyCheck = !d; // no Engels saved: a hall already standing brings him at once
+            engelsAway = !!(d && d.away); // v4.20: he is in the other world (the Moon or home): no new one here
             if (d && typeof d.x === 'number' && typeof d.y === 'number' && typeof d.z === 'number') engels = engelsMakeLive(d);
         }
         function engelsChatCommand(args) {
@@ -85737,7 +85806,7 @@ const texBackpack = createBackpackIconTexture();
             const next = new Map();
             if (portalAnchorsEnabled) {
                 for (const p of portals) {
-                    if (!p) continue;
+                    if (!p || !portalHere(p)) continue; // v4.20: a portal in another world anchors nothing here
                     const pcx = chunkCoord(p.cx), pcz = chunkCoord(p.cz);
                     for (let dx = -PORTAL_ANCHOR_RADIUS; dx <= PORTAL_ANCHOR_RADIUS; dx++) {
                         for (let dz = -PORTAL_ANCHOR_RADIUS; dz <= PORTAL_ANCHOR_RADIUS; dz++) {
@@ -85764,7 +85833,53 @@ const texBackpack = createBackpackIconTexture();
         ];
         function portalColorHex(i) { return PORTAL_COLOR_SETS[portalColorSet % PORTAL_COLOR_SETS.length].c[i]; }
         function portalGunInHand() { const s = hotbarSlots[selectedHotbarIndex]; return !!(s && s.count > 0 && s.type === BLOCK_TYPES.PORTAL_GUN); }
-        function portalPair() { return (portals && portals[0] && portals[1]) ? [[portals[0], portals[1]], [portals[1], portals[0]]] : null; }
+        // v4.20: each portal remembers its dimension. Only a pair in the world you are in links
+        // the usual way; one here and one in another world (portalAcrossPair) takes YOU across
+        // (switchDimension), and shows a still picture of the far side, not a live view
+        function portalHere(p) { return !!(p && (p.dim || currentDimension) === currentDimension); }
+        function portalPair() { return (portals && portalHere(portals[0]) && portalHere(portals[1])) ? [[portals[0], portals[1]], [portals[1], portals[0]]] : null; }
+        function portalAcrossPair() {
+            const a = portals && portals[0], b = portals && portals[1];
+            if (!a || !b || a.dim === b.dim) return null;
+            if (portalHere(a)) return [[a, b]];
+            if (portalHere(b)) return [[b, a]];
+            return null;
+        }
+        // the picture out of a portal, taken in its own world: shown in the other portal while
+        // the two are in different dimensions (a still, so it costs nothing per frame)
+        const _snapCam = new THREE.PerspectiveCamera(80, 0.5, 0.05, 400);
+        const _snapM = new THREE.Matrix4();
+        function portalTakeSnap(p) {
+            if (!p || !portalHere(p) || !renderer) return;
+            if (!p.snap) p.snap = portalMakeRT(256, 512);
+            _snapCam.position.set(p.cx + p.n[0] * 0.08, p.cy + p.n[1] * 0.08, p.cz + p.n[2] * 0.08);
+            _snapM.makeBasis(new THREE.Vector3(-p.right[0], -p.right[1], -p.right[2]), new THREE.Vector3(p.up[0], p.up[1], p.up[2]), new THREE.Vector3(-p.n[0], -p.n[1], -p.n[2]));
+            _snapCam.quaternion.setFromRotationMatrix(_snapM);
+            _snapCam.far = camera.far;
+            _snapCam.updateProjectionMatrix(); _snapCam.updateMatrixWorld(true);
+            const xrWas = renderer.xr.enabled, armWas = armGroup.visible, glWas = fpGlider.visible, oldT = renderer.getRenderTarget();
+            const pb = playerBody && playerBody.group, pbWas = pb ? pb.visible : false;
+            const mb = morphBody && morphBody.outer, mbWas = mb ? mb.visible : false;
+            const vis = portals.map(q => !!(q && q.group && q.group.visible));
+            try {
+                renderer.xr.enabled = false; armGroup.visible = false; fpGlider.visible = false;
+                if (pb) pb.visible = false; if (mb) mb.visible = false;
+                for (const q of portals) if (q && q.group) q.group.visible = false;
+                renderer.setRenderTarget(p.snap);
+                renderer.render(scene, _snapCam);
+            } finally {
+                renderer.setRenderTarget(oldT); renderer.xr.enabled = xrWas; armGroup.visible = armWas; fpGlider.visible = glWas;
+                if (pb) pb.visible = pbWas; if (mb) mb.visible = mbWas;
+                portals.forEach((q, i) => { if (q && q.group) q.group.visible = vis[i]; });
+            }
+        }
+        function portalSnapAllHere() { for (const p of portals) if (p && portalHere(p) && p.open >= 0.5) { try { portalTakeSnap(p); } catch (e) { console.warn('portal snapshot failed', e); } } }
+        // after a dimension switch: show only this world's portal, re-anchor, re-snap soon
+        function portalAfterDimSwitch() {
+            for (const p of portals) if (p) { if (p.group) p.group.visible = portalHere(p); p.hasView = false; p.snapWait = 2; }
+            refreshPortalAnchors();
+            portalHudKey = '';
+        }
 
         // --- portal frames: right (across), up (along), n (out of the wall)
         function portalLocal(p, x, y, z) {
@@ -85812,7 +85927,7 @@ const texBackpack = createBackpackIconTexture();
                 if (hasSolidBlock(fx, fy, fz) || isLava(getBlockAt(fx, fy, fz))) return false;
             }
             const other = portals[1 - color];
-            if (other && other.n[0] === n[0] && other.n[1] === n[1] && other.n[2] === n[2]) {
+            if (other && portalHere(other) && other.n[0] === n[0] && other.n[1] === n[1] && other.n[2] === n[2]) {
                 for (const a of other.cells) for (const b of cells) if (a[0] === b[0] && a[1] === b[1] && a[2] === b[2]) return false;
             }
             return true;
@@ -85938,6 +86053,7 @@ const texBackpack = createBackpackIconTexture();
             'uniform vec2 uRes;',
             'uniform mat4 uProj;',
             'uniform float uUseProj;',
+            'uniform float uSnap;',
             'varying vec3 vWorld;',
             'uniform vec3 uColor;',
             'uniform float uTime;',
@@ -85955,6 +86071,7 @@ const texBackpack = createBackpackIconTexture();
             '    if (uLinked > 0.5) {',
             '        vec2 st = gl_FragCoord.xy / uRes;',
             '        if (uUseProj > 0.5) { vec4 c = uProj * vec4(vWorld, 1.0); st = clamp(c.xy / c.w * 0.5 + 0.5, 0.0, 1.0); }',
+            '        if (uSnap > 0.5) st = vUv;', // v4.20: the still of the far side, across dimensions
             '        inner = texture2D(uView, st).rgb;',
             '        inner = mix(inner, uColor, smoothstep(0.45, edge, r) * 0.45);',
             '    } else {',
@@ -85982,7 +86099,7 @@ const texBackpack = createBackpackIconTexture();
         function buildPortalMesh(p) {
             const col = new THREE.Color(portalColorHex(p.color));
             p.mat = new THREE.ShaderMaterial({
-                uniforms: { uView: { value: null }, uRes: portalResUniform, uProj: portalProjUniform, uUseProj: portalUseProjUniform, uColor: { value: col }, uTime: portalTimeUniform, uLinked: { value: 0 }, uOpen: { value: p.open } }, // v3.99: + uProj / uUseProj (VR)
+                uniforms: { uView: { value: null }, uRes: portalResUniform, uProj: portalProjUniform, uUseProj: portalUseProjUniform, uColor: { value: col }, uTime: portalTimeUniform, uLinked: { value: 0 }, uSnap: { value: 0 }, uOpen: { value: p.open } }, // v4.20: + uSnap; v3.99: + uProj / uUseProj (VR)
                 vertexShader: PORTAL_VERT, fragmentShader: PORTAL_FRAG,
                 polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4
             });
@@ -86007,7 +86124,7 @@ const texBackpack = createBackpackIconTexture();
             scene.add(g);
             p.group = g;
         }
-        function openPortal(color, cells, n, up, fx) {
+        function openPortal(color, cells, n, up, fx, dim) {
             if (portals[color]) disposePortal(portals[color], false);
             n = [n[0] | 0, n[1] | 0, n[2] | 0];
             up = [up[0] | 0, up[1] | 0, up[2] | 0];
@@ -86017,13 +86134,15 @@ const texBackpack = createBackpackIconTexture();
                 cx: (cells[0][0] + cells[1][0]) / 2 + 0.5 + n[0] * 0.5,
                 cy: (cells[0][1] + cells[1][1]) / 2 + 0.5 + n[1] * 0.5,
                 cz: (cells[0][2] + cells[1][2]) / 2 + 0.5 + n[2] * 0.5,
-                open: fx ? 0 : 1, rt: null, front: 0, hasView: false, group: null, mat: null, haloMat: null
+                open: fx ? 0 : 1, rt: null, front: 0, hasView: false, group: null, mat: null, haloMat: null,
+                dim: DIM_IDS[dim] !== undefined ? dim : currentDimension, snap: null, snapWait: 0.8 // v4.20
             };
             buildPortalMesh(p);
+            p.group.visible = portalHere(p);
             portals[color] = p;
             refreshPortalAnchors(); // v3.35
             const other = portals[1 - color];
-            if (other) other.hasView = false;
+            if (other) { other.hasView = false; other.snapWait = 0.5; }
             if (fx) {
                 playSound('portalOpen', 0.8, color === 0 ? 1.05 : 0.9);
                 portalBurst(p, 26);
@@ -86038,6 +86157,7 @@ const texBackpack = createBackpackIconTexture();
             if (p.mat) p.mat.dispose();
             if (p.haloMat) p.haloMat.dispose();
             if (p.rt) { p.rt[0].dispose(); p.rt[1].dispose(); p.rt = null; }
+            if (p.snap) { p.snap.dispose(); p.snap = null; } // v4.20
             if (portals[p.color] === p) portals[p.color] = null;
             refreshPortalAnchors(); // v3.35: its chunks may unload now
             const other = portals[1 - p.color];
@@ -86067,7 +86187,7 @@ const texBackpack = createBackpackIconTexture();
         function portalCheckSupports() {
             for (let i = 0; i < 2; i++) {
                 const p = portals[i];
-                if (!p) continue;
+                if (!p || !portalHere(p)) continue; // v4.20: its wall is in another world
                 let loaded = true;
                 for (const c of p.cells) if (!loadedChunks.has(chunkKey(chunkCoord(c[0]), chunkCoord(c[2])))) loaded = false;
                 if (!loaded) continue;
@@ -86151,7 +86271,7 @@ const texBackpack = createBackpackIconTexture();
         // --- going through: you
         function portalPlayerSubstep(dt) {
             if (portalTeleportCd > 0 || isDead || isNoClip || ridingBoat) return false;
-            const pair = portalPair();
+            const pair = portalPair() || (isSleeping ? null : portalAcrossPair()); // v4.20: + one portal in another dimension
             if (!pair) return false;
             const feet = camera.position.y - EYE_HEIGHT;
             const hy = PLAYER_HEIGHT / 2;
@@ -86194,6 +86314,20 @@ const texBackpack = createBackpackIconTexture();
             if (Math.abs(f2[1]) < 0.985) yaw = Math.atan2(-f2[0], -f2[2]);
             else { const s = f2[1] > 0 ? 1 : -1; yaw = Math.atan2(u2[0] * s, u2[2] * s); }
             const pitch = Math.max(-Math.PI / 2 + 0.01, Math.min(Math.PI / 2 - 0.01, Math.asin(Math.max(-1, Math.min(1, f2[1])))));
+            // v4.20: the other portal is in another dimension - you cross over (Engels too, if he is following close by)
+            const across = !portalHere(dst);
+            if (across) {
+                const prevDim = currentDimension;
+                const ed = engels && engels.mode === 'follow' && !engels.riding ? Math.hypot(engels.x - camera.position.x, engels.z - camera.position.z) : 1e9;
+                const carryEngels = ed < 12 ? serializeEngels() : null;
+                portalHeldCube = null; // a cube you carry stays in its own world
+                if (!switchDimension(dst.dim, { x: out[0], z: out[2], eyeY: out[1] - hy + EYE_HEIGHT })) return; // (it snaps this side's still first)
+                if (carryEngels) {
+                    if (dimStash[prevDim]) dimStash[prevDim].engels = { away: true };
+                    loadEngels(carryEngels);
+                    if (engels) { engels.x = out[0]; engels.y = out[1] - hy; engels.z = out[2]; try { engelsCatchUp(Object.assign(engels, { catchT: 0 })); } catch (e) { /* ignore */ } }
+                }
+            }
             // fall damage keeps counting through a portal, unless it threw you upward
             if (v[1] > 0.5) portalFallCarry = 0;
             else if (wasFalling) portalFallCarry = (portalFallCarry || 0) + Math.max(0, highestFallY - camera.position.y);
@@ -86206,11 +86340,11 @@ const texBackpack = createBackpackIconTexture();
             wasFalling = !isFlying;
             isGrounded = false;
             if (Math.hypot(v[0], v[2]) > WALK_MAX_SPEED * 1.2) portalFling = true; // "speedy thing goes in, speedy thing comes out"
-            portalTeleportCd = 0.12;
+            portalTeleportCd = across ? 0.6 : 0.12;
             lastBodyX = null;
             playSound('portalEnter', 0.55);
             portalBurst(dst, 10);
-            try { engelsPlayerPortaled(src, dst, out); } catch (e) { console.warn('engels portal failed', e); } // v3.47b: he follows you through
+            if (!across) try { engelsPlayerPortaled(src, dst, out); } catch (e) { console.warn('engels portal failed', e); } // v3.47b: he follows you through
             // a cube you are carrying comes along
             if (portalHeldCube) {
                 const c = portalHeldCube;
@@ -86668,10 +86802,23 @@ const texBackpack = createBackpackIconTexture();
         }
         // updatePlayerBody poses your body in first person too while both
         // portals are open, so the portal views can show you
-        function portalWantsBody() { return !!(portals && portals[0] && portals[1] && portalViewsEnabled); }
+        function portalWantsBody() { return !!(portalPair() && portalViewsEnabled); }
         function renderPortalViews() {
             const a = portals[0], b = portals[1];
             portalTimeUniform.value = portalTime;
+            if (a && b && a.dim !== b.dim) { // v4.20: across dimensions - the still of the far side
+                for (const [s, d] of [[a, b], [b, a]]) {
+                    if (!portalHere(s)) continue;
+                    const ok = !!d.snap;
+                    s.mat.uniforms.uSnap.value = ok ? 1 : 0;
+                    s.mat.uniforms.uLinked.value = ok ? 1 : 0;
+                    if (ok) s.mat.uniforms.uView.value = d.snap.texture;
+                }
+                return;
+            }
+            if (a) a.mat.uniforms.uSnap.value = 0;
+            if (b) b.mat.uniforms.uSnap.value = 0;
+            if (a && b && !portalHere(a)) return; // v4.20: both in another world
             if (!a || !b || !portalViewsEnabled) {
                 if (a) a.mat.uniforms.uLinked.value = 0;
                 if (b) b.mat.uniforms.uLinked.value = 0;
@@ -86738,8 +86885,8 @@ const texBackpack = createBackpackIconTexture();
                 renderer.setRenderTarget(oldTarget);
                 armGroup.visible = armWas;
                 fpGlider.visible = gliderWas;
-                a.group.visible = true;
-                b.group.visible = true;
+                a.group.visible = portalHere(a);
+                b.group.visible = portalHere(b);
                 portalResUniform.value.set(_pvSize.x, _pvSize.y);
             }
             a.mat.uniforms.uLinked.value = a.hasView ? 1 : 0;
@@ -86851,6 +86998,12 @@ const texBackpack = createBackpackIconTexture();
             if (portalFireCd > 0) portalFireCd -= delta;
             if (!wasFalling) portalFallCarry = 0;
             for (const p of portals) {
+                if (p && portalHere(p) && p.open >= 1) { // v4.20: its still, for when the other portal is in another dimension
+                    const other = portals[1 - p.color];
+                    p.snapWait = (typeof p.snapWait === 'number' ? p.snapWait : 0.8) - delta;
+                    if (p.snapWait <= 0) { p.snapWait = other && other.dim !== p.dim ? 15 : 1e9; try { portalTakeSnap(p); } catch (e) { console.warn('portal snapshot failed', e); } }
+                }
+                if (p && !portalHere(p)) continue; // v4.20: in another world - no sparks here
                 if (p && p.open < 1) {
                     p.open = Math.min(1, p.open + delta / 0.22);
                     p.mat.uniforms.uOpen.value = p.open;
@@ -86874,14 +87027,23 @@ const texBackpack = createBackpackIconTexture();
 
         // --- saving
         function serializePortalGun() {
-            const sp = (p) => p ? { cells: p.cells, n: p.n, up: p.up } : null;
+            const sp = (p) => p ? { cells: p.cells, n: p.n, up: p.up, dim: p.dim || currentDimension } : null; // v4.20: + dim
             return {
                 colorSet: portalColorSet, lastColor: portalLastColor,
                 portals: [sp(portals[0]), sp(portals[1])],
                 cubes: portalCubes.map(c => ({ k: c.kind, x: Math.round(c.x * 1000) / 1000, y: Math.round(c.y * 1000) / 1000, z: Math.round(c.z * 1000) / 1000 }))
             };
         }
-        function loadPortalGun(d) {
+        function loadPortalGun(d, dimSwitch) {
+            if (dimSwitch) { // v4.20: crossing worlds - the portals stay as they are; only this world's cubes swap in
+                for (const c of portalCubes.slice()) removePortalCube(c);
+                portalHeldCube = null;
+                if (d && Array.isArray(d.cubes)) for (const c of d.cubes) {
+                    if (c && (c.k === BLOCK_TYPES.WEIGHTED_CUBE || c.k === BLOCK_TYPES.COMPANION_CUBE) && Number.isFinite(c.x) && Number.isFinite(c.y) && Number.isFinite(c.z)) spawnPortalCube(c.k, c.x, c.y, c.z);
+                }
+                portalAfterDimSwitch();
+                return;
+            }
             resetPortals(false);
             for (const c of portalCubes.slice()) removePortalCube(c);
             portalHeldCube = null;
@@ -86896,7 +87058,7 @@ const texBackpack = createBackpackIconTexture();
                 if (Array.isArray(d.portals)) {
                     for (let i = 0; i < 2; i++) {
                         const s = d.portals[i];
-                        if (s && Array.isArray(s.cells) && s.cells.length === 2 && okVec(s.cells[0]) && okVec(s.cells[1]) && okVec(s.n) && okVec(s.up)) openPortal(i, s.cells, s.n, s.up, false);
+                        if (s && Array.isArray(s.cells) && s.cells.length === 2 && okVec(s.cells[0]) && okVec(s.cells[1]) && okVec(s.n) && okVec(s.up)) openPortal(i, s.cells, s.n, s.up, false, s.dim); // v4.20: + its dimension (older saves: this one)
                     }
                 }
                 if (Array.isArray(d.cubes)) {
