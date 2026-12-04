@@ -3395,6 +3395,13 @@
                 // since then (up to WN_MAX); opening an older file never lowers it.
                 // A first-ever open (no key yet) shows just the current version.
                 var CRYPTOGRAD_UPDATES = [
+                    { v: '4.21', title: 'VR Rocket Cabin and Fuelling From the Seat', notes: [
+                        'In VR the rocket has a real cabin: you can see its walls and the nose cone above you from inside, a floor, and a control panel with lamps.',
+                        'In VR your eyes are now level with the porthole, and the porthole is a real window you can look out of on the way up and down.',
+                        'Sitting in a landed rocket, hold a Rocket Fuel Bucket and pour it in: grip in VR, right-click on PC, USE on touch. The trigger still launches once the tank is full, and A always launches.',
+                        'The VR rocket prompt shows how many buckets of fuel are in the tank.',
+                        'Using a crude Oil Bucket on the rocket now tells you it has to be refined into Rocket Fuel in an Oil Refinery first.'
+                    ] },
                     { v: '4.20', title: 'Engels in Space, Cross-World Portals and Tighter Sounds', notes: [
                         'Friedrich Engels climbs into the rocket with you and flies to the Moon and back, instead of waiting outside.',
                         'He wears a full spacesuit (with a glass bubble helmet) in the rocket and on the Moon, and takes it off once he is back on Earth.',
@@ -32036,7 +32043,7 @@ const texBackpack = createBackpackIconTexture();
             // v4.17: oil, the refinery, rocket fuel, flags
             if (type === T.OIL || type === T.OIL_FLOW) notes.push('Crude oil seeps up in pools in deserts and dry plains (now and then elsewhere), and lies in pockets underground between y 18 and 78. It flows like runny lava (1 level a block, 7 blocks from a source) but it is cold - it never burns anything - floats on water, and slows you to half speed. Scoop a source with any bucket (wooden or iron), or pump it with a Liquid Pump into a Fluid Tank or straight into an Oil Refinery.');
             if (type === T.OIL_BUCKET || type === T.IRON_OIL_BUCKET) notes.push('A bucket of crude oil (1,000 mB). Right-click the ground to pour a source, a Fluid Tank to store it, or an Oil Refinery to refine it into Rocket Fuel.');
-            if (type === T.FUEL_BUCKET || type === T.IRON_FUEL_BUCKET) notes.push('A bucket of Rocket Fuel (1,000 mB), refined from crude oil in the Oil Refinery. Right-click a Vostok Rocket to fuel it (a launch burns 3 buckets), or store it in a Fluid Tank. It can\'t be poured on the ground.');
+            if (type === T.FUEL_BUCKET || type === T.IRON_FUEL_BUCKET) notes.push('A bucket of Rocket Fuel (1,000 mB), refined from crude oil in the Oil Refinery. Right-click a Vostok Rocket to fuel it (a launch burns 3 buckets) - or, sitting inside, right-click (VR: grip, touch: USE) with it in hand to pour it in from the seat - or store it in a Fluid Tank. It can\'t be poured on the ground.');
             if (type === T.OIL_REFINERY) notes.push('Refines crude oil into Rocket Fuel, ' + OIL_REF_RATE + ' mB a second for ' + Math.round(OIL_REF_RATE * OIL_REF_RF_PER_MB) + ' RF a second (it holds ' + OIL_REF_BUFFER.toLocaleString('en-US') + ' RF). It has an 8-bucket oil tank and an 8-bucket fuel tank. Feed it oil with buckets, a Liquid Pump next to it, fluid pipes, or a Fluid Tank touching it (it pulls oil out of those itself). Take the fuel out with an empty bucket, or pipe it out (its Auto faces push fuel into pipes). Right-click with anything else for its status. Breaking it keeps the fuel inside the item, but any crude oil still in it is lost. Abandoned Soviet bases on the Moon have one in their lab.');
             if (isFlagType(type)) notes.push('A flag on a pole, 3 wool of its colour + 2 sticks. Place it on top of a block and it flies to the east, rippling in the wind.' + (type === T.FLAG_RED ? ' The red one is the Soviet flag: the gold hammer and sickle under a gold-edged star. Every abandoned Soviet base on the Moon still flies one.' : ''));
             if (type === T.ROCKET_ENGINE || type === T.ROCKET_FUEL_TANK || type === T.ROCKET_NOSE_CONE || type === T.ROCKET_FINS) notes.push('One of the parts of the Vostok Rocket: a Nose Cone, two Fuel Tanks, an Engine and a set of Fins make one rocket.' + (type === T.ROCKET_NOSE_CONE ? ' The nose cone is the capsule you ride in.' : ''));
@@ -65644,6 +65651,12 @@ const texBackpack = createBackpackIconTexture();
         // pressurised: the Moon's vacuum can't reach you in there.
         // ==========================================
         const ROCKET_H = 9.6, ROCKET_R = 0.78, ROCKET_SEAT = 6.9, ROCKET_HP = 8;
+        // v4.21 (Jonah, VR: "the cone is invisible, and the window is too
+        // high up"): in VR you really sit in the capsule, so your eyes go
+        // level with the porthole's middle, and the cabin's inside (walls
+        // with a see-through window, the nose cone overhead, a floor and a
+        // control panel) is drawn round you - buildRocketModel's `inside`
+        const ROCKET_VR_EYE = 7.2;
         const ROCKET_IGNITE_T = 2.6, ROCKET_FADE_T = 1.3, ROCKET_ARRIVE_FADE = 1.8;
         var rocketList = [];
         var rocketHome = null;          // { x, y, z }: where the rocket stood on the overworld pad it last left from
@@ -65786,7 +65799,34 @@ const texBackpack = createBackpackIconTexture();
             flame.position.y = 0.12;
             flame.visible = false;
             group.add(flame);
-            return { group, flame };
+            // v4.21: the cabin seen from inside (VR only, while you ride it).
+            // The outside hull's faces point outwards, so from inside they
+            // vanish - these point in. The wall leaves a gap where the
+            // porthole is, and the porthole's opaque glass is hidden while
+            // this shows, so you see out through the steel rim
+            const inside = new THREE.Group();
+            const IR = 0.68, WA = 0.36, WY0 = 6.96, WY1 = 7.44, CB = 6.55, CT = 7.85; // radius, window half-angle, window bottom/top, cabin floor/top
+            const wallM = new THREE.MeshLambertMaterial({ color: 0xd8d4c8, emissive: 0x3a3832, side: THREE.BackSide });
+            const coneM = new THREE.MeshLambertMaterial({ color: 0xc8c2b4, emissive: 0x34302a, side: THREE.BackSide });
+            const inAdd = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); inside.add(m); return m; };
+            // (three's cylinder: theta 0 points along +z, the porthole's side)
+            inAdd(new THREE.CylinderGeometry(IR, IR, CT - CB, 20, 1, true, WA, Math.PI * 2 - WA * 2), wallM, 0, (CB + CT) / 2, 0);
+            inAdd(new THREE.CylinderGeometry(IR, IR, WY0 - CB, 4, 1, true, -WA, WA * 2), wallM, 0, (CB + WY0) / 2, 0);
+            inAdd(new THREE.CylinderGeometry(IR, IR, CT - WY1, 4, 1, true, -WA, WA * 2), wallM, 0, (WY1 + CT) / 2, 0);
+            inAdd(new THREE.ConeGeometry(IR, 1.85, 20, 1, true), coneM, 0, CT + 0.925, 0);
+            const floor = inAdd(new THREE.CircleGeometry(IR, 20), new THREE.MeshLambertMaterial({ color: 0x55585c, emissive: 0x1a1c1e }), 0, CB + 0.01, 0);
+            floor.rotation.x = -Math.PI / 2;
+            // the control panel under the window, tipped up towards you, with its lamps
+            const panel = inAdd(new THREE.BoxGeometry(0.46, 0.2, 0.14), new THREE.MeshLambertMaterial({ color: 0x3c4046, emissive: 0x141618 }), 0, 6.82, 0.56);
+            panel.rotation.x = -0.6;
+            [[-0.15, 0x40e070], [-0.05, 0xf0c040], [0.05, 0xe04030], [0.15, 0x50a0f0]].forEach(([lx, c]) => {
+                const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.045, 0.02), new THREE.MeshBasicMaterial({ color: c }));
+                lamp.position.set(lx, 0.03, -0.075);
+                panel.add(lamp);
+            });
+            inside.visible = false;
+            group.add(inside);
+            return { group, flame, inside, port };
         }
         // v4.17: rocket fuel. A rocket holds 6 buckets; every launch burns 3,
         // so a full tank is a round trip. Right-click the rocket with a
@@ -65878,6 +65918,40 @@ const texBackpack = createBackpackIconTexture();
             }
             return null;
         }
+        // v4.17 / v4.21: pour one held Rocket Fuel Bucket into r (false: the tanks are full)
+        function rocketPourFuel(r, held) {
+            if (ROCKET_FUEL_CAP - r.fuel < 1000) return false;
+            r.fuel += 1000;
+            swapHeldBucket(held, held.type === BLOCK_TYPES.IRON_FUEL_BUCKET ? BLOCK_TYPES.IRON_BUCKET : BLOCK_TYPES.BUCKET);
+            aquaSoundAt(r.x, r.y + 1.5, r.z, 'rocketFuel', 0.7, 1, 'splash', 0.6, 0.8);
+            addChatMessage('Rocket fuel: ' + rocketFuelText(r) + (r.fuel >= ROCKET_FUEL_BURN ? ' - ready to launch' : ' - a launch needs 3'), r.fuel >= ROCKET_FUEL_BURN ? 'text-sky-300' : 'text-amber-300');
+            return true;
+        }
+        // v4.21: crude oil won't fly - say where it has to go first
+        let rocketOilHintAt = 0;
+        function rocketOilHint() {
+            const now = performance.now();
+            if (now - rocketOilHintAt < 1500) return;
+            rocketOilHintAt = now;
+            addChatMessage('That\'s crude oil - the rocket burns Rocket Fuel. Refine the oil into Rocket Fuel in an Oil Refinery first.', 'text-amber-300');
+            playSound('hit', 0.4);
+        }
+        // v4.21 (Jonah: "there is no way to put oil buckets in a rocket in
+        // VR"): sitting in a landed rocket with a Rocket Fuel Bucket in hand,
+        // any click / trigger / grip / USE pours it in (so in VR you no longer
+        // have to climb out and aim at the thin rocket). True if it was used
+        function rocketSeatUse(r, e) {
+            if (!r || r.phase !== 'idle') return false;
+            const held = hotbarSlots[selectedHotbarIndex];
+            if (!held || held.count <= 0) return false;
+            if (isFuelBucket(held.type)) {
+                if (rocketPourFuel(r, held)) return true;
+                if (e.button === 2) { addChatMessage('The rocket\'s tanks are full (' + rocketFuelText(r) + ')', 'text-sky-300'); return true; }
+                return false; // full: the trigger still launches
+            }
+            if (isOilBucket(held.type)) { rocketOilHint(); return true; }
+            return false;
+        }
         function rocketOnPad(r) { return getBlockAt(Math.floor(r.x), Math.floor(r.y - 0.25), Math.floor(r.z)) === BLOCK_TYPES.LAUNCH_POD; }
         // Right-click: climb in, or (sneaking, empty hand) pack it up
         function tryUseRocket(e) {
@@ -65893,13 +65967,10 @@ const texBackpack = createBackpackIconTexture();
             }
             // v4.17: a Rocket Fuel Bucket fills the tank, one bucket a click
             if (held && held.count > 0 && isFuelBucket(held.type)) {
-                if (ROCKET_FUEL_CAP - r.fuel < 1000) { addChatMessage('The rocket\'s tanks are full (' + rocketFuelText(r) + ')', 'text-sky-300'); return true; }
-                r.fuel += 1000;
-                swapHeldBucket(held, held.type === BLOCK_TYPES.IRON_FUEL_BUCKET ? BLOCK_TYPES.IRON_BUCKET : BLOCK_TYPES.BUCKET);
-                aquaSoundAt(r.x, r.y + 1.5, r.z, 'rocketFuel', 0.7, 1, 'splash', 0.6, 0.8);
-                addChatMessage('Rocket fuel: ' + rocketFuelText(r) + (r.fuel >= ROCKET_FUEL_BURN ? ' - ready to launch' : ' - a launch needs 3'), r.fuel >= ROCKET_FUEL_BURN ? 'text-sky-300' : 'text-amber-300');
+                if (!rocketPourFuel(r, held)) addChatMessage('The rocket\'s tanks are full (' + rocketFuelText(r) + ')', 'text-sky-300');
                 return true;
             }
+            if (held && held.count > 0 && isOilBucket(held.type)) { rocketOilHint(); return true; } // v4.21
             // an empty bucket draws a bucket back out
             if (held && held.count > 0 && BUCKET_FILL[held.type] && (isCrouching || (e && e.shiftKey))) {
                 if (r.fuel < 1000) { addChatMessage('Not a full bucket of fuel in the rocket', 'text-amber-300'); return true; }
@@ -65969,7 +66040,7 @@ const texBackpack = createBackpackIconTexture();
                 if (hasSolidBlock(bx, y, bz)) { addChatMessage('Something is over the rocket - it needs open sky to launch.', 'text-amber-300'); playSound('hit', 0.4); return; }
             }
             if ((r.fuel || 0) < ROCKET_FUEL_BURN) { // v4.17
-                addChatMessage('Not enough Rocket Fuel - ' + rocketFuelText(r) + ', a launch burns 3 buckets. Climb out and pour some in from the Oil Refinery.', 'text-amber-300');
+                addChatMessage('Not enough Rocket Fuel - ' + rocketFuelText(r) + ', a launch burns 3 buckets. Hold a Rocket Fuel Bucket (from the Oil Refinery) and use it to pour it in.', 'text-amber-300');
                 playSound('hit', 0.4);
                 return;
             }
@@ -66117,11 +66188,14 @@ const texBackpack = createBackpackIconTexture();
                     if (r.y <= g + 0.001) rocketTouchdown(r, true);
                 }
                 rocketPose(r, shake);
+                // v4.21: in VR you sit inside - show the cabin, hide the opaque porthole glass
+                const inside = mine && !!vrSession && !isDead;
+                if (r.parts.inside && r.parts.inside.visible !== inside) { r.parts.inside.visible = inside; r.parts.port.visible = !inside; }
             }
             // seat the rider in the capsule
             const rr = (ridingBoat && ridingBoat.isRocket) ? ridingBoat : null;
             if (rr) {
-                camera.position.set(rr.x, rr.y + ROCKET_SEAT, rr.z);
+                camera.position.set(rr.x, rr.y + (vrSession ? ROCKET_VR_EYE : ROCKET_SEAT), rr.z); // v4.21: VR eyes level with the porthole
                 velocity.set(0, 0, 0);
                 highestFallY = camera.position.y;
                 wasFalling = false;
@@ -66180,7 +66254,7 @@ const texBackpack = createBackpackIconTexture();
             rocketUiEl.lastElementChild.style.display = touch ? 'flex' : 'none';
             rocketUiLaunchEl.style.display = pad ? 'flex' : 'none';
             rocketUiNoteEl.textContent = nofuel
-                ? 'Needs Rocket Fuel (' + fuelTxt + ', a launch burns 3) - ' + (touch ? 'climb out' : 'SHIFT to climb out') + ' and fill it with Rocket Fuel Buckets'
+                ? 'Needs Rocket Fuel (' + fuelTxt + ', a launch burns 3) - hold a Rocket Fuel Bucket and ' + (touch ? 'tap USE' : 'right-click') + ' to pour it in' // v4.21: from the seat
                 : touch
                 ? (pad ? 'Ready for launch · ' + fuelTxt : 'Not on a Launch Pad - climb out and pack the rocket up (sneak + USE with an empty hand)')
                 : (pad ? 'SPACE - launch    SHIFT - climb out    ' + fuelTxt : 'Not on a Launch Pad - SHIFT to climb out');
@@ -70117,7 +70191,7 @@ const texBackpack = createBackpackIconTexture();
             // A click climbs out of bed early (the night keeps its time)
             if (isSleeping) { wakeFromBed(false); return; }
             if (ridingBoat && ridingBoat.isTank) { tankMouseDown(e, isRepeat); return; } // v3.44: the tank's guns
-            if (ridingBoat && ridingBoat.isRocket) { if (vrSession && !isRepeat) rocketSpacePressed(); return; } // v4.15: strapped into a rocket your hands are on the controls (v4.16: in VR the trigger launches)
+            if (ridingBoat && ridingBoat.isRocket) { if (!isRepeat && !isDead && rocketSeatUse(ridingBoat, e)) return; if (vrSession && !isRepeat) rocketSpacePressed(); return; } // v4.21: a held Rocket Fuel Bucket pours in from the seat // v4.15: strapped into a rocket your hands are on the controls (v4.16: in VR the trigger launches)
             if (ridingBoat) {
                 // Fishing from the boat (v1.84, Jonah):
                 // the rod still casts and reels - every
@@ -76532,7 +76606,7 @@ const texBackpack = createBackpackIconTexture();
             const airBubbles = airShown ? Math.ceil((playerAir / MAX_AIR) * 10) : -1;
             const moonO2Vr = (inMoon() && moonO2Shown) ? Math.round(moonO2 / MOON_O2_MAX * 50) : -1; // v4.14: the Moon's oxygen tank
             const rocketVr = (ridingBoat && ridingBoat.isRocket && ridingBoat.phase === 'idle') ? (!rocketOnPad(ridingBoat) ? 2 : (ridingBoat.fuel || 0) < ROCKET_FUEL_BURN ? 3 : 1) : 0; // v4.16: the launch prompt (v4.17: 3 = needs fuel)
-            let sig = selectedHotbarIndex + '|' + playerHealth + '/' + MAX_HEALTH + '/' + playerAbsorption + '|' + playerHunger + '|' + airBubbles + '|' + moonO2Vr + '|' + rocketVr + '|' + vrIconsLoaded + '|' + xpPoints + '|';
+            let sig = selectedHotbarIndex + '|' + playerHealth + '/' + MAX_HEALTH + '/' + playerAbsorption + '|' + playerHunger + '|' + airBubbles + '|' + moonO2Vr + '|' + rocketVr + (rocketVr ? ':' + Math.floor((ridingBoat.fuel || 0) / 1000) : '') + '|' + vrIconsLoaded + '|' + xpPoints + '|';
             for (const s of hotbarSlots) sig += s.type + ':' + s.count + ':' + (s.count > 0 && s.type !== 0 && toolDurabilityMax(s.type) > 0 ? slotDurability(s) : '') + ',';
             for (const l of chat) sig += '|' + l.at;
             if (sig === vrHudSig) return;
@@ -76607,7 +76681,7 @@ const texBackpack = createBackpackIconTexture();
             }
             // v4.16: in a landed rocket, how to launch and climb out
             if (rocketVr) {
-                const msg = rocketVr === 1 ? 'A or TRIGGER - LAUNCH      B - CLIMB OUT' : rocketVr === 3 ? 'Needs Rocket Fuel (3 buckets)   -   B - CLIMB OUT' : 'Not on a Launch Pad   -   B - CLIMB OUT'; // v4.17: + needs fuel
+                const msg = rocketVr === 1 ? 'A or TRIGGER - LAUNCH      B - CLIMB OUT' : rocketVr === 3 ? 'Fuel ' + Math.floor((ridingBoat.fuel || 0) / 1000) + '/3  -  Fuel Bucket + GRIP pours   B - OUT' : 'Not on a Launch Pad   -   B - CLIMB OUT'; // v4.17: + needs fuel (v4.21: poured in from the seat)
                 g.font = 'bold 34px sans-serif'; g.textAlign = 'center';
                 const w = g.measureText(msg).width + 40;
                 g.fillStyle = rocketVr === 1 ? 'rgba(160,30,20,0.85)' : 'rgba(30,41,59,0.85)';
