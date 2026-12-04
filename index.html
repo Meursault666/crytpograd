@@ -3395,6 +3395,12 @@
                 // since then (up to WN_MAX); opening an older file never lowers it.
                 // A first-ever open (no key yet) shows just the current version.
                 var CRYPTOGRAD_UPDATES = [
+                    { v: '4.24', title: 'Launch Lever, Rattling Flights and the Engine Roar', notes: [
+                        'In VR the rocket launches with a real lever: grip the red knob beside the window and push it down. The trigger and A no longer launch, so you can\'t launch by accident. The knob glows when the rocket is ready.',
+                        'Climbing into a rocket in VR turns you to face the window.',
+                        'The rocket shakes much harder on the way up, through re-entry and while braking on the Moon - on screen, and in VR (the cabin rattles and the controllers rumble).',
+                        'The engine roars for the whole climb and the Moon landing burn, and re-entry rumbles on the way home - no more silent flights.'
+                    ] },
                     { v: '4.23', title: 'Industrial Moon Bases and a Rebuilt Moon Crawler', notes: [
                         'Soviet Moon bases look industrial: dark steel frames, ribbed walls, heavy door frames and roof trim, a smokestack on the lab, and a rooftop air tank.',
                         'Each base has a fuel tank farm - two big round tanks with rust bands - piped into the lab, plus a launch gantry beside the pad, cargo stacks and a paved path from the door to the pad.',
@@ -32120,7 +32126,7 @@ const texBackpack = createBackpackIconTexture();
             // v4.14: the Moon
             // v4.15: the Launch Pad, the rocket and its parts
             if (type === T.LAUNCH_POD || type === T.LAUNCH_PAD_EDGE) notes.push('A flat 3 x 3 launch pad (half a block high): one item lays all nine plates, centred on the spot you aim at - it needs a clear 3 x 3. The middle plate has the target and red landing lights (light 6); the rim is hazard stripes. Break any piece and the whole pad comes up as one item. Set a Vostok Rocket on it to launch. 2 Iron Blocks + 6 Stone Bricks + 2 Yellow Dye + 1 Quartz Lamp.');
-            if (type === T.ROCKET) notes.push('Your way to the Moon (v4.15). Right-click a Launch Pad to stand it on the pad\'s middle (it also stands on plain ground, but only launches from a pad). Right-click it to climb in; SPACE launches (it needs open sky above); SHIFT climbs out once it\'s on the ground. You watch from outside as it lifts off, the sky turns black and the stars come out - then it comes down on the Moon where you were, braking on its engine. To come home, build a Launch Pad on the Moon, pack the rocket up (sneak + right-click with an empty hand), set it on that pad and launch: you fall back to the pad you left from, rocket and all, and the landing never hurts. Inside, the capsule has air. v4.17: it runs on Rocket Fuel - it holds 6 buckets and every launch burns 3, so a full tank is a round trip. Right-click it with a Rocket Fuel Bucket to pour one in (sneak + right-click with an empty bucket draws one back out); a packed-up rocket keeps its fuel. Every abandoned Soviet base on the Moon has some fuel in its stores chest. Nose Cone + 2 Fuel Tanks + Engine + Fins.');
+            if (type === T.ROCKET) notes.push('Your way to the Moon (v4.15). Right-click a Launch Pad to stand it on the pad\'s middle (it also stands on plain ground, but only launches from a pad). Right-click it to climb in; SPACE launches (in VR: grip the red lever by the window and push it down - v4.24) (it needs open sky above); SHIFT climbs out once it\'s on the ground. You watch from outside as it lifts off, the sky turns black and the stars come out - then it comes down on the Moon where you were, braking on its engine. To come home, build a Launch Pad on the Moon, pack the rocket up (sneak + right-click with an empty hand), set it on that pad and launch: you fall back to the pad you left from, rocket and all, and the landing never hurts. Inside, the capsule has air. v4.17: it runs on Rocket Fuel - it holds 6 buckets and every launch burns 3, so a full tank is a round trip. Right-click it with a Rocket Fuel Bucket to pour one in (sneak + right-click with an empty bucket draws one back out); a packed-up rocket keeps its fuel. Every abandoned Soviet base on the Moon has some fuel in its stores chest. Nose Cone + 2 Fuel Tanks + Engine + Fins.');
             // v4.17: oil, the refinery, rocket fuel, flags
             if (type === T.OIL || type === T.OIL_FLOW) notes.push('Crude oil seeps up in pools in deserts and dry plains (now and then elsewhere), and lies in pockets underground between y 18 and 78. It flows like runny lava (1 level a block, 7 blocks from a source) but it is cold - it never burns anything - floats on water, and slows you to half speed. Scoop a source with any bucket (wooden or iron), or pump it with a Liquid Pump into a Fluid Tank or straight into an Oil Refinery.');
             if (type === T.OIL_BUCKET || type === T.IRON_OIL_BUCKET) notes.push('A bucket of crude oil (1,000 mB). Right-click the ground to pour a source, a Fluid Tank to store it, or an Oil Refinery to refine it into Rocket Fuel.');
@@ -47051,6 +47057,9 @@ const texBackpack = createBackpackIconTexture();
             // v4.16: Jonah's Moon recordings (v4.14's synth stand-ins are now only the fallback while they decode)
             rocketLaunch: { f: 'rocketLaunch', g: 0.9 },
             rocketLand: { f: 'rocketLand', g: 0.9 },
+            // v4.24 (Jonah: "the rocket stays silent, there are only noises for launching and landing"): the
+            // engine's roar while it burns - the steady middle of the launch recording (0.75-2.75 s of its 4 s), looped
+            rocketRoar: { f: 'rocketLaunch', g: 0.9, loop: true, hold: 0.35, loopA: 0.75, loopB: 2.75 },
             oxygenWarning: { f: 'oxygenWarning', g: 0.9 },
             oxygenGasp: { f: 'oxygenGasp', g: 0.9 },
             cosmonautMoan: { f: 'cosmonautMoan', g: 0.9 },
@@ -47225,6 +47234,7 @@ const texBackpack = createBackpackIconTexture();
                 const src = audioCtx.createBufferSource();
                 src.buffer = buf; src.loop = true;
                 src.loopStart = 0.06; src.loopEnd = buf.duration - 0.06; // skip the mp3 padding at the seam
+                if (def.loopA !== undefined) { src.loopStart = Math.min(def.loopA, buf.duration - 0.2); src.loopEnd = Math.max(src.loopStart + 0.1, Math.min(def.loopB || buf.duration, buf.duration - 0.06)); } // v4.24: loop only part of the file
                 const g = audioCtx.createGain(); g.gain.value = 0;
                 // v4.07: each loop has its own lowpass + panner, re-aimed
                 // at its source on every keep call (see playSoundAt)
@@ -47233,7 +47243,7 @@ const texBackpack = createBackpackIconTexture();
                 const pn = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
                 src.connect(g); g.connect(lp);
                 if (pn) { lp.connect(pn); pn.connect(soundBusComp); } else lp.connect(soundBusComp);
-                src.start(now, 0.06 + Math.random() * Math.max(0, buf.duration - 2));
+                src.start(now, def.loopA !== undefined ? src.loopStart + Math.random() * (src.loopEnd - src.loopStart) * 0.8 : 0.06 + Math.random() * Math.max(0, buf.duration - 2));
                 L = sfxRecLoops[type] = { src, g, lp, pn, timer: 0 };
             }
             const sp = sfxAtSpec;
@@ -65673,7 +65683,9 @@ const texBackpack = createBackpackIconTexture();
             moonFadeEl.style.opacity = v.toFixed(3);
             moonFadeEl.style.display = v > 0 ? 'block' : 'none';
         }
+        var rocketShakePx = 0; // v4.24: the current rattle, for the VR headset too (vrRocketShake)
         function moonShake(px) {
+            rocketShakePx = px > 0.05 ? px : 0;
             if (!canvas) return;
             if (!(px > 0.05)) { if (canvas.style.transform) canvas.style.transform = ''; return; }
             canvas.style.transform = 'translate(' + ((Math.random() - 0.5) * 2 * px).toFixed(1) + 'px,' + ((Math.random() - 0.5) * 2 * px).toFixed(1) + 'px)';
@@ -65765,6 +65777,10 @@ const texBackpack = createBackpackIconTexture();
         // with a see-through window, the nose cone overhead, a floor and a
         // control panel) is drawn round you - buildRocketModel's `inside`
         const ROCKET_VR_EYE = 7.2;
+        // v4.24: the VR launch lever (model-space height of its hinge, arm
+        // length, and its angles about x: back at rest, launch when pushed
+        // past FIRE, all the way down at DOWN)
+        const ROCKET_LEVER_Y = 6.74, ROCKET_LEVER_LEN = 0.24, ROCKET_LEVER_REST = -0.35, ROCKET_LEVER_FIRE = 0.95, ROCKET_LEVER_DOWN = 1.15;
         const ROCKET_IGNITE_T = 2.6, ROCKET_FADE_T = 1.3, ROCKET_ARRIVE_FADE = 1.8;
         var rocketList = [];
         var rocketHome = null;          // { x, y, z }: where the rocket stood on the overworld pad it last left from
@@ -65971,9 +65987,26 @@ const texBackpack = createBackpackIconTexture();
                 lamp.position.set(lx, 0.03, -0.075);
                 panel.add(lamp);
             });
+            // v4.24 (Jonah: "it's too easy to accidentally launch ... make it a
+            // physical lever you have to push down in vr"): the launch lever,
+            // beside the panel on the window's right. Grab the red knob with
+            // a grip and push it down towards the window (vrRocketLeverFrame)
+            const leverBase = inAdd(new THREE.BoxGeometry(0.1, 0.05, 0.14), new THREE.MeshLambertMaterial({ color: 0x3c4046, emissive: 0x141618 }), -0.30, ROCKET_LEVER_Y - 0.02, 0.30);
+            leverBase.rotation.y = 0;
+            const lever = new THREE.Group();
+            lever.position.set(-0.30, ROCKET_LEVER_Y, 0.30);
+            lever.rotation.x = ROCKET_LEVER_REST;
+            inside.add(lever);
+            const lArm = new THREE.Mesh(new THREE.BoxGeometry(0.026, ROCKET_LEVER_LEN, 0.026), M.metal);
+            lArm.position.y = ROCKET_LEVER_LEN / 2;
+            lever.add(lArm);
+            const knobMat = new THREE.MeshLambertMaterial({ color: 0xd02a20, emissive: 0x000000 });
+            const knob = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.065, 0.065), knobMat);
+            knob.position.y = ROCKET_LEVER_LEN;
+            lever.add(knob);
             inside.visible = false;
             group.add(inside);
-            return { group, flame, inside, port };
+            return { group, flame, inside, port, lever, knob };
         }
         // v4.17: rocket fuel. A rocket holds 6 buckets; every launch burns 3,
         // so a full tank is a round trip. Right-click the rocket with a
@@ -66129,8 +66162,9 @@ const texBackpack = createBackpackIconTexture();
             ridingBoat = r;
             velocity.set(0, 0, 0);
             if (isGliding) isGliding = false;
+            if (vrSession) vrFaceYaw(r.yaw + Math.PI); // v4.24: in VR you sit facing the porthole (it faces the model's +z)
             playSound('place', 0.8, 0.6);
-            addChatMessage(rocketOnPad(r) ? 'Strapped in. SPACE to launch, SHIFT to climb out.' : 'Strapped in - but the rocket isn\'t standing on a Launch Pad, so it can\'t launch. SHIFT to climb out.', rocketOnPad(r) ? 'text-sky-300' : 'text-amber-300');
+            addChatMessage(rocketOnPad(r) ? (vrSession ? 'Strapped in. Grip the red lever by the window and push it down to launch. B to climb out.' : 'Strapped in. SPACE to launch, SHIFT to climb out.') /* v4.24: VR uses the lever */ : 'Strapped in - but the rocket isn\'t standing on a Launch Pad, so it can\'t launch. SHIFT to climb out.', rocketOnPad(r) ? 'text-sky-300' : 'text-amber-300');
             addChatMessage('Fuel: ' + rocketFuelText(r) + (r.fuel >= ROCKET_FUEL_BURN ? '' : ' - not enough to launch (a launch burns 3)'), r.fuel >= ROCKET_FUEL_BURN ? 'text-sky-300' : 'text-amber-300'); // v4.17
             return true;
         }
@@ -66288,7 +66322,7 @@ const texBackpack = createBackpackIconTexture();
                     shake = 0.02 + 0.06 * k;
                     rocketFlame(r, 0.3 + 0.75 * k, delta);
                     rocketExhaust(r, delta, 0.4 + 0.6 * k);
-                    if (mine) moonShake(1 + 5 * k);
+                    if (mine) moonShake(2 + 8 * k); // v4.24: harder (was 1 + 5k)
                     if (r.t >= ROCKET_IGNITE_T) { r.phase = 'ascend'; r.t = 0; r.vy = 0; }
                 } else if (r.phase === 'ascend') {
                     r.vy += (5 + r.t * 3.2) * delta; // faster and faster as the tanks empty
@@ -66296,7 +66330,9 @@ const texBackpack = createBackpackIconTexture();
                     const alt = r.y - r.y0;
                     rocketFlame(r, 1.15, delta);
                     if (alt < 40) rocketExhaust(r, delta, 1 - alt / 40);
-                    if (mine) { moonShake(Math.max(0.8, 6 - alt * 0.05)); if (r.from !== 'moon') skyK = Math.max(skyK, rocketSkyAt(alt)); }
+                    shake = 0.05; // v4.24: the model rattles all the way up (seen from the film crew's camera)
+                    playSoundAt('rocketRoar', r.x, r.y + 0.5, r.z, Math.min(1, 0.35 + r.t / 1.2), 1 + Math.min(0.15, r.t * 0.015), BLOCK_TYPES.ROCKET, 160); // v4.24: the engine roars the whole climb
+                    if (mine) { moonShake(Math.max(3.5, 11 - alt * 0.04)); /* v4.24: harder (was max(0.8, 6 - alt*0.05)) */ if (r.from !== 'moon') skyK = Math.max(skyK, rocketSkyAt(alt)); }
                     if (alt > 190 || r.t > 14) {
                         if (mine) { r.phase = 'fadeout'; r.t = 0; }
                         else { removeRocket(r, false); continue; } // (nobody aboard: it's gone)
@@ -66305,7 +66341,9 @@ const texBackpack = createBackpackIconTexture();
                     r.vy += 20 * delta; r.y += r.vy * delta;
                     rocketFlame(r, 1.15, delta);
                     if (r.from !== 'moon') skyK = 1;
-                    moonShake(1.2);
+                    moonShake(4); // v4.24: was 1.2
+                    shake = 0.05;
+                    playSoundAt('rocketRoar', r.x, r.y + 0.5, r.z, Math.max(0.2, 1 - r.t / ROCKET_FADE_T), 1.15, BLOCK_TYPES.ROCKET, 160); // v4.24
                     moonLaunchOverlay(r.t / ROCKET_FADE_T);
                     if (r.t >= ROCKET_FADE_T) { rocketCross(r); continue; } // (r is gone - a new rocket carries you)
                 } else if (r.phase === 'descend') {
@@ -66319,7 +66357,9 @@ const texBackpack = createBackpackIconTexture();
                     if (h < 70) {
                         rocketFlame(r, 0.55 + Math.min(0.6, h / 60), delta);
                         if (!r.burnSnd) { r.burnSnd = true; playSoundAt('rocketLaunch', r.x, r.y, r.z, 0.6, 1.1, BLOCK_TYPES.ROCKET, 90); }
-                        if (mine) moonShake(1.4);
+                        playSoundAt('rocketRoar', r.x, r.y + 0.5, r.z, 0.85, 0.95, BLOCK_TYPES.ROCKET, 140); // v4.24: braking on the engine all the way down
+                        shake = 0.03;
+                        if (mine) moonShake(3.5); // v4.24: was 1.4
                     } else r.parts.flame.visible = false;
                     if (h < 10) rocketExhaust(r, delta, 1 - h / 10);
                     if (r.y <= g + 0.001) rocketTouchdown(r, false);
@@ -66330,7 +66370,8 @@ const texBackpack = createBackpackIconTexture();
                     r.vy = Math.max(-42, r.vy - 22 * delta);
                     r.y = Math.max(g, r.y + r.vy * delta);
                     r.parts.flame.visible = false;
-                    if (mine) { skyK = Math.max(skyK, rocketSkyAt(r.y - g)); moonShake(0.9); }
+                    if (mine) { skyK = Math.max(skyK, rocketSkyAt(r.y - g)); moonShake(r.y - g > 60 ? 4 : 2.5); } // v4.24: harder (was 0.9), hardest through re-entry
+                    playSoundAt('rocketRoar', r.x, r.y + ROCKET_H * 0.6, r.z, r.y - g > 60 ? 0.5 : 0.3, 0.6, BLOCK_TYPES.ROCKET, 140); // v4.24: the rumble of re-entry and the air rushing past (pitched down)
                     if (r.y - g > 60 && Math.random() < delta * 30) emitFx('lavapop', r.x + (Math.random() - 0.5), r.y + ROCKET_H - 0.5, r.z + (Math.random() - 0.5)); // re-entry sparks off the nose
                     if (r.y <= g + 0.001) rocketTouchdown(r, true);
                 }
@@ -69277,7 +69318,7 @@ const texBackpack = createBackpackIconTexture();
                     isSprinting = false; // Crouching immediately cancels sprint
                     break;
                 case 'Space':
-                    if (ridingBoat && ridingBoat.isRocket) { if (!e.repeat) rocketSpacePressed(); break; } // v4.15: launch!
+                    if (ridingBoat && ridingBoat.isRocket) { if (!e.repeat && !vrSession) rocketSpacePressed(); break; } // v4.15: launch! (v4.24: not in VR - A sends Space there; VR launches with the lever)
                     // Only count PHYSICAL presses toward the double-tap. Holding Space
                     // makes the OS auto-repeat keydown events (~every 30ms), and each
                     // repeat used to look like another tap — so holding Space to ascend
@@ -70338,7 +70379,7 @@ const texBackpack = createBackpackIconTexture();
             // A click climbs out of bed early (the night keeps its time)
             if (isSleeping) { wakeFromBed(false); return; }
             if (ridingBoat && ridingBoat.isTank) { tankMouseDown(e, isRepeat); return; } // v3.44: the tank's guns
-            if (ridingBoat && ridingBoat.isRocket) { if (!isRepeat && !isDead && rocketSeatUse(ridingBoat, e)) return; if (vrSession && !isRepeat) rocketSpacePressed(); return; } // v4.21: a held Rocket Fuel Bucket pours in from the seat // v4.15: strapped into a rocket your hands are on the controls (v4.16: in VR the trigger launches)
+            if (ridingBoat && ridingBoat.isRocket) { if (vrSession && vrLeverHandNear(null)) return; if (!isRepeat && !isDead && rocketSeatUse(ridingBoat, e)) return; return; } // v4.24: the VR trigger no longer launches (the lever does); a grip on the lever is a grab, not a pour // v4.21: a held Rocket Fuel Bucket pours in from the seat // v4.15: strapped into a rocket your hands are on the controls (v4.16: in VR the trigger launches)
             if (ridingBoat) {
                 // Fishing from the boat (v1.84, Jonah):
                 // the rod still casts and reels - every
@@ -76658,6 +76699,8 @@ const texBackpack = createBackpackIconTexture();
                 vrTmpV.copy(vrHeadOrigin).applyQuaternion(vrYawQ);
                 vrRig.position.copy(camera.position).sub(vrTmpV);
                 vrRig.updateMatrixWorld(true);
+                vrRocketShake(delta); // v4.24: the rattle in flight
+                vrRocketLeverFrame(delta); // v4.24: the launch lever
                 vrPlaceHud(delta);
             }
             vrMenuFrame(delta); // v3.88: menu panel, laser, snapshots
@@ -76882,7 +76925,7 @@ const texBackpack = createBackpackIconTexture();
             }
             // v4.16: in a landed rocket, how to launch and climb out
             if (rocketVr) {
-                const msg = rocketVr === 1 ? 'A or TRIGGER - LAUNCH      B - CLIMB OUT' : rocketVr === 3 ? 'Fuel ' + Math.floor((ridingBoat.fuel || 0) / 1000) + '/3  -  Fuel Bucket + GRIP pours   B - OUT' : 'Not on a Launch Pad   -   B - CLIMB OUT'; // v4.17: + needs fuel (v4.21: poured in from the seat)
+                const msg = rocketVr === 1 ? 'PUSH THE RED LEVER DOWN - LAUNCH    B - OUT' /* v4.24: was A or TRIGGER */ : rocketVr === 3 ? 'Fuel ' + Math.floor((ridingBoat.fuel || 0) / 1000) + '/3  -  Fuel Bucket + GRIP pours   B - OUT' : 'Not on a Launch Pad   -   B - CLIMB OUT'; // v4.17: + needs fuel (v4.21: poured in from the seat)
                 g.font = 'bold 34px sans-serif'; g.textAlign = 'center';
                 const w = g.measureText(msg).width + 40;
                 g.fillStyle = rocketVr === 1 ? 'rgba(160,30,20,0.85)' : 'rgba(30,41,59,0.85)';
@@ -76968,6 +77011,101 @@ const texBackpack = createBackpackIconTexture();
         // ---- controllers -> the game's own input ----
         // Quest Touch (xr-standard): 0 trigger, 1 grip, 3 stick click, 4 A/X, 5 B/Y
         const vrPrevBtn = { left: [], right: [] };
+        // ---- v4.24: the rocket's launch lever (VR) ----
+        // In VR the trigger and A no longer launch. You grab the lever's red
+        // knob with either grip (a hand within 16 cm of it), push it down
+        // towards the window past ROCKET_LEVER_FIRE, and the rocket launches;
+        // let go early and it springs back. If the launch is refused (no pad,
+        // fuel or open sky) it springs back too and the chat says why. The
+        // knob glows while the rocket is ready. Also here: the flight's
+        // rattle in the headset (vrRocketShake).
+        const vrGripNow = { left: false, right: false }, vrGripSrc = { left: null, right: null };
+        const vrLever = { held: null, was: { left: false, right: false }, glowT: 0 };
+        const _lvK = new THREE.Vector3(), _lvH = new THREE.Vector3();
+        function vrLeverRocket() { return (vrSession && ridingBoat && ridingBoat.isRocket && !isDead && ridingBoat.parts && ridingBoat.parts.lever) ? ridingBoat : null; }
+        // a hand (or, with h null, either hand) close enough to the knob to grab it
+        function vrLeverHandNear(h) {
+            const r = vrLeverRocket();
+            if (!r || r.phase !== 'idle') return false;
+            if (vrLever.held) return true;
+            r.parts.knob.getWorldPosition(_lvK);
+            for (const k of (h ? [h] : ['right', 'left'])) {
+                const H = vrHands[k];
+                if (!H || !H.visible) continue;
+                H.getWorldPosition(_lvH);
+                if (_lvH.distanceTo(_lvK) < 0.16) return true;
+            }
+            return false;
+        }
+        function vrRocketLeverFrame(delta) {
+            const r = vrLeverRocket();
+            if (!r) { vrLever.held = null; vrLever.was.left = vrGripNow.left; vrLever.was.right = vrGripNow.right; return; }
+            const L = r.parts.lever, knob = r.parts.knob;
+            if (r.phase !== 'idle') { // gone: it stays down for the flight
+                vrLever.held = null;
+                L.rotation.x = ROCKET_LEVER_DOWN;
+                knob.material.emissive.setHex(0x000000);
+            } else {
+                const ready = rocketOnPad(r) && (r.fuel || 0) >= ROCKET_FUEL_BURN;
+                vrLever.glowT += delta;
+                knob.material.emissive.setRGB(ready ? 0.35 + 0.25 * Math.sin(vrLever.glowT * 5) : 0, ready ? 0.04 : 0, 0);
+                r.parts.group.updateMatrixWorld(true);
+                knob.getWorldPosition(_lvK);
+                if (!vrLever.held) {
+                    for (const h of ['right', 'left']) {
+                        const H = vrHands[h];
+                        if (!vrGripNow[h] || vrLever.was[h] || !H || !H.visible) continue; // a fresh squeeze only
+                        H.getWorldPosition(_lvH);
+                        if (_lvH.distanceTo(_lvK) < 0.16) { vrLever.held = h; vrBuzz(vrGripSrc[h], 0.4, 30); playSoundAt('place', r.x, r.y + ROCKET_SEAT, r.z, 0.4, 1.6); break; }
+                    }
+                }
+                if (vrLever.held && !vrGripNow[vrLever.held]) vrLever.held = null; // let go
+                if (vrLever.held) {
+                    // the lever follows the hand round its hinge (in the cabin's own space)
+                    vrHands[vrLever.held].getWorldPosition(_lvH);
+                    L.parent.worldToLocal(_lvH);
+                    _lvH.sub(L.position);
+                    const a = Math.max(ROCKET_LEVER_REST, Math.min(ROCKET_LEVER_DOWN, Math.atan2(_lvH.z, _lvH.y))); // (0 = straight up, + = towards the window)
+                    if (Math.abs(a - L.rotation.x) > 0.12) vrBuzz(vrGripSrc[vrLever.held], 0.15, 12); // notches
+                    L.rotation.x = a;
+                    if (a >= ROCKET_LEVER_FIRE) {
+                        const src = vrGripSrc[vrLever.held];
+                        vrLever.held = null;
+                        rocketSpacePressed();
+                        if (r.phase !== 'idle') { L.rotation.x = ROCKET_LEVER_DOWN; vrBuzz(src, 1.0, 250); playSoundAt('place', r.x, r.y + ROCKET_SEAT, r.z, 0.8, 0.6); }
+                        else { L.rotation.x = ROCKET_LEVER_REST; vrBuzz(src, 0.3, 60); } // refused: it snaps back
+                    }
+                } else L.rotation.x += (ROCKET_LEVER_REST - L.rotation.x) * Math.min(1, delta * 10); // springs back
+            }
+            vrLever.was.left = vrGripNow.left; vrLever.was.right = vrGripNow.right;
+        }
+        // the rattle in flight: the whole cabin (your rig) jitters by the
+        // same amount the flat game shakes its picture, and the hands rumble
+        let vrShakeBuzzT = 0;
+        const vrShakeV = new THREE.Vector3();
+        // v4.24 (Jonah: "when you get into a rocket in vr, you should always be
+        // facing the window"): turn the VR view so where your head looks now
+        // becomes game yaw `yaw` (a camera yaw: you look along -z turned by it)
+        function vrFaceYaw(yaw) {
+            if (!vrSession || !vrHavePose) return;
+            vrE2.setFromQuaternion(vrHeadQuat, 'YXZ');
+            vrYaw = vrWrapAngle(yaw - vrE2.y);
+            vrHudFollow = true;
+        }
+        function vrRocketShake(delta) {
+            const px = (ridingBoat && ridingBoat.isRocket && !isDead) ? rocketShakePx : 0;
+            if (!(px > 0.05)) return;
+            const amp = Math.min(0.03, px * 0.0026), t = performance.now() / 1000;
+            vrShakeV.set((Math.sin(t * 37) + Math.sin(t * 59.3)) * 0.5, (Math.sin(t * 43.1) + Math.sin(t * 71.7)) * 0.5, (Math.sin(t * 31.4) + Math.sin(t * 53.9)) * 0.5).multiplyScalar(amp);
+            vrRig.position.add(vrShakeV);
+            vrRig.updateMatrixWorld(true);
+            vrShakeBuzzT -= delta;
+            if (vrShakeBuzzT <= 0) {
+                vrShakeBuzzT = 0.09;
+                const s = Math.min(1, px / 10);
+                vrBuzz(vrGripSrc.left, 0.15 + 0.5 * s, 100); vrBuzz(vrGripSrc.right, 0.15 + 0.5 * s, 100);
+            }
+        }
         const vrStickDir = { f: false, b: false, l: false, r: false };
         let vrTurnLatched = false, vrJumpHeld = false, vrLastPollT = performance.now();
         const VR_SMOOTH_TURN = 2.4; // rad/s at full stick (v3.87)
@@ -77004,6 +77142,8 @@ const texBackpack = createBackpackIconTexture();
             }
             const down = (h, i) => cur[h][i] && !vrPrevBtn[h][i];
             const up = (h, i) => !cur[h][i] && vrPrevBtn[h][i];
+            vrGripNow.left = !!cur.left[1]; vrGripNow.right = !!cur.right[1]; // v4.24: for the rocket's launch lever
+            vrGripSrc.left = hands.left; vrGripSrc.right = hands.right;
             if (!playing) {
                 // any button climbs out of bed early, like any key
                 if (isSleeping && !isDead) {
@@ -77081,7 +77221,7 @@ const texBackpack = createBackpackIconTexture();
                 if (down('left', 3) && !isCrouching) isSprinting = !isSprinting;
                 const n = hotbarSlots.length;
                 if (down('left', 0)) { selectHotbarIndex((selectedHotbarIndex + 1) % n); vrBuzz(L, 0.15, 12); }
-                if (down('left', 1)) { selectHotbarIndex((selectedHotbarIndex - 1 + n) % n); vrBuzz(L, 0.15, 12); }
+                if (down('left', 1) && !vrLeverHandNear('left')) { selectHotbarIndex((selectedHotbarIndex - 1 + n) % n); vrBuzz(L, 0.15, 12); } // v4.24: a left grip on the rocket's lever is a grab
                 if (down('left', 4)) touchButtonDown('inventory'); // leaves VR to show it
                 if (down('left', 5)) touchButtonDown('pause');
             } else {
